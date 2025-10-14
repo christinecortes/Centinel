@@ -14,3 +14,13 @@ val Pink40 = Color(0xFF7D5260)
 val Blue = Color(0xFF78ABFF)
 val GreenToggle = Color(0xFF34C759)
 val RedDelete = Color(0xFFFF5548)
+
+val RedExpense = Color(0xFFFF968E)
+
+val GreenIncome = Color(0xFF90E696)
+
+val RedExpenseAmount = Color(0xFFD9534F)
+
+val GreenIncomeAmount = Color(0xFF19B26B)
+
+val Orange = Color(0xFFFBBC05)

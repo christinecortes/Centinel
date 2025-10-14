@@ -6,6 +6,7 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/centinel_transparent_svg</item>
         <item name="postSplashScreenTheme">@style/Theme.Centinel</item>
     </style>
-    
+
     <style name="Theme.Centinel" parent="android:Theme.Material.Light.NoActionBar" />
+
 </resources>

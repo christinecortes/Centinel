@@ -1,37 +1,9 @@
-//package com.example.centinel.pages
-//
-//import androidx.compose.foundation.layout.Box
-//import androidx.compose.foundation.layout.fillMaxSize
-//import androidx.compose.material.icons.Icons
-//import androidx.compose.material.icons.filled.ArrowBack
-//import androidx.compose.material3.Icon
-//import androidx.compose.material3.IconButton
-//import androidx.compose.material3.MaterialTheme
-//import androidx.compose.material3.Scaffold
-//import androidx.compose.material3.Text
-//import androidx.compose.material3.TopAppBar
-//import androidx.compose.runtime.Composable
-//import androidx.compose.ui.Alignment
-//import androidx.compose.ui.Modifier
-//
-//@Composable
-//fun CreateTransactionScreen(onBack: () -> Unit) {
-//    Box(
-//        modifier = Modifier
-//            .fillMaxSize(),
-//        contentAlignment = Alignment.Center
-//    ) {
-//        Text(
-//            text = "Create Transaction Screen",
-//            style = MaterialTheme.typography.headlineLarge
-//        )
-//    }
-//}
-
 package com.example.centinel.pages
 
 import android.R.attr.maxLines
+import android.R.attr.textColor
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,6 +25,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -63,16 +36,10 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.AttachMoney
-import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CenterFocusWeak
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.ModeNight
-import androidx.compose.material.icons.outlined.NoteAdd
-import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -109,7 +76,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -157,7 +126,7 @@ fun CreateTransactionScreen(onBack: () -> Unit) {
         Surface(
             modifier = Modifier
                 .padding(innerPadding)
-                .padding(top = 8.dp) // gap below the app bar
+                .padding(top = 8.dp)
                 .fillMaxSize(),
             shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -169,7 +138,8 @@ fun CreateTransactionScreen(onBack: () -> Unit) {
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Spacer(modifier = Modifier.height(8.dp))
+
+                Spacer(modifier = Modifier.height(16.dp))
                 TopBoxLabel(label = "Apply Template")
                 InputDropdownCard(
                     label = "Template",
@@ -205,63 +175,6 @@ fun CreateTransactionScreen(onBack: () -> Unit) {
                 InputCard(label = "Note", placeholder = "Write additional note")
                 SaveButton(onClick = { /* TODO */ })
                 Spacer(Modifier.height(8.dp))
-
-                // settings page
-                TopBoxLabel(label = "Change Theme")
-                SettingToggleCard(
-                    label = "Dark Mode",
-                    icon = Icons.Outlined.ModeNight
-                )
-                TopBoxLabel(label = "Use Screen Lock")
-                SettingToggleCard(
-                    label = "Passcode",
-                    icon = Icons.Outlined.Lock
-                )
-                TopBoxLabel(label = "Set Reminder")
-                SettingToggleCard(
-                    label = "Daily",
-                    icon = Icons.Outlined.NotificationsActive
-                )
-                TopBoxLabel(label = "Change Nickname")
-                SettingNavCard(
-                    label = "John",
-                    icon = Icons.Outlined.AccountCircle,
-                    onClick = { /* navigate to ... */ }
-                )
-                TopBoxLabel(label = "Change Default Wallet")
-                SettingNavCard(
-                    label = "GCash",
-                    icon = Icons.Outlined.AccountBalanceWallet,
-                    onClick = { /* navigate to ... */ }
-                )
-                TopBoxLabel(label = "Change Main Currency")
-                SettingNavCard(
-                    label = "PHP",
-                    icon = Icons.Outlined.AttachMoney,
-                    onClick = { /* navigate to ... */ }
-                )
-                TopBoxLabel(label = "Manage Categories")
-                SettingNavCard(
-                    label = "Categories",
-                    icon = Icons.Outlined.Category,
-                    onClick = { /* navigate to ... */ }
-                )
-                TopBoxLabel(label = "Manage Templates")
-                SettingNavCard(
-                    label = "Templates",
-                    icon = Icons.Outlined.NoteAdd,
-                    onClick = { /* navigate to ... */ }
-                )
-                TopBoxLabel(label = "Export Data")
-                SettingNavCard(
-                    label = "Backup",
-                    icon = Icons.Outlined.Backup,
-                    onClick = { /* navigate to ... */ }
-                )
-                DeleteButton(
-                    text = "Delete Account",
-                    onClick = { /* confirm + delete */ }
-                )
             }
         }
     }
@@ -364,7 +277,10 @@ fun InputTimeCard(
             )
             Text(
                 text = if (display.isEmpty()) placeholder else display,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = PlusJakartaSans,
+                    fontWeight = FontWeight.Bold
+                ),
                 color = if (display.isEmpty())
                     MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
                 else MaterialTheme.colorScheme.onSurface
@@ -425,7 +341,10 @@ fun InputDateCard(
             )
             Text(
                 text = if (display.isEmpty()) placeholder else display,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = PlusJakartaSans,
+                    fontWeight = FontWeight.Bold
+                ),
                 color = if (display.isEmpty())
                     MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
                 else MaterialTheme.colorScheme.onSurface
@@ -470,7 +389,7 @@ fun InputCard(
                 textStyle = MaterialTheme.typography.bodyLarge.copy(
                     fontFamily = PlusJakartaSans,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface // typed text color
+                    color = MaterialTheme.colorScheme.onSurface
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 decorationBox = { innerTextField ->
@@ -484,7 +403,7 @@ fun InputCard(
                             )
                         )
                     }
-                    innerTextField() // place the actual text input
+                    innerTextField()
                 }
             )
         }
@@ -686,7 +605,7 @@ fun SettingToggleCard(
         modifier = modifier
             .fillMaxWidth()
             .height(72.dp)
-            .clickable { checked = !checked } // tap the whole row
+            .clickable { checked = !checked }
     ) {
         Row(
             modifier = Modifier
@@ -765,6 +684,93 @@ fun SettingNavCard(
         }
     }
 }
+
+//for budgets page
+
+@Composable
+fun SearchWithExternalFilter(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onFilterClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 0.dp),
+        verticalAlignment = Alignment.CenterVertically
+    )  {
+        SearchPill(
+            query = query,
+            onQueryChange = onQueryChange,
+            modifier = Modifier
+                .weight(1f)
+        )
+        Spacer(Modifier.width(10.dp))
+        IconButton(onClick = onFilterClick) {
+            Icon(Icons.Outlined.Tune, contentDescription = "Filter")
+        }
+    }
+}
+
+@Composable
+fun SearchPill(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String = "Search",
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(28.dp)
+    val borderColor = Color.Gray //.colorScheme.outline.copy(alpha = 0.35f)
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 0.dp, vertical = 0.dp)
+            .height(46.dp),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, borderColor),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Outlined.Search, contentDescription = null, tint = textColor)
+            Spacer(Modifier.width(10.dp))
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = PlusJakartaSans,
+                    color = textColor
+                ),
+                cursorBrush = SolidColor(textColor),
+                modifier = Modifier.fillMaxWidth(),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) {
+                        Text(
+                            placeholder,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontFamily = PlusJakartaSans,
+                                color = hintColor
+                            )
+                        )
+                    }
+                    inner()
+                }
+            )
+        }
+    }
+}
+
 
 @Composable
 fun DeleteButton(
