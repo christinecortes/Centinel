@@ -76,21 +76,50 @@ fun AppRoot() {
         navController = rootNavController,
         startDestination = Graph.Main
     ) {
-        // Main graph (with bottom bar + FAB)
+        // Main graph (with bottom bar and FAB)
         composable(Graph.Main) {
             MainScaffold(rootNavController = rootNavController)
         }
 
-        // Full-screen CreateTransaction (no bottom bar/FAB)
+        // Full-screen (no bottom bar/FAB)
         composable(Screen.CreateTransaction.screen) {
             CreateTransactionScreen(onBack = { rootNavController.popBackStack() })
         }
+
+        composable(Screen.Wallets.screen) {
+            WalletsScreen(
+                onBack = { rootNavController.popBackStack() },
+                onCreateWallet = { rootNavController.navigate(Screen.CreateWallet.screen) },
+                onOpenWallet = { rootNavController.navigate(Screen.WalletTransactions.screen) }
+            )
+        }
+
+        composable(Screen.CreateWallet.screen) {
+            CreateWalletScreen(onBack = { rootNavController.popBackStack() })
+        }
+
+        composable(Screen.WalletTransactions.screen) {
+            WalletTransactionsScreen(
+                onBack = { rootNavController.popBackStack() },
+                walletName = "GCash", // hardcode for now
+                onUpdateWallet = { rootNavController.navigate(Screen.UpdateWallet.screen) },
+                onOpenTransaction = { rootNavController.navigate(Screen.UpdateTransaction.screen) }
+            )
+        }
+
+        composable(Screen.UpdateWallet.screen) {
+            UpdateWalletScreen(onBack = { rootNavController.popBackStack() })
+        }
+
+        composable(Screen.UpdateTransaction.screen) {
+            UpdateTransactionScreen(onBack = { rootNavController.popBackStack() })
+        }
+
     }
 }
 
 
 //Main Scaffold with its own tab NavHost
-
 @Composable
 fun MainScaffold(rootNavController: NavHostController) {
     val tabNavController = rememberNavController()
@@ -159,8 +188,20 @@ fun MainScaffold(rootNavController: NavHostController) {
             startDestination = Screen.Home.screen,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Screen.Home.screen) { HomeScreen() }
-            composable(Screen.Transactions.screen) { TransactionsScreen() }
+            composable(Screen.Home.screen) {
+                HomeScreen(
+                    onViewAllWallets = { rootNavController.navigate(Screen.Wallets.screen) },
+                    onOpenWallet = { rootNavController.navigate(Screen.WalletTransactions.screen) }
+                )
+            }
+            //composable(Screen.Home.screen) { HomeScreen() }
+            composable(Screen.Transactions.screen) {
+                TransactionsScreen(
+                    onOpenTransaction = {
+                        rootNavController.navigate(Screen.UpdateTransaction.screen)
+                    }
+                )
+            }
             composable(Screen.Budgets.screen) { BudgetsScreen() }
             composable(Screen.Settings.screen) { SettingsScreen() }
         }

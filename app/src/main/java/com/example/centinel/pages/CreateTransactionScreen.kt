@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.CenterFocusWeak
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
@@ -102,6 +103,15 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateTransactionScreen(onBack: () -> Unit) {
+    var template by rememberSaveable { mutableStateOf<String?>(null) }
+    var date by rememberSaveable { mutableStateOf<LocalDate?>(null) }
+    var time by rememberSaveable { mutableStateOf<LocalTime?>(null) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf<String?>(null) }
+    var wallet by rememberSaveable { mutableStateOf<String?>(null) }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
+
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
     Scaffold(
@@ -140,39 +150,105 @@ fun CreateTransactionScreen(onBack: () -> Unit) {
             ) {
 
                 Spacer(modifier = Modifier.height(16.dp))
+
                 TopBoxLabel(label = "Apply Template")
+
+//                InputDropdownCard(
+//                    label = "Template",
+//                    placeholder = "Select a template",
+//                    options = listOf("Biweekly Salary", "Taho", "Spotify"),
+//                )
                 InputDropdownCard(
                     label = "Template",
-                    placeholder = "Select a template",
+                    selected = template,
+                    onSelectedChange = { template = it },
                     options = listOf("Biweekly Salary", "Taho", "Spotify"),
+                    placeholder = "Select template"
                 )
+
                 TopBoxLabel(label = "Details")
+
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.weight(1f)) {
-                        InputDateCard()
+                        //InputDateCard()
+
+                        InputDateCard(
+                            label = "Date",
+                            value = date,
+                            onValueChange = { date = it },
+                            placeholder = "Select a date"
+                        )
+
+                        //InputDateCard(value = date, onValueChange = { date = it }, label = "Date")
                     }
                     Box(Modifier.weight(1f)) {
-                        InputTimeCard()
+                        //InputTimeCard()
+                        InputTimeCard(
+                            label = "Time",
+                            value = time,
+                            onValueChange = { time = it },
+                            placeholder = "Select a time",
+                            is24Hour = false
+                        )
                     }
                 }
-                InputCard(label = "Name", placeholder = "My Transaction")
+
+                InputCard(
+                    label = "Name",
+                    value = name,
+                    onValueChange = { name = it },
+                    placeholder = "My Transaction"
+                )
+
                 InputDropdownCard(
                     label = "Category",
-                    placeholder = "Select category",
-                    options = listOf("Transfer", "Expense", "Income"),
+                    selected = category,
+                    onSelectedChange = { category = it },
+                    options = listOf("Food", "Transport", "Bills", "Income", "Transfer"),
+                    placeholder = "Select category"
                 )
+
                 InputDropdownCard(
                     label = "Wallet",
-                    placeholder = "Select category",
+                    selected = wallet,
+                    onSelectedChange = { wallet = it },
                     options = listOf("GCash", "Payroll", "Cash", "Business"),
+                    placeholder = "Select wallet"
                 )
+
                 InputNumberCard(
                     label = "Amount",
+                    value = amount,
+                    onValueChange = { amount = it },
                     placeholder = "₱0.00",
                     onScanClick = { /* open scanner */ }
                 )
+
+                //InputCard(label = "Name", placeholder = "My Transaction")
+//                InputDropdownCard(
+//                    label = "Category",
+//                    placeholder = "Select category",
+//                    options = listOf("Transfer", "Expense", "Income"),
+//                )
+//                InputDropdownCard(
+//                    label = "Wallet",
+//                    placeholder = "Select category",
+//                    options = listOf("GCash", "Payroll", "Cash", "Business"),
+//                )
+//                InputNumberCard(
+//                    label = "Amount",
+//                    placeholder = "₱0.00",
+//                    onScanClick = { /* open scanner */ }
+//                )
                 TopBoxLabel(label = "Optional")
-                InputCard(label = "Note", placeholder = "Write additional note")
+                //InputCard(label = "Note", placeholder = "Write additional note")
+                InputCard(
+                    label = "Note",
+                    value = note,
+                    onValueChange = { note = it },
+                    placeholder = "Write additional note"
+                )
+
                 SaveButton(onClick = { /* TODO */ })
                 Spacer(Modifier.height(8.dp))
             }
@@ -222,545 +298,350 @@ fun SaveButton(
     }
 }
 
+//@OptIn(ExperimentalMaterial3Api::class)
+//@Composable
+//fun InputTimeCard(
+//    label: String = "Time",
+//    placeholder: String = "Select a time",
+//    is24Hour: Boolean = false,
+//    onPicked: (LocalTime) -> Unit = {}
+//) {
+//    var showTime by remember { mutableStateOf(false) }
+//    var display by rememberSaveable { mutableStateOf("") }
+//    val timeState = rememberTimePickerState(is24Hour = is24Hour)
+//
+//    if (showTime) {
+//        AlertDialog(
+//            onDismissRequest = { showTime = false },
+//            confirmButton = {
+//                TextButton(onClick = {
+//                    val time = LocalTime.of(timeState.hour, timeState.minute)
+//                    display = if (is24Hour)
+//                        time.format(DateTimeFormatter.ofPattern("HH:mm"))
+//                    else
+//                        time.format(DateTimeFormatter.ofPattern("h:mm a"))
+//                    onPicked(time)
+//                    showTime = false
+//                }) { Text("OK") }
+//            },
+//            dismissButton = { TextButton(onClick = { showTime = false }) { Text("Cancel") } },
+//            title = { Text("Pick a time") },
+//            text  = { TimePicker(state = timeState) }
+//        )
+//    }
+//
+//    OutlinedCard(
+//        modifier = Modifier
+//            .fillMaxWidth()
+//            .height(70.dp)
+//            .clickable { showTime = true },
+//        border = BorderStroke(1.dp, Color.DarkGray),
+//        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+//    ) {
+//        Column(
+//            Modifier
+//                .fillMaxSize()
+//                .padding(horizontal = 18.dp, vertical = 12.dp),
+//            verticalArrangement = Arrangement.SpaceBetween
+//        ) {
+//            Text(
+//                text = label,
+//                style = MaterialTheme.typography.labelLarge.copy(
+//                    fontFamily = PlusJakartaSans,
+//                    fontWeight = FontWeight.SemiBold
+//                )
+//            )
+//            Text(
+//                text = if (display.isEmpty()) placeholder else display,
+//                style = MaterialTheme.typography.bodyLarge.copy(
+//                    fontFamily = PlusJakartaSans,
+//                    fontWeight = FontWeight.Bold
+//                ),
+//                color = if (display.isEmpty())
+//                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+//                else MaterialTheme.colorScheme.onSurface
+//            )
+//        }
+//    }
+//}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InputTimeCard(
     label: String = "Time",
+    value: LocalTime?,
+    onValueChange: (LocalTime) -> Unit,
     placeholder: String = "Select a time",
     is24Hour: Boolean = false,
-    onPicked: (LocalTime) -> Unit = {}
 ) {
-    var showTime by remember { mutableStateOf(false) }
-    var display by rememberSaveable { mutableStateOf("") }
-    val timeState = rememberTimePickerState(is24Hour = is24Hour)
+    var show by remember { mutableStateOf(false) }
+    val tp = rememberTimePickerState(
+        is24Hour = is24Hour,
+        initialHour = value?.hour ?: 9,
+        initialMinute = value?.minute ?: 0
+    )
 
-    if (showTime) {
+    if (show) {
         AlertDialog(
-            onDismissRequest = { showTime = false },
+            onDismissRequest = { show = false },
             confirmButton = {
                 TextButton(onClick = {
-                    val time = LocalTime.of(timeState.hour, timeState.minute)
-                    display = if (is24Hour)
-                        time.format(DateTimeFormatter.ofPattern("HH:mm"))
-                    else
-                        time.format(DateTimeFormatter.ofPattern("h:mm a"))
-                    onPicked(time)
-                    showTime = false
+                    val picked = LocalTime.of(tp.hour, tp.minute)
+                    onValueChange(picked)
+                    show = false
                 }) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { showTime = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { show = false }) { Text("Cancel") } },
             title = { Text("Pick a time") },
-            text  = { TimePicker(state = timeState) }
+            text  = { TimePicker(state = tp) }
         )
     }
+
+    val text = value?.let {
+        if (is24Hour) it.format(DateTimeFormatter.ofPattern("HH:mm"))
+        else it.format(DateTimeFormatter.ofPattern("h:mm a"))
+    } ?: ""
 
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(70.dp)
-            .clickable { showTime = true },
+            .clickable { show = true },
         border = BorderStroke(1.dp, Color.DarkGray),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(
-            Modifier
-                .fillMaxSize()
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+            Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
-                )
+                style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.SemiBold)
             )
             Text(
-                text = if (display.isEmpty()) placeholder else display,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.Bold
-                ),
-                color = if (display.isEmpty())
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                text = if (text.isEmpty()) placeholder else text,
+                style = MaterialTheme.typography.bodyLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold),
+                color = if (text.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
                 else MaterialTheme.colorScheme.onSurface
             )
         }
     }
 }
+
+//@OptIn(ExperimentalMaterial3Api::class)
+//@Composable
+//fun InputDateCard(
+//    label: String = "Date",
+//    placeholder: String = "Select a date",
+//    onPicked: (LocalDate) -> Unit = {}
+//) {
+//    var showDate by remember { mutableStateOf(false) }
+//    var display by rememberSaveable { mutableStateOf("") }
+//    val dateState = rememberDatePickerState()
+//
+//    if (showDate) {
+//        DatePickerDialog(
+//            onDismissRequest = { showDate = false },
+//            confirmButton = {
+//                TextButton(onClick = {
+//                    dateState.selectedDateMillis?.let { millis ->
+//                        val date = Instant.ofEpochMilli(millis)
+//                            .atZone(ZoneId.systemDefault()).toLocalDate()
+//                        display = date.format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
+//                        onPicked(date)
+//                    }
+//                    showDate = false
+//                }) { Text("OK") }
+//            },
+//            dismissButton = { TextButton(onClick = { showDate = false }) { Text("Cancel") } }
+//        ) { DatePicker(state = dateState) }
+//    }
+//
+//    OutlinedCard(
+//        modifier = Modifier
+//            .fillMaxWidth()
+//            .height(70.dp)
+//            .clickable { showDate = true },
+//        border = BorderStroke(1.dp, Color.DarkGray),
+//        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+//    ) {
+//        Column(
+//            Modifier
+//                .fillMaxSize()
+//                .padding(horizontal = 18.dp, vertical = 12.dp),
+//            verticalArrangement = Arrangement.SpaceBetween
+//        ) {
+//            Text(
+//                text = label,
+//                style = MaterialTheme.typography.labelLarge.copy(
+//                    fontFamily = PlusJakartaSans,
+//                    fontWeight = FontWeight.SemiBold
+//                )
+//            )
+//            Text(
+//                text = if (display.isEmpty()) placeholder else display,
+//                style = MaterialTheme.typography.bodyLarge.copy(
+//                    fontFamily = PlusJakartaSans,
+//                    fontWeight = FontWeight.Bold
+//                ),
+//                color = if (display.isEmpty())
+//                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+//                else MaterialTheme.colorScheme.onSurface
+//            )
+//        }
+//    }
+//}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InputDateCard(
     label: String = "Date",
+    value: LocalDate?,
+    onValueChange: (LocalDate) -> Unit,
     placeholder: String = "Select a date",
-    onPicked: (LocalDate) -> Unit = {}
 ) {
-    var showDate by remember { mutableStateOf(false) }
-    var display by rememberSaveable { mutableStateOf("") }
-    val dateState = rememberDatePickerState()
+    var show by remember { mutableStateOf(false) }
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = value?.atStartOfDay(ZoneId.systemDefault())
+            ?.toInstant()?.toEpochMilli()
+    )
 
-    if (showDate) {
+    if (show) {
         DatePickerDialog(
-            onDismissRequest = { showDate = false },
+            onDismissRequest = { show = false },
             confirmButton = {
                 TextButton(onClick = {
-                    dateState.selectedDateMillis?.let { millis ->
-                        val date = Instant.ofEpochMilli(millis)
-                            .atZone(ZoneId.systemDefault()).toLocalDate()
-                        display = date.format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
-                        onPicked(date)
+                    state.selectedDateMillis?.let { millis ->
+                        val date = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
+                        onValueChange(date)
                     }
-                    showDate = false
+                    show = false
                 }) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { showDate = false }) { Text("Cancel") } }
-        ) { DatePicker(state = dateState) }
+            dismissButton = { TextButton(onClick = { show = false }) { Text("Cancel") } }
+        ) { DatePicker(state = state) }
     }
+
+    val text = value?.format(DateTimeFormatter.ofPattern("MMM d, yyyy")) ?: ""
 
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(70.dp)
-            .clickable { showDate = true },
+            .clickable { show = true },
         border = BorderStroke(1.dp, Color.DarkGray),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(
-            Modifier
-                .fillMaxSize()
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+            Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
-                )
+                style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.SemiBold)
             )
             Text(
-                text = if (display.isEmpty()) placeholder else display,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.Bold
-                ),
-                color = if (display.isEmpty())
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                text = if (text.isEmpty()) placeholder else text,
+                style = MaterialTheme.typography.bodyLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold),
+                color = if (text.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
                 else MaterialTheme.colorScheme.onSurface
             )
         }
     }
 }
+//@Composable
+//fun InputCard(
+//    label: String,
+//    placeholder: String
+//) {
+//    var text by remember { mutableStateOf("") }
+//
+//    OutlinedCard(
+//        colors = CardDefaults.cardColors(
+//            containerColor = MaterialTheme.colorScheme.surface,
+//        ),
+//        border = BorderStroke(1.dp, Color.DarkGray),
+//        modifier = Modifier
+//            .fillMaxWidth()
+//            .size(width = 240.dp, height = 70.dp)
+//    ) {
+//        Column(
+//            modifier = Modifier
+//                .padding(18.dp, 12.dp)
+//                .fillMaxSize(),
+//            verticalArrangement = Arrangement.SpaceBetween
+//        ) {
+//            Text(
+//                text = label,
+//                style = MaterialTheme.typography.labelLarge.copy(
+//                    fontFamily = PlusJakartaSans,
+//                    fontWeight = FontWeight.SemiBold
+//                )
+//            )
+//            BasicTextField(
+//                value = text,
+//                onValueChange = { text = it },
+//                singleLine = true,
+//                textStyle = MaterialTheme.typography.bodyLarge.copy(
+//                    fontFamily = PlusJakartaSans,
+//                    fontWeight = FontWeight.Bold,
+//                    color = MaterialTheme.colorScheme.onSurface
+//                ),
+//                modifier = Modifier.fillMaxWidth(),
+//                decorationBox = { innerTextField ->
+//                    if (text.isEmpty()) {
+//                        Text(
+//                            text = placeholder,
+//                            style = MaterialTheme.typography.bodyLarge.copy(
+//                                fontFamily = PlusJakartaSans,
+//                                fontWeight = FontWeight.Bold,
+//                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+//                            )
+//                        )
+//                    }
+//                    innerTextField()
+//                }
+//            )
+//        }
+//    }
+//}
 
 @Composable
 fun InputCard(
     label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
     placeholder: String
 ) {
-    var text by remember { mutableStateOf("") }
-
     OutlinedCard(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, Color.DarkGray),
-        modifier = Modifier
-            .fillMaxWidth()
-            .size(width = 240.dp, height = 70.dp)
+        modifier = Modifier.fillMaxWidth().height(70.dp)
     ) {
         Column(
-            modifier = Modifier
-                .padding(18.dp, 12.dp)
-                .fillMaxSize(),
+            modifier = Modifier.padding(18.dp, 12.dp).fillMaxSize(),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
-                )
+                style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.SemiBold)
             )
             BasicTextField(
-                value = text,
-                onValueChange = { text = it },
+                value = value,
+                onValueChange = onValueChange,
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.Bold,
+                    fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 ),
                 modifier = Modifier.fillMaxWidth(),
-                decorationBox = { innerTextField ->
-                    if (text.isEmpty()) {
-                        Text(
-                            text = placeholder,
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontFamily = PlusJakartaSans,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                            )
-                        )
-                    }
-                    innerTextField()
-                }
-            )
-        }
-    }
-}
-
-@Composable
-fun InputDropdownCard(
-    label: String,
-    placeholder: String,
-    options: List<String>
-) {
-    var expanded by remember { mutableStateOf(false) }
-    var selected by rememberSaveable { mutableStateOf<String?>(null) }
-
-    Box {
-        OutlinedCard(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, Color.DarkGray),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(70.dp)
-                .clickable { expanded = true }
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontFamily = PlusJakartaSans,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    )
-                    Text(
-                        text = selected ?: placeholder,
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontFamily = PlusJakartaSans,
-                            fontWeight = FontWeight.Bold,
-                        color = if (selected == null)
-                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                        else
-                            MaterialTheme.colorScheme.onSurface
-                    ),
-                    maxLines = 1
-                    )
-                }
-
-                Icon(
-                    imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = "Expand",
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(option) },
-                    onClick = {
-                        selected = option
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun InputNumberCard(
-    label: String,
-    placeholder: String,
-    onScanClick: () -> Unit = {}
-) {
-    var text by rememberSaveable { mutableStateOf("") }
-
-    OutlinedCard(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, Color.DarkGray),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(70.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(18.dp, 12.dp, 6.dp, 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontFamily = PlusJakartaSans,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                )
-
-                BasicTextField(
-                    value = text,
-                    onValueChange = { new ->
-                        val filtered = new.filter { it.isDigit() || it == '.' }
-                        if (filtered.count { it == '.' } <= 1) text = filtered
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
-                    ),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        fontFamily = PlusJakartaSans,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                    decorationBox = { inner ->
-                        if (text.isEmpty()) {
-                            Text(
-                                text = placeholder,
-                                style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontFamily = PlusJakartaSans,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                                )
-                            )
-                        }
-                        inner()
-                    }
-                )
-            }
-
-            IconButton(onClick = onScanClick) {
-                Icon(
-                    imageVector = Icons.Outlined.CenterFocusWeak,
-                    contentDescription = "Scan",
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun PreviewCreateTransactionScreen() {
-    Column {
-        InputCard(label = "Name", placeholder = "My Transaction")
-        InputCard(label = "Date", placeholder = "My Date")
-        InputDropdownCard(
-            label = "Category",
-            placeholder = "Select category",
-            options = listOf("Transfer", "Food", "Bills", "Savings")
-        )
-        SettingToggleCard(
-            label = "Passcode",
-            icon = Icons.Default.Lock
-        )
-        SettingNavCard(
-            label = "John",
-            icon = Icons.Outlined.AccountCircle,
-            onClick = { /* navigate to profile */ }
-        )
-    }
-}
-
-@Composable
-fun SettingToggleCard(
-    label: String,
-    icon: ImageVector,
-    modifier: Modifier = Modifier
-) {
-    var checked by rememberSaveable { mutableStateOf(false) }
-
-    OutlinedCard(
-
-        border = BorderStroke(1.dp, Color.DarkGray),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(72.dp)
-            .clickable { checked = !checked }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(Modifier.width(12.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
-                )
-            )
-            Spacer(Modifier.weight(1f))
-            Switch(
-                checked = checked,
-                onCheckedChange = { checked = it },
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = GreenToggle,
-                    checkedThumbColor = Color.White
-                )
-            )
-        }
-    }
-}
-
-@Composable
-fun SettingNavCard(
-    label: String,
-    icon: ImageVector,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit = {}
-) {
-    OutlinedCard(
-        border = BorderStroke(1.dp, Color.DarkGray),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(72.dp)
-            .clickable(onClick = onClick)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(Modifier.width(12.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
-                ),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(Modifier.weight(1f))
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "Go",
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
-}
-
-//for budgets page
-
-@Composable
-fun SearchWithExternalFilter(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    onFilterClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 0.dp),
-        verticalAlignment = Alignment.CenterVertically
-    )  {
-        SearchPill(
-            query = query,
-            onQueryChange = onQueryChange,
-            modifier = Modifier
-                .weight(1f)
-        )
-        Spacer(Modifier.width(10.dp))
-        IconButton(onClick = onFilterClick) {
-            Icon(Icons.Outlined.Tune, contentDescription = "Filter")
-        }
-    }
-}
-
-@Composable
-fun SearchPill(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    placeholder: String = "Search",
-    modifier: Modifier = Modifier
-) {
-    val shape = RoundedCornerShape(28.dp)
-    val borderColor = Color.Gray //.colorScheme.outline.copy(alpha = 0.35f)
-    val textColor = MaterialTheme.colorScheme.onSurface
-    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
-
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 0.dp, vertical = 0.dp)
-            .height(46.dp),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, borderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(Icons.Outlined.Search, contentDescription = null, tint = textColor)
-            Spacer(Modifier.width(10.dp))
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    color = textColor
-                ),
-                cursorBrush = SolidColor(textColor),
-                modifier = Modifier.fillMaxWidth(),
                 decorationBox = { inner ->
-                    if (query.isEmpty()) {
+                    if (value.isEmpty()) {
                         Text(
                             placeholder,
                             style = MaterialTheme.typography.bodyLarge.copy(
-                                fontFamily = PlusJakartaSans,
-                                color = hintColor
+                                fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
                             )
                         )
                     }
@@ -771,35 +652,272 @@ fun SearchPill(
     }
 }
 
+//@Composable
+//fun InputDropdownCard(
+//    label: String,
+//    placeholder: String,
+//    options: List<String>
+//) {
+//    var expanded by remember { mutableStateOf(false) }
+//    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+//
+//    Box {
+//        OutlinedCard(
+//            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+//            border = BorderStroke(1.dp, Color.DarkGray),
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .height(70.dp)
+//                .clickable { expanded = true }
+//        ) {
+//            Row(
+//                modifier = Modifier
+//                    .fillMaxSize()
+//                    .padding(horizontal = 18.dp, vertical = 12.dp),
+//                verticalAlignment = Alignment.CenterVertically
+//            ) {
+//                Column(
+//                    modifier = Modifier
+//                        .weight(1f)
+//                        .fillMaxHeight(),
+//                    verticalArrangement = Arrangement.SpaceBetween
+//                ) {
+//                    Text(
+//                        text = label,
+//                        style = MaterialTheme.typography.labelLarge.copy(
+//                            fontFamily = PlusJakartaSans,
+//                            fontWeight = FontWeight.SemiBold
+//                        )
+//                    )
+//                    Text(
+//                        text = selected ?: placeholder,
+//                        style = MaterialTheme.typography.bodyLarge.copy(
+//                            fontFamily = PlusJakartaSans,
+//                            fontWeight = FontWeight.Bold,
+//                        color = if (selected == null)
+//                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+//                        else
+//                            MaterialTheme.colorScheme.onSurface
+//                    ),
+//                    maxLines = 1
+//                    )
+//                }
+//
+//                Icon(
+//                    imageVector = Icons.Default.ArrowDropDown,
+//                    contentDescription = "Expand",
+//                    tint = MaterialTheme.colorScheme.onSurface
+//                )
+//            }
+//        }
+//
+//        DropdownMenu(
+//            expanded = expanded,
+//            onDismissRequest = { expanded = false }
+//        ) {
+//            options.forEach { option ->
+//                DropdownMenuItem(
+//                    text = { Text(option) },
+//                    onClick = {
+//                        selected = option
+//                        expanded = false
+//                    }
+//                )
+//            }
+//        }
+//    }
+//}
 
 @Composable
-fun DeleteButton(
-    onClick: () -> Unit,
-    enabled: Boolean = true,
-    modifier: Modifier = Modifier,
-    text: String
+fun InputDropdownCard(
+    label: String,
+    selected: String?,
+    onSelectedChange: (String) -> Unit,
+    options: List<String>,
+    placeholder: String
 ) {
-    val danger = RedDelete
+    var expanded by remember { mutableStateOf(false) }
 
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(42.dp),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.5.dp, danger),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = Color.Transparent,
-            contentColor = danger
-        )
+    Box {
+        OutlinedCard(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, Color.DarkGray),
+            modifier = Modifier.fillMaxWidth().height(70.dp).clickable { expanded = true }
+        ) {
+            Row(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.SemiBold)
+                    )
+                    Text(
+                        text = selected ?: placeholder,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold),
+                        color = if (selected == null)
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                        else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1
+                    )
+                }
+                Icon(Icons.Default.ArrowDropDown, contentDescription = "Expand", tint = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        onSelectedChange(option)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+//@Composable
+//fun InputNumberCard(
+//    label: String,
+//    placeholder: String,
+//    onScanClick: () -> Unit = {}
+//) {
+//    var text by rememberSaveable { mutableStateOf("") }
+//
+//    OutlinedCard(
+//        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+//        border = BorderStroke(1.dp, Color.DarkGray),
+//        modifier = Modifier
+//            .fillMaxWidth()
+//            .height(70.dp)
+//    ) {
+//        Row(
+//            modifier = Modifier
+//                .fillMaxSize()
+//                .padding(18.dp, 12.dp, 6.dp, 12.dp),
+//            verticalAlignment = Alignment.CenterVertically,
+//            horizontalArrangement = Arrangement.SpaceBetween
+//        ) {
+//            Column(
+//                modifier = Modifier
+//                    .weight(1f)
+//                    .fillMaxHeight(),
+//                verticalArrangement = Arrangement.SpaceBetween
+//            ) {
+//                Text(
+//                    text = label,
+//                    style = MaterialTheme.typography.labelLarge.copy(
+//                        fontFamily = PlusJakartaSans,
+//                        fontWeight = FontWeight.SemiBold
+//                    )
+//                )
+//
+//                BasicTextField(
+//                    value = text,
+//                    onValueChange = { new ->
+//                        val filtered = new.filter { it.isDigit() || it == '.' }
+//                        if (filtered.count { it == '.' } <= 1) text = filtered
+//                    },
+//                    singleLine = true,
+//                    keyboardOptions = KeyboardOptions(
+//                        keyboardType = KeyboardType.Number,
+//                        imeAction = ImeAction.Done
+//                    ),
+//                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+//                        fontFamily = PlusJakartaSans,
+//                        fontWeight = FontWeight.Bold,
+//                        color = MaterialTheme.colorScheme.onSurface
+//                    ),
+//                    modifier = Modifier.fillMaxWidth(),
+//                    decorationBox = { inner ->
+//                        if (text.isEmpty()) {
+//                            Text(
+//                                text = placeholder,
+//                                style = MaterialTheme.typography.bodyLarge.copy(
+//                                    fontFamily = PlusJakartaSans,
+//                                    fontWeight = FontWeight.Bold,
+//                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+//                                )
+//                            )
+//                        }
+//                        inner()
+//                    }
+//                )
+//            }
+//
+//            IconButton(onClick = onScanClick) {
+//                Icon(
+//                    imageVector = Icons.Outlined.CenterFocusWeak,
+//                    contentDescription = "Scan",
+//                    tint = MaterialTheme.colorScheme.onSurface
+//                )
+//            }
+//        }
+//    }
+//}
+@Composable
+fun InputNumberCard(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    onScanClick: () -> Unit = {}
+) {
+    OutlinedCard(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, Color.DarkGray),
+        modifier = Modifier.fillMaxWidth().height(70.dp)
     ) {
-        Text(
-            text = "Delete Account",
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontFamily = PlusJakartaSans,
-                fontWeight = FontWeight.SemiBold
-            )
-        )
+        Row(
+            modifier = Modifier.fillMaxSize().padding(18.dp, 12.dp, 6.dp, 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.SemiBold)
+                )
+                BasicTextField(
+                    value = value,
+                    onValueChange = { new ->
+                        val filtered = new.filter { it.isDigit() || it == '.' }
+                        if (filtered.count { it == '.' } <= 1) onValueChange(filtered)
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                    decorationBox = { inner ->
+                        if (value.isEmpty()) {
+                            Text(
+                                placeholder,
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                                )
+                            )
+                        }
+                        inner()
+                    }
+                )
+            }
+            IconButton(onClick = onScanClick) {
+                Icon(imageVector = Icons.Outlined.CenterFocusWeak, contentDescription = "Scan", tint = MaterialTheme.colorScheme.onSurface)
+            }
+        }
     }
 }

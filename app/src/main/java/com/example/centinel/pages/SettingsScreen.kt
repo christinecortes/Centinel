@@ -40,17 +40,26 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.AttachMoney
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.ModeNight
 import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
@@ -86,26 +95,14 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-//@Composable
-//fun SettingsScreen(){
-//    Box (modifier = Modifier
-//        .fillMaxSize(),
-//        contentAlignment = Alignment.Center
-//    ){
-//        Text(
-//            text = "Settings Screen",
-//            style = MaterialTheme.typography.headlineLarge
-//        )
-//    }
-//}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen() {
+    var showConfirm by remember { mutableStateOf(false) }
+
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
     Scaffold(
-        // avoid extra bottom inset padding that could make the bar feel taller
         contentWindowInsets = WindowInsets(0,0,0,0),
         containerColor = chromeColor,
         topBar = {
@@ -212,9 +209,19 @@ fun SettingsScreen() {
                     Spacer(Modifier.height(2.dp))
 
                     // Delete Account
-                    DeleteButton(
+                    DeleteCTAButton(
                         text = "Delete Account",
-                        onClick = { /* TODO: confirm delete */ }
+                        onClick = { showConfirm = true }
+                    )
+
+                    ConfirmDeleteDialogStyled(
+                        visible = showConfirm,
+                        title = "Do you want to delete your account?",
+                        message = "This action will delete all your data and cannot be undone.",
+                        onConfirm = {
+                            showConfirm = false
+                        },
+                        onDismiss = { showConfirm = false }
                     )
 
                     Spacer(Modifier.height(72.dp))
@@ -223,4 +230,138 @@ fun SettingsScreen() {
         }
     }
 
+}
+
+@Composable
+fun SettingToggleCard(
+    label: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier
+) {
+    var checked by rememberSaveable { mutableStateOf(false) }
+
+    OutlinedCard(
+
+        border = BorderStroke(1.dp, Color.DarkGray),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .clickable { checked = !checked }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = PlusJakartaSans,
+                    fontWeight = FontWeight.SemiBold
+                )
+            )
+            Spacer(Modifier.weight(1f))
+            Switch(
+                checked = checked,
+                onCheckedChange = { checked = it },
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = GreenToggle,
+                    checkedThumbColor = Color.White
+                )
+            )
+        }
+    }
+}
+
+@Composable
+fun SettingNavCard(
+    label: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
+) {
+    OutlinedCard(
+        border = BorderStroke(1.dp, Color.DarkGray),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = PlusJakartaSans,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.weight(1f))
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = "Go",
+                tint = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+@Composable
+fun DeleteCTAButton(
+    text: String = "Delete",
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    danger: Color = RedDelete,
+    corner: Dp = 10.dp,
+    height: Dp = 44.dp,
+    enabled: Boolean = true
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height),
+        shape = RoundedCornerShape(corner),
+        border = BorderStroke(1.5.dp, danger),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = danger,
+            disabledContentColor = danger.copy(alpha = 0.5f)
+        )
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Delete,
+            contentDescription = null
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = PlusJakartaSans
+            )
+        )
+    }
 }

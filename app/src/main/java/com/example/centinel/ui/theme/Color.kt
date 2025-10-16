@@ -24,3 +24,7 @@ val RedExpenseAmount = Color(0xFFD9534F)
 val GreenIncomeAmount = Color(0xFF19B26B)
 
 val Orange = Color(0xFFFBBC05)
+
+val LightYellow = Color(0xFFFDF6CF)
+
+val WarmYellow = Color(0xFFF6CF74)

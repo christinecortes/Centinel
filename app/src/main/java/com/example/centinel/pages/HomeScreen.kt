@@ -46,16 +46,18 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.example.centinel.ui.theme.Blue
 import com.example.centinel.ui.theme.GreenIncome
 import com.example.centinel.ui.theme.Orange
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedExpense
 
-/* =============================== Screen =============================== */
-
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    onViewAllWallets: () -> Unit = {},
+    onOpenWallet: () -> Unit = {}
+) {
     val chrome = MaterialTheme.colorScheme.surfaceContainer
 
     Scaffold(
@@ -95,13 +97,11 @@ fun HomeScreen() {
                 }
             }
 
-            // Net Balance
             NetBalanceCard(
                 amount = "₱ 5,436,788",
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // Mini stats row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -120,42 +120,30 @@ fun HomeScreen() {
                 )
             }
 
-            // Donut + legend
             DonutCard(
                 incomePercent = 0.76f,
                 expensesPercent = 0.24f,
                 streakDays = 81
             )
 
-            // All Wallets section card
-            SectionContainer {
+            SectionContainer(
+                itemSpacing = 12.dp
+            ) {
                 SectionHeader(
                     title = "All Wallets",
                     actionText = "View All",
-                    onAction = { /* TODO */ }
+                    onAction = onViewAllWallets
                 )
 
-                Spacer(Modifier.height(8.dp))
-
-                WalletCard(name = "Business", balance = "₱ 5,422,088")
-
-                Spacer(Modifier.height(14.dp))
-
-                WalletCard(name = "GCash", balance = "₱ 2,300")
-
-                Spacer(Modifier.height(14.dp))
-
-                WalletCard(name = "Payroll", balance = "₱ 12,400")
-
-                Spacer(Modifier.height(12.dp))
+                WalletCard(name = "Business", balance = "₱ 5,422,088", onClick = onOpenWallet)
+                WalletCard(name = "GCash",    balance = "₱ 2,300",    onClick = onOpenWallet)
+                WalletCard(name = "Payroll",  balance = "₱ 12,400",   onClick = onOpenWallet)
             }
 
             Spacer(Modifier.height(72.dp))
         }
     }
 }
-
-/* =============================== Pieces =============================== */
 
 @Composable
 private fun NetBalanceCard(
@@ -322,7 +310,7 @@ private fun DonutCard(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Filled.LocalFireDepartment, // or Icons.Outlined.Whatshot
+                            imageVector = Icons.Filled.LocalFireDepartment,
                             contentDescription = "Streak fire",
                             tint = Orange,
                             modifier = Modifier.size(24.dp)
@@ -363,16 +351,25 @@ private fun LegendDot(color: Color, text: String) {
 }
 
 @Composable
-private fun SectionContainer(content: @Composable ColumnScope.() -> Unit) {
+private fun SectionContainer(
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(20.dp),
+    itemSpacing: Dp = 14.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, Color.DarkGray) // MaterialTheme.colorScheme.outline.copy(alpha = .15f))
+        border = BorderStroke(1.dp, Color.DarkGray)
     ) {
-        Column(Modifier.padding(20.dp), content = content)
+        Column(
+            modifier = Modifier.padding(contentPadding),
+            verticalArrangement = Arrangement.spacedBy(itemSpacing),
+            content = content
+        )
     }
 }
 
@@ -405,17 +402,19 @@ private fun SectionHeader(
 
 @Composable
 fun WalletCard(
-    name: String,                  // e.g., "GCash"
-    balance: String,               // e.g., "₱ 12,400"
+    name: String,
+    balance: String,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    cardHeight: Dp = 64.dp
 ) {
-    val outline = Color.Gray // MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-    val accentBlue = Blue // or Color(0xFF4C8EFF) if you don't have Blue in your theme
+    val outline = Color.Gray
+    val accentBlue = Blue
+    val corner = 14.dp
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(corner),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         border = BorderStroke(1.dp, outline),
@@ -424,21 +423,25 @@ fun WalletCard(
     ) {
         Row(
             modifier = Modifier
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+                .fillMaxWidth()
+                .height(cardHeight),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Blue accent strip on the left
             Box(
                 modifier = Modifier
-                    .width(6.dp)
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .fillMaxHeight()
+                    .width(12.dp)
+                    .clip(
+                        RoundedCornerShape(
+                            topStart = corner, bottomStart = corner,
+                            topEnd = 0.dp, bottomEnd = 0.dp
+                        )
+                    )
                     .background(accentBlue)
             )
 
             Spacer(Modifier.width(10.dp))
 
-            // Wallet name (left)
             Text(
                 text = name,
                 style = MaterialTheme.typography.titleMedium.copy(
@@ -446,17 +449,22 @@ fun WalletCard(
                     fontWeight = FontWeight.SemiBold
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 16.dp)
+                    .padding(end = 12.dp)
             )
 
-            // Balance (right)
             Text(
                 text = balance,
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontFamily = PlusJakartaSans,
                     fontWeight = FontWeight.SemiBold
                 ),
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(vertical = 16.dp)
+                    .padding(end = 12.dp)
             )
         }
     }

@@ -1,0 +1,231 @@
+package com.example.centinel.pages
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.example.centinel.ui.theme.GreenIncomeAmount
+import com.example.centinel.ui.theme.PlusJakartaSans
+import com.example.centinel.ui.theme.RedExpense
+import com.example.centinel.ui.theme.RedExpenseAmount
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WalletTransactionsScreen(
+    onBack: () -> Unit,
+    walletName: String = "GCash",
+    onUpdateWallet: () -> Unit,
+    onOpenTransaction: () -> Unit = {}
+) {
+    val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = chromeColor,
+        topBar = {
+            TopAppBar(
+                title = { Text("Wallet Transactions", style = MaterialTheme.typography.headlineLarge) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = chromeColor,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface
+                )
+            )
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        ) {
+            // Rounded sheet
+            Surface(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = 8.dp),
+                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 8.dp
+            ) {
+                Column(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(13.dp)
+                ) {
+                    Spacer(Modifier.height(16.dp))
+
+                    SectionTitle("$walletName History")
+
+                    TransactionHistoryCard(
+                        accent = RedExpense,
+                        date = "17 September 2025",
+                        title = "Coffee",
+                        amountText = "- ₱105",
+                        isPositive = false,
+                        onClick = onOpenTransaction
+                    )
+
+                    TransactionHistoryCard(
+                        accent = RedExpense,
+                        date = "16 September 2025",
+                        title = "Stuff’d",
+                        amountText = "- ₱275",
+                        isPositive = false,
+                        onClick = onOpenTransaction
+                    )
+
+                    TransactionHistoryCard(
+                        accent = RedExpense,
+                        date = "30 August 2025",
+                        title = "Payroll to Gcash",
+                        amountText = "+ ₱3,000",
+                        isPositive = true,
+                        onClick = onOpenTransaction
+                    )
+
+                    UpdateCTAButton(text = "Update Wallet", onClick = onUpdateWallet)
+
+                    Spacer(Modifier.height(16.dp))
+                }
+            }
+
+        }
+    }
+}
+
+@Composable
+fun UpdateCTAButton(
+    text: String = "Update",
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accent: Color = GreenIncomeAmount,
+    corner: Dp = 10.dp,
+    height: Dp = 44.dp,
+    enabled: Boolean = true
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height),
+        shape = RoundedCornerShape(corner),
+        border = BorderStroke(1.5.dp, accent),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = accent,
+            disabledContentColor = accent.copy(alpha = 0.5f)
+        )
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Edit,
+            contentDescription = null
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = PlusJakartaSans
+            )
+        )
+    }
+}
+
+@Composable
+fun TransactionHistoryCard(
+    accent: Color,
+    date: String,
+    title: String,
+    amountText: String,
+    isPositive: Boolean,
+    onClick: () -> Unit = {}
+) {
+    val outline = Color.DarkGray
+    val amountColor = if (isPositive) GreenIncomeAmount else RedExpenseAmount
+    val corner = 14.dp
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(corner),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, outline),
+        color = MaterialTheme.colorScheme.surface,
+        onClick = onClick
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(12.dp)
+                    .clip(
+                        RoundedCornerShape(
+                            topStart = corner,
+                            bottomStart = corner,
+                            topEnd = 0.dp,
+                            bottomEnd = 0.dp
+                        )
+                    )
+                    .background(accent)
+            )
+
+            Spacer(Modifier.width(10.dp))
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 14.dp)
+            ) {
+                Text(
+                    text = date,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = PlusJakartaSans),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            Text(
+                text = amountText,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontFamily = PlusJakartaSans,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = amountColor,
+                modifier = Modifier.padding(end = 12.dp, top = 12.dp, bottom = 12.dp)
+            )
+        }
+    }
+}

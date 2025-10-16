@@ -117,23 +117,12 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-//
-//@Composable
-//fun TransactionsScreen(){
-//    Box (modifier = Modifier
-//        .fillMaxSize(),
-//        contentAlignment = Alignment.Center
-//    ){
-//        Text(
-//            text = "Transactions Screen",
-//            style = MaterialTheme.typography.headlineLarge
-//        )
-//    }
-//}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TransactionsScreen() {
+fun TransactionsScreen(
+    onOpenTransaction: () -> Unit = {}
+) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
     Scaffold(
@@ -167,7 +156,6 @@ fun TransactionsScreen() {
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-            // Rounded sheet with elevation
             Surface(
                 modifier = Modifier
                     .fillMaxSize()
@@ -183,13 +171,10 @@ fun TransactionsScreen() {
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
 
-                    // Transaction composables
                     Spacer(Modifier.height(16.dp))
 
-                    // Title inside sheet
                     SectionTitle("All Transactions")
 
-                    // ======= Today =======
                     DayHeader(title = "Today", date = "17 September 2025")
 
                     TransactionCard(
@@ -197,19 +182,20 @@ fun TransactionsScreen() {
                         labelTop = "GCash",
                         title = "Coffee",
                         amountText = "- ₱105",
-                        isPositive = false
+                        isPositive = false,
+                        onClick = onOpenTransaction
                     )
                     TransactionCard(
                         accent = RedExpense,
                         labelTop = "Business",
                         title = "Oil Change",
                         amountText = "- ₱50,000",
-                        isPositive = false
+                        isPositive = false,
+                        onClick = onOpenTransaction
                     )
 
                     Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
 
-                    // ======= Yesterday =======
                     DayHeader(title = "Yesterday", date = "16 September 2025")
 
                     TransactionCard(
@@ -217,26 +203,28 @@ fun TransactionsScreen() {
                         labelTop = "GCash",
                         title = "Stuff’d",
                         amountText = "- ₱275",
-                        isPositive = false
+                        isPositive = false,
+                        onClick = onOpenTransaction
                     )
                     TransactionCard(
                         accent = GreenIncome,
                         labelTop = "Business",
                         title = "Food Sales",
                         amountText = "+ ₱120,000",
-                        isPositive = true
+                        isPositive = true,
+                        onClick = onOpenTransaction
                     )
                     TransactionCard(
                         accent = GreenIncome,
                         labelTop = "Payroll",
                         title = "Semi-monthly Pay",
                         amountText = "+ ₱15,000",
-                        isPositive = true
+                        isPositive = true,
+                        onClick = onOpenTransaction
                     )
 
                     Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
 
-                    // ======= Monday =======
                     DayHeader(title = "Monday", date = "15 September 2025")
 
                     TransactionCard(
@@ -244,19 +232,20 @@ fun TransactionsScreen() {
                         labelTop = "Cash",
                         title = "Groceries",
                         amountText = "- ₱1,280",
-                        isPositive = false
+                        isPositive = false,
+                        onClick = onOpenTransaction
                     )
                     TransactionCard(
                         accent = GreenIncome,
                         labelTop = "Business",
                         title = "Freelance Payment",
                         amountText = "+ ₱8,500",
-                        isPositive = true
+                        isPositive = true,
+                        onClick = onOpenTransaction
                     )
 
                     Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
 
-                    // ======= Sunday =======
                     DayHeader(title = "Sunday", date = "14 September 2025")
 
                     TransactionCard(
@@ -264,19 +253,20 @@ fun TransactionsScreen() {
                         labelTop = "GCash",
                         title = "Grab Ride",
                         amountText = "- ₱215",
-                        isPositive = false
+                        isPositive = false,
+                        onClick = onOpenTransaction
                     )
                     TransactionCard(
                         accent = RedExpense,
                         labelTop = "Payroll",
                         title = "Electricity Bill",
                         amountText = "- ₱3,420",
-                        isPositive = false
+                        isPositive = false,
+                        onClick = onOpenTransaction
                     )
 
                     Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
 
-                    // ======= Saturday =======
                     DayHeader(title = "Saturday", date = "13 September 2025")
 
                     TransactionCard(
@@ -284,19 +274,20 @@ fun TransactionsScreen() {
                         labelTop = "Savings",
                         title = "Interest Earned",
                         amountText = "+ ₱145",
-                        isPositive = true
+                        isPositive = true,
+                        onClick = onOpenTransaction
                     )
                     TransactionCard(
                         accent = RedExpense,
                         labelTop = "Business",
                         title = "Office Supplies",
                         amountText = "- ₱980",
-                        isPositive = false
+                        isPositive = false,
+                        onClick = onOpenTransaction
                     )
 
                     Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
 
-                    // ======= Friday =======
                     DayHeader(title = "Friday", date = "12 September 2025")
 
                     TransactionCard(
@@ -304,25 +295,24 @@ fun TransactionsScreen() {
                         labelTop = "Cash",
                         title = "Rent",
                         amountText = "- ₱12,000",
-                        isPositive = false
+                        isPositive = false,
+                        onClick = onOpenTransaction
                     )
                     TransactionCard(
                         accent = GreenIncome,
                         labelTop = "Payroll",
                         title = "Reimbursement",
                         amountText = "+ ₱2,150",
-                        isPositive = true
+                        isPositive = true,
+                        onClick = onOpenTransaction
                     )
 
                     Spacer(Modifier.height(72.dp))
-
                 }
             }
         }
     }
 }
-
-/* ---------------------------------- Pieces ---------------------------------- */
 
 @Composable
 fun SectionTitle(
@@ -372,13 +362,13 @@ fun TransactionCard(
     isPositive: Boolean,
     onClick: () -> Unit = {}
 ) {
-    val outline = Color.DarkGray //MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+    val outline = Color.DarkGray
     val amountColor = if (isPositive) GreenIncomeAmount else RedExpenseAmount
+    val corner = 14.dp
 
     Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(corner),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         border = BorderStroke(1.dp, outline),
@@ -387,28 +377,35 @@ fun TransactionCard(
     ) {
         Row(
             modifier = Modifier
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Accent strip
             Box(
                 modifier = Modifier
-                    .width(6.dp)
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .fillMaxHeight()
+                    .width(12.dp)
+                    .clip(
+                        RoundedCornerShape(
+                            topStart = corner,
+                            bottomStart = corner,
+                            topEnd = 0.dp,
+                            bottomEnd = 0.dp
+                        )
+                    )
                     .background(accent)
             )
 
             Spacer(Modifier.width(10.dp))
 
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 12.dp)
             ) {
                 Text(
                     text = labelTop,
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontFamily = PlusJakartaSans
-                    ),
+                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = PlusJakartaSans),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
@@ -427,7 +424,8 @@ fun TransactionCard(
                     fontFamily = PlusJakartaSans,
                     fontWeight = FontWeight.Bold
                 ),
-                color = amountColor
+                color = amountColor,
+                modifier = Modifier.padding(end = 12.dp, top = 12.dp, bottom = 12.dp)
             )
         }
     }

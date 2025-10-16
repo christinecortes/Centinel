@@ -119,6 +119,7 @@ import java.time.format.DateTimeFormatter
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.ShoppingCart
@@ -131,7 +132,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
+import com.example.centinel.ui.theme.LightYellow
 import com.example.centinel.ui.theme.PlusJakartaSans
+import com.example.centinel.ui.theme.WarmYellow
 
 //@Composable
 //fun BudgetsScreen(){
@@ -278,10 +281,7 @@ fun BudgetsScreen() {
                         onClick = { /* open budget details */ }
                     )
 
-                    // ---- Create Budget CTA ------------------------------------------------
-                    CreateBudgetCTA(
-                        onClick = { /* TODO: navigate to Create Budget */ }
-                    )
+                    CreateBoxCTA(label = "Create Budget", onClick = { /* open create budget */ })
 
                     Spacer(Modifier.height(72.dp))
                 }
@@ -368,8 +368,8 @@ fun BudgetItemCard(
 @Composable
 fun BudgetProgressBar(percent: Float) {
     val p = percent.coerceIn(0f, 1f)
-    val barBg = Color(0xFFFDF6CF)   // light yellow
-    val barFill = Color(0xFFF6CF74) // warm yellow
+    val barBg = LightYellow
+    val barFill = WarmYellow
 
     BoxWithConstraints(
         modifier = Modifier
@@ -403,15 +403,19 @@ fun BudgetProgressBar(percent: Float) {
 }
 
 @Composable
-private fun CreateBudgetCTA(
+fun CreateBoxCTA(
+    label: String,
     onClick: () -> Unit,
-    dashColor: Color = Blue, //MaterialTheme.colorScheme.outline.copy(alpha = 0.6f),
-    corner: Dp = 14.dp
+    modifier: Modifier = Modifier,
+    dashColor: Color = Blue,
+    textColor: Color = Blue,
+    corner: Dp = 14.dp,
+    height: Dp = 64.dp
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .height(height)
             .clip(RoundedCornerShape(corner))
             .drawBehind {
                 val stroke = Stroke(
@@ -429,22 +433,106 @@ private fun CreateBudgetCTA(
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "+",
-                style = MaterialTheme.typography.titleMedium.copy(fontFamily = PlusJakartaSans),
-                color = Blue //MaterialTheme.colorScheme.onSurface
+            Icon(
+                imageVector = Icons.Outlined.Add,
+                contentDescription = "Create",
+                tint = textColor
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = "Create Budget",
+                text = label,
                 style = MaterialTheme.typography.titleMedium.copy(fontFamily = PlusJakartaSans),
-                color = Blue //MaterialTheme.colorScheme.onSurface
+                color = textColor
             )
         }
     }
 }
 
-/* ============================== Utils ============================== */
+@Composable
+fun SearchWithExternalFilter(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onFilterClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    startPadding: Dp = 16.dp
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = startPadding, end = 16.dp, top = 0.dp, bottom = 0.dp),
+        verticalAlignment = Alignment.CenterVertically
+    )  {
+        SearchPill(
+            query = query,
+            onQueryChange = onQueryChange,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(Modifier.width(10.dp))
+        IconButton(onClick = onFilterClick) {
+            Icon(Icons.Outlined.Tune, contentDescription = "Filter")
+        }
+    }
+}
+
+@Composable
+fun SearchPill(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String = "Search",
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(28.dp)
+    val borderColor = Color.Gray //.colorScheme.outline.copy(alpha = 0.35f)
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 0.dp, vertical = 0.dp)
+            .height(46.dp),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, borderColor),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Outlined.Search, contentDescription = null, tint = textColor)
+            Spacer(Modifier.width(10.dp))
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = PlusJakartaSans,
+                    color = textColor
+                ),
+                cursorBrush = SolidColor(textColor),
+                modifier = Modifier.fillMaxWidth(),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) {
+                        Text(
+                            placeholder,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontFamily = PlusJakartaSans,
+                                color = hintColor
+                            )
+                        )
+                    }
+                    inner()
+                }
+            )
+        }
+    }
+}
+
+//Utils
 
 private fun formatMoney(value: Float): String {
     return "%, .0f".format(value).replace(" ", "")
