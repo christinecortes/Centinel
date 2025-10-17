@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -51,12 +52,14 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.ModeNight
 import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -84,6 +87,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.centinel.ui.theme.Blue
 import com.example.centinel.ui.theme.GreenToggle
 import com.example.centinel.ui.theme.PlusJakartaSans
@@ -97,7 +101,12 @@ import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(
+    onManageTemplates: () -> Unit = {}
+) {
+    var nickname by rememberSaveable { mutableStateOf("John") }
+    var showNickDialog by rememberSaveable { mutableStateOf(false) }
+
     var showConfirm by remember { mutableStateOf(false) }
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
@@ -159,11 +168,22 @@ fun SettingsScreen() {
                     )
 
                     // Change Nickname
+
                     TopBoxLabel(label = "Change Nickname")
                     SettingNavCard(
-                        label = "John",
+                        label = nickname,
                         icon = Icons.Outlined.AccountCircle,
-                        onClick = { /* TODO: navigate to change nickname */ }
+                        onClick = { showNickDialog = true }
+                    )
+
+                    NicknameDialog(
+                        visible = showNickDialog,
+                        currentName = nickname,
+                        onDismiss = { showNickDialog = false },
+                        onSave = { newName ->
+                            nickname = newName
+                            showNickDialog = false
+                        }
                     )
 
                     // Change Default Wallet
@@ -195,7 +215,7 @@ fun SettingsScreen() {
                     SettingNavCard(
                         label = "Templates",
                         icon = Icons.Outlined.NoteAdd,
-                        onClick = { /* TODO: navigate to templates */ }
+                        onClick = onManageTemplates
                     )
 
                     // Export Data
@@ -206,7 +226,7 @@ fun SettingsScreen() {
                         onClick = { /* TODO: navigate to backup/export */ }
                     )
 
-                    Spacer(Modifier.height(2.dp))
+//                    Spacer(Modifier.height(2.dp))
 
                     // Delete Account
                     DeleteCTAButton(
@@ -214,7 +234,7 @@ fun SettingsScreen() {
                         onClick = { showConfirm = true }
                     )
 
-                    ConfirmDeleteDialogStyled(
+                    ConfirmDeleteDialog(
                         visible = showConfirm,
                         title = "Do you want to delete your account?",
                         message = "This action will delete all your data and cannot be undone.",
@@ -363,5 +383,119 @@ fun DeleteCTAButton(
                 fontFamily = PlusJakartaSans
             )
         )
+    }
+}
+
+@Composable
+fun NicknameDialog(
+    visible: Boolean,
+    currentName: String,
+    onSave: (String) -> Unit,
+    onDismiss: () -> Unit,
+    title: String = "What’s your nickname?",
+    message: String = "Your nickname will only be displayed on the home tab.",
+    saveText: String = "Save",
+    cancelText: String = "Cancel",
+    cancelContainer: Color = MaterialTheme.colorScheme.surfaceVariant,
+    cancelContent: Color = MaterialTheme.colorScheme.onSurface,
+    confirmContainer: Color = MaterialTheme.colorScheme.onSurface,
+    confirmContent: Color = MaterialTheme.colorScheme.surface
+) {
+    if (!visible) return
+
+    var name by rememberSaveable { mutableStateOf(currentName) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            tonalElevation = 2.dp,
+            shadowElevation = 8.dp,
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
+                    .widthIn(min = 280.dp, max = 360.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = PlusJakartaSans),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    singleLine = true,
+                    label = {
+                        Text(
+                            "Nickname",
+                            style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans)
+                        )
+                    },
+                    textStyle = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(Modifier.height(6.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = cancelContainer,
+                            contentColor = cancelContent
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                    ) {
+                        Text(
+                            cancelText,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+
+                    Button(
+                        onClick = { onSave(name) },
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = confirmContainer,
+                            contentColor = confirmContent
+                        )
+                    ) {
+                        Text(
+                            saveText,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+                }
+            }
+        }
     }
 }

@@ -161,16 +161,6 @@ fun UpdateTransactionScreen(
 
                     TopBoxLabel(label = "Details")
 
-//                    var date by rememberSaveable { mutableStateOf<LocalDate?>(LocalDate.of(2025, 9, 17)) }
-//                    var time by rememberSaveable { mutableStateOf<LocalTime?>(LocalTime.of(9, 0)) }
-//                    var name by rememberSaveable { mutableStateOf("Coffee") }
-//                    var category by rememberSaveable { mutableStateOf("Food") }
-//                    var wallet by rememberSaveable { mutableStateOf("GCash") }
-//                    var amount by rememberSaveable { mutableStateOf("105") }
-//                    var note by rememberSaveable { mutableStateOf("") }
-
-                    //InputDateCard(value = date, onValueChange = { date = it }, label = "Date")
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -188,18 +178,8 @@ fun UpdateTransactionScreen(
                         }
                     }
 
-                    // Name
-                    //InputCard(label = "Name", placeholder = "Coffee")
-
                     InputCard(label = "Name", value = name, onValueChange = { name = it }, placeholder = "My Transaction")
 
-
-//                    // Category
-//                    InputDropdownCard(
-//                        label = "Category",
-//                        placeholder = "Food",
-//                        options = listOf("Food", "Transport", "Shopping", "Bills", "Income", "Transfer")
-//                    )
                     InputDropdownCard(
                         label = "Category",
                         selected = category,
@@ -208,12 +188,6 @@ fun UpdateTransactionScreen(
                         placeholder = "Select category"
                     )
 
-//                    // Wallet
-//                    InputDropdownCard(
-//                        label = "Wallet",
-//                        placeholder = "GCash",
-//                        options = listOf("GCash", "Payroll", "Business", "Cash")
-//                    )
                     InputDropdownCard(label = "Wallet",
                         selected = wallet,
                         onSelectedChange = { wallet = it },
@@ -221,13 +195,6 @@ fun UpdateTransactionScreen(
                         placeholder = "Select wallet"
                     )
 
-
-                    // Amount (with scan icon)
-//                    InputNumberCard(
-//                        label = "Amount",
-//                        placeholder = "₱105",
-//                        onScanClick = { /* open scanner */ }
-//                    )
                     InputNumberCard(
                         label = "Amount",
                         value = amount,
@@ -238,7 +205,6 @@ fun UpdateTransactionScreen(
 
                     TopBoxLabel("Optional")
 
-                    //InputCard(label = "Note", placeholder = "Write additional note")
                     InputCard(
                         label = "Note",
                         value = note,
@@ -246,29 +212,12 @@ fun UpdateTransactionScreen(
                         placeholder = "Write additional note"
                     )
 
-//                    InputCard(
-//                        label = "Name",
-//                        placeholder = "My Wallet"
-//                    )
-//
-//                    InputDropdownCard(
-//                        label = "Currency",
-//                        placeholder = "Choose a currency",
-//                        options = listOf("PHP", "USD", "EUR", "JPY")
-//                    )
-
-//                    InputNumberCard(
-//                        label = "Balance",
-//                        placeholder = "₱0.00",
-//                        onScanClick = { /* optional */ }
-//                    )
-
                     DeleteCTAButton(
                         text = "Delete Transaction",
                         onClick = { showConfirm = true }
                     )
 
-                    ConfirmDeleteDialogStyled(
+                    ConfirmDeleteDialog(
                         visible = showConfirm,
                         title = "Do you want to delete this transaction?",
                         message = "This action will remove the transaction and cannot be undone.",
@@ -280,7 +229,7 @@ fun UpdateTransactionScreen(
 
                     SaveButton(onClick = onSave)
 
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(32.dp))
                 }
             }
 

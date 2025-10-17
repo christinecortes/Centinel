@@ -101,7 +101,7 @@ fun AppRoot() {
         composable(Screen.WalletTransactions.screen) {
             WalletTransactionsScreen(
                 onBack = { rootNavController.popBackStack() },
-                walletName = "GCash", // hardcode for now
+                walletName = "GCash",
                 onUpdateWallet = { rootNavController.navigate(Screen.UpdateWallet.screen) },
                 onOpenTransaction = { rootNavController.navigate(Screen.UpdateTransaction.screen) }
             )
@@ -113,6 +113,39 @@ fun AppRoot() {
 
         composable(Screen.UpdateTransaction.screen) {
             UpdateTransactionScreen(onBack = { rootNavController.popBackStack() })
+        }
+
+        composable(Screen.CreateBudget.screen) {
+            CreateBudgetScreen(onBack = { rootNavController.popBackStack() })
+        }
+
+        composable(Screen.UpdateBudget.screen) {
+            UpdateBudgetScreen(onBack = { rootNavController.popBackStack() })
+        }
+
+        composable(Screen.BudgetTransactions.screen) {
+            BudgetTransactionsScreen(
+                onBack = { rootNavController.popBackStack() },
+                budgetName = "Monthly Groceries",
+                onUpdateBudget = { rootNavController.navigate(Screen.UpdateBudget.screen) },
+                onOpenTransaction = { rootNavController.navigate(Screen.UpdateTransaction.screen) }
+            )
+        }
+
+        composable(Screen.Templates.screen) {
+            TemplatesScreen(
+                onBack = { rootNavController.popBackStack() },
+                onCreateTemplate = { rootNavController.navigate(Screen.CreateTemplate.screen) },
+                onOpenTemplate = { rootNavController.navigate(Screen.UpdateTemplate.screen) }
+            )
+        }
+
+        composable(Screen.CreateTemplate.screen) {
+            CreateTemplateScreen(onBack = { rootNavController.popBackStack() })
+        }
+
+        composable(Screen.UpdateTemplate.screen) {
+            UpdateTemplateScreen(onBack = { rootNavController.popBackStack() })
         }
 
     }
@@ -202,8 +235,25 @@ fun MainScaffold(rootNavController: NavHostController) {
                     }
                 )
             }
-            composable(Screen.Budgets.screen) { BudgetsScreen() }
-            composable(Screen.Settings.screen) { SettingsScreen() }
+
+            //composable(Screen.Budgets.screen) { BudgetsScreen() }
+            composable(Screen.Budgets.screen) {
+                BudgetsScreen(
+                    onCreateBudget = {
+                        rootNavController.navigate(Screen.CreateBudget.screen)
+                    },
+                    onOpenBudget = {
+                        rootNavController.navigate(Screen.BudgetTransactions.screen)
+                    }
+                )
+            }
+
+            composable(Screen.Settings.screen) {
+                SettingsScreen(
+                    onManageTemplates = { rootNavController.navigate(Screen.Templates.screen) }
+                )
+            }
+
         }
     }
 }

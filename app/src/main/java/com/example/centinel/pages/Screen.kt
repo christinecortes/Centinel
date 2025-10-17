@@ -26,4 +26,10 @@ sealed class Screen(
     data object WalletTransactions : Screen("walletTransactions")
     data object UpdateWallet : Screen("updateWallet")
     data object UpdateTransaction : Screen("updateTransaction")
+    data object CreateBudget : Screen("createBudget")
+    data object UpdateBudget : Screen("updateBudget")
+    data object BudgetTransactions : Screen("budgetTransactions")
+    data object Templates : Screen("templates")
+    data object CreateTemplate : Screen("createTemplate")
+    data object UpdateTemplate : Screen("updateTemplate")
 }

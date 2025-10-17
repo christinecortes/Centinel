@@ -136,26 +136,15 @@ import com.example.centinel.ui.theme.LightYellow
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.WarmYellow
 
-//@Composable
-//fun BudgetsScreen(){
-//    Box (modifier = Modifier
-//        .fillMaxSize(),
-//        contentAlignment = Alignment.Center
-//    ){
-//        Text(
-//            text = "Budgets Screen",
-//            style = MaterialTheme.typography.headlineLarge
-//        )
-//    }
-//}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BudgetsScreen() {
+fun BudgetsScreen(
+    onCreateBudget: () -> Unit = {},
+    onOpenBudget: () -> Unit = {}
+) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
     Scaffold(
-        // avoid extra bottom inset padding that could make the bar feel taller
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = chromeColor,
         topBar = {
@@ -186,7 +175,6 @@ fun BudgetsScreen() {
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-            // Rounded sheet with elevation
             Surface(
                 modifier = Modifier
                     .fillMaxSize()
@@ -215,7 +203,7 @@ fun BudgetsScreen() {
                         recurrence = "Monthly",
                         spent = 3500f,
                         limit = 5000f,
-                        onClick = { /* open budget details */ }
+                        onClick = onOpenBudget
                     )
 
                     BudgetItemCard(
@@ -224,7 +212,7 @@ fun BudgetsScreen() {
                         recurrence = "Monthly",
                         spent = 100f,
                         limit = 500f,
-                        onClick = { /* open budget details */ }
+                        onClick = onOpenBudget
                     )
 
                     BudgetItemCard(
@@ -233,7 +221,7 @@ fun BudgetsScreen() {
                         recurrence = "Yearly",
                         spent = 5000f,
                         limit = 10000f,
-                        onClick = { /* open budget details */ }
+                        onClick = onOpenBudget
                     )
 
                     BudgetItemCard(
@@ -242,7 +230,7 @@ fun BudgetsScreen() {
                         recurrence = "Monthly",
                         spent = 1800f,
                         limit = 2500f,
-                        onClick = { /* open budget details */ }
+                        onClick = onOpenBudget
                     )
 
                     BudgetItemCard(
@@ -251,7 +239,7 @@ fun BudgetsScreen() {
                         recurrence = "Monthly",
                         spent = 1200f,
                         limit = 3000f,
-                        onClick = { /* open budget details */ }
+                        onClick = onOpenBudget
                     )
 
                     BudgetItemCard(
@@ -260,7 +248,7 @@ fun BudgetsScreen() {
                         recurrence = "Monthly",
                         spent = 899f,
                         limit = 1200f,
-                        onClick = { /* open budget details */ }
+                        onClick = onOpenBudget
                     )
 
                     BudgetItemCard(
@@ -269,7 +257,7 @@ fun BudgetsScreen() {
                         recurrence = "Yearly",
                         spent = 12000f,
                         limit = 20000f,
-                        onClick = { /* open budget details */ }
+                        onClick = onOpenBudget
                     )
 
                     BudgetItemCard(
@@ -278,10 +266,10 @@ fun BudgetsScreen() {
                         recurrence = "Monthly",
                         spent = 1500f,
                         limit = 2500f,
-                        onClick = { /* open budget details */ }
+                        onClick = onOpenBudget
                     )
 
-                    CreateBoxCTA(label = "Create Budget", onClick = { /* open create budget */ })
+                    CreateBoxCTA(label = "Create Budget", onClick = onCreateBudget)
 
                     Spacer(Modifier.height(72.dp))
                 }
@@ -290,7 +278,6 @@ fun BudgetsScreen() {
     }
 }
 
-/* ============================== Pieces ============================== */
 @Composable
 fun BudgetItemCard(
     icon: ImageVector,

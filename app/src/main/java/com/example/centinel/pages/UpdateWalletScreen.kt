@@ -163,11 +163,6 @@ fun UpdateWalletScreen(
                         placeholder = "My Wallet"
                     )
 
-//                    InputDropdownCard(
-//                        label = "Currency",
-//                        placeholder = "Choose a currency",
-//                        options = listOf("PHP", "USD", "EUR", "JPY")
-//                    )
                     InputDropdownCard(
                         label = "Currency",
                         selected = currency,
@@ -176,18 +171,12 @@ fun UpdateWalletScreen(
                         placeholder = "Select currency"
                     )
 
-//                    InputNumberCard(
-//                        label = "Balance",
-//                        placeholder = "₱0.00",
-//                        onScanClick = { /* optional */ }
-//                    )
-
                     DeleteCTAButton(
                         text = "Delete Wallet",
                         onClick = { showConfirm = true }
                     )
 
-                    ConfirmDeleteDialogStyled(
+                    ConfirmDeleteDialog(
                         visible = showConfirm,
                         title = "Do you want to delete this wallet?",
                         message = "Transactions associated with this wallet will also be removed. This action cannot be undone.",
@@ -199,7 +188,7 @@ fun UpdateWalletScreen(
 
                     SaveButton(onClick = onSave)
 
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(32.dp))
 
                 }
             }
@@ -209,7 +198,7 @@ fun UpdateWalletScreen(
 }
 
 @Composable
-fun ConfirmDeleteDialogStyled(
+fun ConfirmDeleteDialog(
     visible: Boolean,
     title: String,
     message: String,

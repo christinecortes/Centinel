@@ -102,10 +102,14 @@ import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreateTransactionScreen(onBack: () -> Unit) {
+fun CreateTransactionScreen(
+    onBack: () -> Unit,
+    onSave: () -> Unit = { /* TODO */ }
+) {
+
     var template by rememberSaveable { mutableStateOf<String?>(null) }
-    var date by rememberSaveable { mutableStateOf<LocalDate?>(null) }
-    var time by rememberSaveable { mutableStateOf<LocalTime?>(null) }
+    var date by rememberSaveable { mutableStateOf(LocalDate.now()) }
+    var time by rememberSaveable { mutableStateOf(LocalTime.now()) }
     var name by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
     var wallet by rememberSaveable { mutableStateOf<String?>(null) }
@@ -115,14 +119,13 @@ fun CreateTransactionScreen(onBack: () -> Unit) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = chromeColor,
         topBar = {
             TopAppBar(
                 title = { Text("Create Transaction", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                    IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, contentDescription = "Back") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = chromeColor,
@@ -130,12 +133,11 @@ fun CreateTransactionScreen(onBack: () -> Unit) {
                     navigationIconContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
-        },
-    ) { innerPadding ->
-
+        }
+    ) { inner ->
         Surface(
             modifier = Modifier
-                .padding(innerPadding)
+                .padding(inner)
                 .padding(top = 8.dp)
                 .fillMaxSize(),
             shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
@@ -144,45 +146,34 @@ fun CreateTransactionScreen(onBack: () -> Unit) {
         ) {
             Column(
                 modifier = Modifier
-                    .padding(16.dp, 0.dp, 16.dp, 0.dp)
+                    .padding(horizontal = 16.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(Modifier.height(16.dp))
 
-                TopBoxLabel(label = "Apply Template")
-
-//                InputDropdownCard(
-//                    label = "Template",
-//                    placeholder = "Select a template",
-//                    options = listOf("Biweekly Salary", "Taho", "Spotify"),
-//                )
+                TopBoxLabel(label = "Apply template")
                 InputDropdownCard(
                     label = "Template",
                     selected = template,
                     onSelectedChange = { template = it },
                     options = listOf("Biweekly Salary", "Taho", "Spotify"),
-                    placeholder = "Select template"
+                    placeholder = "Choose a template"
                 )
 
                 TopBoxLabel(label = "Details")
 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.weight(1f)) {
-                        //InputDateCard()
-
                         InputDateCard(
                             label = "Date",
                             value = date,
                             onValueChange = { date = it },
                             placeholder = "Select a date"
                         )
-
-                        //InputDateCard(value = date, onValueChange = { date = it }, label = "Date")
                     }
                     Box(Modifier.weight(1f)) {
-                        //InputTimeCard()
                         InputTimeCard(
                             label = "Time",
                             value = time,
@@ -204,8 +195,8 @@ fun CreateTransactionScreen(onBack: () -> Unit) {
                     label = "Category",
                     selected = category,
                     onSelectedChange = { category = it },
-                    options = listOf("Food", "Transport", "Bills", "Income", "Transfer"),
-                    placeholder = "Select category"
+                    options = listOf("Food", "Bills", "Transfer", "Income"),
+                    placeholder = "Select a category"
                 )
 
                 InputDropdownCard(
@@ -213,7 +204,7 @@ fun CreateTransactionScreen(onBack: () -> Unit) {
                     selected = wallet,
                     onSelectedChange = { wallet = it },
                     options = listOf("GCash", "Payroll", "Cash", "Business"),
-                    placeholder = "Select wallet"
+                    placeholder = "Select a wallet"
                 )
 
                 InputNumberCard(
@@ -224,24 +215,7 @@ fun CreateTransactionScreen(onBack: () -> Unit) {
                     onScanClick = { /* open scanner */ }
                 )
 
-                //InputCard(label = "Name", placeholder = "My Transaction")
-//                InputDropdownCard(
-//                    label = "Category",
-//                    placeholder = "Select category",
-//                    options = listOf("Transfer", "Expense", "Income"),
-//                )
-//                InputDropdownCard(
-//                    label = "Wallet",
-//                    placeholder = "Select category",
-//                    options = listOf("GCash", "Payroll", "Cash", "Business"),
-//                )
-//                InputNumberCard(
-//                    label = "Amount",
-//                    placeholder = "₱0.00",
-//                    onScanClick = { /* open scanner */ }
-//                )
                 TopBoxLabel(label = "Optional")
-                //InputCard(label = "Note", placeholder = "Write additional note")
                 InputCard(
                     label = "Note",
                     value = note,
@@ -249,8 +223,9 @@ fun CreateTransactionScreen(onBack: () -> Unit) {
                     placeholder = "Write additional note"
                 )
 
-                SaveButton(onClick = { /* TODO */ })
-                Spacer(Modifier.height(8.dp))
+                SaveButton(onClick = onSave)
+
+                Spacer(Modifier.height(32.dp))
             }
         }
     }
