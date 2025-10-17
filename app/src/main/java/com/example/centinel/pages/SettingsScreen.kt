@@ -11,37 +11,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import android.R.attr.maxLines
-import android.R.attr.textColor
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.AttachMoney
@@ -57,53 +42,44 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
-import androidx.compose.material3.surfaceColorAtElevation
-
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.centinel.ui.theme.Blue
 import com.example.centinel.ui.theme.GreenToggle
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedDelete
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    onManageCategories: () -> Unit = {},
     onManageTemplates: () -> Unit = {}
 ) {
+    var defaultWallet by rememberSaveable { mutableStateOf("GCash") }
+    var mainCurrency by rememberSaveable { mutableStateOf("PHP") }
+
+    var showWalletSheet by remember { mutableStateOf(false) }
+    var showCurrencySheet by remember { mutableStateOf(false) }
+
+
     var nickname by rememberSaveable { mutableStateOf("John") }
     var showNickDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -191,7 +167,7 @@ fun SettingsScreen(
                     SettingNavCard(
                         label = "GCash",
                         icon = Icons.Outlined.AccountBalanceWallet,
-                        onClick = { /* TODO: navigate to choose wallet */ }
+                        onClick = { showWalletSheet = true /* TODO: navigate to choose wallet */ }
                     )
 
                     // Change Main Currency
@@ -199,15 +175,37 @@ fun SettingsScreen(
                     SettingNavCard(
                         label = "PHP",
                         icon = Icons.Outlined.AttachMoney,
-                        onClick = { /* TODO: navigate to currency picker */ }
+                        onClick = { showCurrencySheet = true /* TODO: navigate to currency picker */ }
                     )
+
+                    // Wallet picker sheet
+                    if (showWalletSheet) {
+                        BottomPickerSheet(
+                            title = "Choose Default Wallet",
+                            items = listOf("GCash", "Payroll", "Cash", "Business", "Savings"),
+                            selected = defaultWallet,
+                            onSelect = { defaultWallet = it },
+                            onDismiss = { showWalletSheet = false }
+                        )
+                    }
+
+                    // Currency picker sheet
+                    if (showCurrencySheet) {
+                        BottomPickerSheet(
+                            title = "Choose Main Currency",
+                            items = listOf("PHP", "USD", "EUR", "JPY", "AUD", "GBP"),
+                            selected = mainCurrency,
+                            onSelect = { mainCurrency = it },
+                            onDismiss = { showCurrencySheet = false }
+                        )
+                    }
 
                     // Manage Categories
                     TopBoxLabel(label = "Manage Categories")
                     SettingNavCard(
                         label = "Categories",
                         icon = Icons.Outlined.Category,
-                        onClick = { /* TODO: navigate to categories */ }
+                        onClick = onManageCategories
                     )
 
                     // Manage Templates
@@ -226,7 +224,7 @@ fun SettingsScreen(
                         onClick = { /* TODO: navigate to backup/export */ }
                     )
 
-//                    Spacer(Modifier.height(2.dp))
+                    Spacer(Modifier.height(2.dp))
 
                     // Delete Account
                     DeleteCTAButton(
@@ -250,6 +248,66 @@ fun SettingsScreen(
         }
     }
 
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BottomPickerSheet(
+    title: String,
+    items: List<String>,
+    selected: String?,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface,
+        //dragHandle = { ModalBottomSheetDefaults.DragHandle() }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge.copy(fontFamily = PlusJakartaSans),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            // List of options
+            items.forEach { item ->
+                val isSelected = item == selected
+                ListItem(
+                    headlineContent = {
+                        Text(
+                            text = item,
+                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = PlusJakartaSans),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    },
+                    trailingContent = {
+                        if (isSelected) Icon(Icons.Filled.Check, contentDescription = null)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable {
+                            onSelect(item)
+                            onDismiss()
+                        }
+                        .padding(horizontal = 4.dp)
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+        }
+    }
 }
 
 @Composable
@@ -433,22 +491,11 @@ fun NicknameDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                OutlinedTextField(
+                InputCard(
+                    label = "Nickname",
                     value = name,
                     onValueChange = { name = it },
-                    singleLine = true,
-                    label = {
-                        Text(
-                            "Nickname",
-                            style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans)
-                        )
-                    },
-                    textStyle = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = PlusJakartaSans,
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    placeholder = "My Nickname"
                 )
 
                 Spacer(Modifier.height(6.dp))

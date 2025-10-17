@@ -148,6 +148,22 @@ fun AppRoot() {
             UpdateTemplateScreen(onBack = { rootNavController.popBackStack() })
         }
 
+        composable(Screen.Categories.screen) {
+            CategoriesScreen(
+                onBack = { rootNavController.popBackStack() },
+                onCreateCategory = { rootNavController.navigate(Screen.CreateCategory.screen) },
+                onOpenCategory = { rootNavController.navigate(Screen.UpdateCategory.screen) }
+            )
+        }
+
+        composable(Screen.CreateCategory.screen) {
+            CreateCategoryScreen(onBack = { rootNavController.popBackStack() })
+        }
+
+        composable(Screen.UpdateCategory.screen) {
+            UpdateCategoryScreen(onBack = { rootNavController.popBackStack() })
+        }
+
     }
 }
 
@@ -250,6 +266,7 @@ fun MainScaffold(rootNavController: NavHostController) {
 
             composable(Screen.Settings.screen) {
                 SettingsScreen(
+                    onManageCategories = { rootNavController.navigate(Screen.Categories.screen) },
                     onManageTemplates = { rootNavController.navigate(Screen.Templates.screen) }
                 )
             }

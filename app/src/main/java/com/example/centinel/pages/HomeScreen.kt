@@ -8,22 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-
-//@Composable
-//fun HomeScreen(){
-//    Box (modifier = Modifier
-//        .fillMaxSize(),
-//        contentAlignment = Alignment.Center
-//    ){
-//        Text(
-//            text = "Home Screen",
-//            style = MaterialTheme.typography.headlineLarge
-//        )
-//    }
-//}
-
-
-
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -32,11 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.*
-import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -46,8 +27,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
-import com.example.centinel.ui.theme.Blue
 import com.example.centinel.ui.theme.GreenIncome
 import com.example.centinel.ui.theme.Orange
 import com.example.centinel.ui.theme.PlusJakartaSans
