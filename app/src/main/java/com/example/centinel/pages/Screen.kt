@@ -4,7 +4,10 @@ sealed class Screen(
     val screen: String
 ) {
     // Authentication
-    data object Login : Screen("login")
+    data object SignUp : Screen("signup")
+    data object SignIn : Screen("signin")
+    data object ForgotPassword : Screen("forgotPassword")
+    data object Lock : Screen("lock")
 
     // Tabs
     data object Home : Screen("home")

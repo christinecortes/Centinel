@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
 
 //Graph object to separate main graph and full-screen routes
 object Graph {
-    const val Main = "graph_main"
+    const val MAIN = "graph_main"
 }
 
 //Root NavHost
@@ -74,10 +74,58 @@ fun AppRoot() {
 
     NavHost(
         navController = rootNavController,
-        startDestination = Graph.Main
+        startDestination = Screen.SignIn.screen
+        //startDestination = Graph.Main
     ) {
+
+        composable(Screen.SignUp.screen) {
+            SignUpScreen(
+                onSignUp = {
+                    rootNavController.navigate(Graph.MAIN) {
+                        popUpTo(0)
+                        launchSingleTop = true
+                    }
+                },
+                onGoogle = { /* TODO */ },
+                onGoToSignIn = { rootNavController.navigate(Screen.SignIn.screen) }
+            )
+        }
+        composable(Screen.SignIn.screen) {
+            SignInScreen(
+                onSignIn = {
+                    rootNavController.navigate(Screen.Lock.screen)
+                },
+                onForgotPassword = { rootNavController.navigate(Screen.ForgotPassword.screen) },
+                onGoogle = { /* TODO */ },
+                onGoToSignUp = { rootNavController.navigate(Screen.SignUp.screen) }
+            )
+        }
+        composable(Screen.ForgotPassword.screen) {
+            ForgotPasswordScreen(
+                onSendReset = { /* TODO */ },
+                onGoToSignIn = { rootNavController.navigate(Screen.SignIn.screen) }
+            )
+        }
+        composable(Screen.Lock.screen) {
+            LockScreen(
+                onUseBiometric = {
+                    rootNavController.navigate(Graph.MAIN) {
+                        popUpTo(0)
+                        launchSingleTop = true
+                    }
+                /* TODO trigger BiometricPrompt */
+                },
+                onUsePin = {
+                    rootNavController.navigate(Graph.MAIN) {
+                        popUpTo(0)
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
         // Main graph (with bottom bar and FAB)
-        composable(Graph.Main) {
+        composable(Graph.MAIN) {
             MainScaffold(rootNavController = rootNavController)
         }
 
