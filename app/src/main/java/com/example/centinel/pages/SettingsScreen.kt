@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -35,7 +36,6 @@ import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.ModeNight
-import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -212,7 +212,7 @@ fun SettingsScreen(
                     TopBoxLabel(label = "Manage Templates")
                     SettingNavCard(
                         label = "Templates",
-                        icon = Icons.Outlined.NoteAdd,
+                        icon = Icons.AutoMirrored.Outlined.NoteAdd,
                         onClick = onManageTemplates
                     )
 
@@ -408,9 +408,9 @@ fun SettingNavCard(
 
 @Composable
 fun DeleteCTAButton(
+    modifier: Modifier = Modifier,
     text: String = "Delete",
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
     danger: Color = RedDelete,
     corner: Dp = 10.dp,
     height: Dp = 44.dp,
