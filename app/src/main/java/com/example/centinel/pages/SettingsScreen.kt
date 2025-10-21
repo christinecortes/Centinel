@@ -139,7 +139,7 @@ fun SettingsScreen(
                     // Set Reminder
                     TopBoxLabel(label = "Set Reminder")
                     SettingToggleCard(
-                        label = "9PM, Daily",
+                        label = "Daily",
                         icon = Icons.Outlined.NotificationsActive
                     )
 
