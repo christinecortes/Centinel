@@ -1,5 +1,7 @@
 package com.example.centinel.pages
 
+import android.annotation.SuppressLint
+import android.graphics.Paint
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,6 +34,36 @@ import com.example.centinel.ui.theme.GreenIncome
 import com.example.centinel.ui.theme.Orange
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedExpense
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.DoneAll
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
+import kotlin.math.cos
+import kotlin.math.sin
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.ui.graphics.Brush
+import co.yml.charts.axis.AxisData
+import co.yml.charts.common.model.Point
+import co.yml.charts.ui.linechart.LineChart
+import co.yml.charts.ui.linechart.model.GridLines
+import co.yml.charts.ui.linechart.model.Line
+import co.yml.charts.ui.linechart.model.LineChartData
+import co.yml.charts.ui.linechart.model.LinePlotData
+import co.yml.charts.ui.linechart.model.LineStyle
+import co.yml.charts.ui.linechart.model.SelectionHighlightPopUp
+import co.yml.charts.ui.linechart.model.ShadowUnderLine
+import com.example.centinel.ui.theme.DarkBlue
+import kotlin.math.max
 
 @Composable
 fun HomeScreen(
@@ -38,6 +71,9 @@ fun HomeScreen(
     onOpenWallet: () -> Unit = {}
 ) {
     val chrome = MaterialTheme.colorScheme.surfaceContainer
+
+    var showSheet by remember { mutableStateOf(false) }
+    var items by remember { mutableStateOf(sampleNotifications()) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -53,7 +89,6 @@ fun HomeScreen(
         ) {
             Spacer(Modifier.height(32.dp))
 
-            // Greeting + bell
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -67,7 +102,7 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = { /* TODO: notifications */ }) {
+                IconButton(onClick = { showSheet = true }) {
                     Icon(
                         imageVector = Icons.Outlined.NotificationsNone,
                         contentDescription = "Notifications",
@@ -75,6 +110,17 @@ fun HomeScreen(
                     )
                 }
             }
+
+            NotificationsSheet(
+                visible = showSheet,
+                notifications = items,
+                onDismiss = { showSheet = false },
+                onMarkAllRead = { items = items.map { it.copy(read = true) } },
+                onOpenNotification = { n ->
+                    items = items.map { if (it.id == n.id) it.copy(read = true) else it }
+                    showSheet = false
+                }
+            )
 
             NetBalanceCard(
                 amount = "₱ 5,436,788",
@@ -99,12 +145,50 @@ fun HomeScreen(
                 )
             }
 
-            DonutCard(
-                incomePercent = 0.76f,
-                expensesPercent = 0.24f,
-                streakDays = 81
+            // Summary
+            SectionContainer(
+                itemSpacing = 10.dp
+            ){
+                SectionHeader(
+                    title = "Summary"
+                )
+                OverviewDonutSection(
+                    incomeAmount = 8501001f,
+                    expenseAmount = 3064213f,
+                    streakDays = 81
+                )
+            }
+
+            // Hardcoded data for the balance trend line graph
+            val monthlyBalance = listOf(
+                BalancePoint("Jan", 1000000f),
+                BalancePoint("Feb", 2000000f),
+                BalancePoint("Mar", 4000000f),
+                BalancePoint("Apr", 3000000f),
+                BalancePoint("May", 6000000f),
+                BalancePoint("Jun", 8000000f),
+                BalancePoint("Jul", 5000000f),
+                BalancePoint("Aug", 7100000f),
+                BalancePoint("Sep", 6000000f),
+                BalancePoint("Oct", 5400000f),
+                BalancePoint("Nov", 5100000f),
+                BalancePoint("Dec", 7500000f),
             )
 
+            // Balance Trend line graph
+            SectionContainer(
+                itemSpacing = 10.dp
+            ){
+                SectionHeader(
+                    title = "Balance Trend"
+                )
+                BalanceTrendCard(
+                    data = monthlyBalance,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            // All Wallets section
             SectionContainer(
                 itemSpacing = 12.dp
             ) {
@@ -125,36 +209,211 @@ fun HomeScreen(
 }
 
 @Composable
+fun OverviewDonutSection(
+    incomeAmount: Float,
+    expenseAmount: Float,
+    streakDays: Int,
+    modifier: Modifier = Modifier,
+    chartSize: Dp = 220.dp,
+    stroke: Dp = 36.dp
+) {
+    val total = (incomeAmount + expenseAmount).coerceAtLeast(1f)
+    val incomePercent = (incomeAmount / total).coerceIn(0f, 1f)
+    val expensesPercent = (expenseAmount / total).coerceIn(0f, 1f)
+
+    DonutCard(
+        incomePercent = incomePercent,
+        expensesPercent = expensesPercent,
+        streakDays = streakDays,
+        chartSize = chartSize,
+        stroke = stroke,
+        modifier = modifier
+    )
+}
+
+data class DonutSlice(
+    val percent: Float,
+    val color: Color,
+    val label: String
+)
+
+@Composable
+fun DonutCard(
+    modifier: Modifier = Modifier,
+    incomePercent: Float,
+    expensesPercent: Float,
+    streakDays: Int,
+    chartSize: Dp = 220.dp,
+    stroke: Dp = 36.dp
+) {
+    Column(
+        modifier = modifier
+            .padding(horizontal = 16.dp, vertical = 0.dp)
+            .fillMaxWidth()
+            .wrapContentWidth(Alignment.CenterHorizontally),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier.size(chartSize),
+            contentAlignment = Alignment.Center
+        ) {
+            IncomeExpenseDonut(
+                incomePercent = incomePercent,
+                expensesPercent = expensesPercent,
+                stroke = stroke
+            )
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    "Streak",
+                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Filled.LocalFireDepartment,
+                        contentDescription = "Streak",
+                        tint = Orange,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        "$streakDays days",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontFamily = PlusJakartaSans,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = Orange
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun IncomeExpenseDonut(
+    incomePercent: Float,
+    expensesPercent: Float,
+    stroke: Dp
+) {
+    val inc = incomePercent.coerceIn(0f, 1f)
+    val exp = expensesPercent.coerceIn(0f, 1f)
+
+    DonutChart(
+        slices = listOf(
+            DonutSlice(percent = inc, color = GreenIncome, label = "Income"),
+            DonutSlice(percent = exp, color = RedExpense,  label = "Expenses")
+        ),
+        stroke = stroke
+    )
+}
+
+@Composable
+fun DonutChart(
+    slices: List<DonutSlice>,
+    stroke: Dp,
+    minLabelPercent: Int = 4,
+    minSweepDegrees: Float = 14f,
+    gapDegrees: Float = 2f,
+    startAngle: Float = 270f,
+    percentFontSize: TextUnit = 18.sp
+) {
+    val density = LocalDensity.current
+    val textSizePx = with(density) { percentFontSize.toPx() }
+
+    val textPaint = remember(textSizePx) {
+        Paint().apply {
+            isAntiAlias = true
+            textAlign = Paint.Align.CENTER
+            color = android.graphics.Color.WHITE
+            textSize = textSizePx
+        }
+    }
+
+    Canvas(Modifier.fillMaxSize()) {
+        val strokePx = stroke.toPx()
+        val arcStroke = Stroke(width = strokePx, cap = StrokeCap.Round)
+
+        val pad = strokePx / 2 + 6.dp.toPx()
+
+        val diameter = size.minDimension
+        val topLeft = Offset(pad, pad)
+        val arcSize = Size(diameter - pad * 2, diameter - pad * 2)
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val radius = arcSize.width / 2f
+        val labelRadius = radius
+
+        var currentAngle = startAngle
+
+        slices.forEachIndexed { idx, slice ->
+            val sweep = 360f * slice.percent
+
+            // Main arc
+            drawArc(
+                color = slice.color,
+                startAngle = currentAngle,
+                sweepAngle = (sweep - if (idx < slices.lastIndex) gapDegrees else 0f).coerceAtLeast(0f),
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = arcStroke
+            )
+
+            val pctInt = (slice.percent * 100).toInt()
+            if (pctInt >= minLabelPercent && sweep >= minSweepDegrees) {
+                val mid = currentAngle + sweep / 2f
+                drawPercentLabelOnRing(
+                    label = "$pctInt%",
+                    angleDegrees = mid,
+                    center = center,
+                    radius = labelRadius,
+                    paint = textPaint
+                )
+            }
+
+            currentAngle += sweep
+            if (idx < slices.lastIndex) currentAngle += gapDegrees
+        }
+    }
+}
+
+private fun DrawScope.drawPercentLabelOnRing(
+    label: String,
+    angleDegrees: Float,
+    center: Offset,
+    radius: Float,
+    paint: Paint
+) {
+    val rad = Math.toRadians(angleDegrees.toDouble())
+    val x = center.x + (radius * cos(rad)).toFloat()
+    val y = center.y + (radius * sin(rad)).toFloat()
+
+    drawIntoCanvas { canvas ->
+        val nc = canvas.nativeCanvas
+        val fm = paint.fontMetrics
+        val textY = y - (fm.ascent + fm.descent) / 2f
+        nc.drawText(label, x, textY, paint)
+    }
+}
+@Composable
 private fun NetBalanceCard(
     amount: String,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(16.dp)
-    val bg = Color(0xFF5EA3FF)//Blue
-    val tile = Color.White.copy(alpha = 0.2f)
+    val bg = DarkBlue
 
     Surface(
         modifier = modifier.heightIn(min = 110.dp),
         shape = shape,
         color = bg,
         shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, Color.DarkGray) // MaterialTheme.colorScheme.outline.copy(alpha = .25f))
+        border = BorderStroke(1.dp, Color.DarkGray)
     ) {
         Box(Modifier.fillMaxWidth()) {
-            // subtle tile pattern
-            Canvas(Modifier.matchParentSize()) {
-                val s = 22.dp.toPx()
-                for (x in 0..(size.width / s).toInt()) {
-                    for (y in 0..(size.height / s).toInt()) {
-                        drawRect(
-                            color = tile,
-                            topLeft = Offset(x * s, y * s),
-                            size = Size(s, s)
-                        )
-                    }
-                }
-            }
-
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -193,7 +452,7 @@ private fun StatMiniCard(
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, Color.DarkGray) // MaterialTheme.colorScheme.outline.copy(alpha = .25f))
+        border = BorderStroke(1.dp, Color.DarkGray)
     ) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -223,110 +482,154 @@ private fun StatMiniCard(
     }
 }
 
+enum class TrendPeriod { WEEKLY, MONTHLY, YEARLY }
+
+data class BalancePoint(
+    val label: String,
+    val balance: Float
+)
+
 @Composable
-private fun DonutCard(
-    incomePercent: Float,
-    expensesPercent: Float,
-    streakDays: Int,
-    chartSize: Dp = 220.dp,
-    stroke: Dp = 26.dp
+fun BalanceTrendCard(
+    data: List<BalancePoint>,
+    modifier: Modifier = Modifier,
+    height: Dp = 240.dp,
+    stepsY: Int = 4,
+    lineColor: Color = MaterialTheme.colorScheme.primary,
+    currency: String = "₱"
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, Color.DarkGray) // MaterialTheme.colorScheme.outline.copy(alpha = .25f))
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier.size(chartSize),
-                contentAlignment = Alignment.Center
-            ) {
-                val inc = incomePercent.coerceIn(0f, 1f)
-                val exp = expensesPercent.coerceIn(0f, 1f)
-                val green = GreenIncome
-                val red = RedExpense
+    var selectedPeriod by remember { mutableStateOf(TrendPeriod.MONTHLY) }
 
-                Canvas(Modifier.fillMaxSize()) {
+    val isDark = isSystemInDarkTheme()
 
-                    val diameter = size.minDimension
-                    val arcStroke = Stroke(width = stroke.toPx(), cap = StrokeCap.Round)
-                    val pad = stroke.toPx() / 2 + 6.dp.toPx()
-                    val topLeft = Offset(pad, pad)
-                    val arcSize = Size(diameter - pad * 2, diameter - pad * 2)
+    // Colors
+    val dataColor = if (isDark) Color.White else lineColor
+    val axisLabelColor = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
+    val gridColor =
+        if (isDark) Color.White.copy(alpha = .12f)
+        else MaterialTheme.colorScheme.onSurface.copy(alpha = .08f)
+    val popupBg =
+        if (isDark) MaterialTheme.colorScheme.surface.copy(alpha = .95f)
+        else MaterialTheme.colorScheme.surface
+    val popupText = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
 
-                    drawArc(
-                        color = green,
-                        startAngle = 270f,
-                        sweepAngle = 360f * inc,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = arcSize,
-                        style = arcStroke
-                    )
+    // Map to points
+    val points = data.mapIndexed { i, bp -> Point(i.toFloat(), bp.balance) }
+    val yMax = (points.maxOfOrNull { it.y } ?: 0f)
+    val yMin = (points.minOfOrNull { it.y } ?: 0f)
+    val yRange = (yMax - yMin).takeIf { it > 0f } ?: 1f
 
-                    drawArc(
-                        color = red,
-                        startAngle = 270f + 360f * inc + 2f,
-                        sweepAngle = 360f * exp - 2f,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = arcSize,
-                        style = arcStroke
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        "Streak",
-                        style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+    val xAxis = AxisData.Builder()
+        .steps(maxOf(points.size - 1, 0))
+        .axisStepSize((max(1, points.size).coerceAtMost(8) * 12).dp)
+        .startDrawPadding(8.dp)
+        .labelData { i -> data.getOrNull(i)?.label ?: "" }
+        .axisLabelColor(axisLabelColor)
+        .build()
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Filled.LocalFireDepartment,
-                            contentDescription = "Streak fire",
-                            tint = Orange,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = "$streakDays days",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontFamily = PlusJakartaSans,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = Orange
-                        )
-                    }
-                }
-
-            }
+    val yAxis = AxisData.Builder()
+        .steps(stepsY)
+        .labelData { step ->
+            val stepVal = yMin + (yRange / stepsY) * step
+            formatMoney(stepVal, currency)
         }
+        .axisLabelColor(axisLabelColor)
+        .build()
+
+    val areaBrush = Brush.verticalGradient(
+        listOf(dataColor.copy(alpha = .35f), Color.Transparent)
+    )
+
+    val line = Line(
+        dataPoints = points,
+        lineStyle = LineStyle(color = dataColor),
+        selectionHighlightPopUp = SelectionHighlightPopUp(
+            backgroundColor = popupBg,
+            labelColor = popupText
+        ),
+        shadowUnderLine = ShadowUnderLine(alpha = 1f, brush = areaBrush)
+    )
+
+    val chartData = LineChartData(
+        linePlotData = LinePlotData(lines = listOf(line)),
+        xAxisData = xAxis,
+        yAxisData = yAxis,
+        backgroundColor = Color.Transparent,
+        gridLines = GridLines(
+            color = gridColor,
+            lineWidth = 1.dp,
+            enableHorizontalLines = true,
+            enableVerticalLines = true
+        ),
+        paddingTop = 10.dp,
+        bottomPadding = 0.dp,
+        paddingRight = 0.dp
+    )
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .wrapContentWidth(Alignment.CenterHorizontally)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentWidth(Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+        ) {
+            PeriodChip("Weekly", selectedPeriod == TrendPeriod.WEEKLY) { selectedPeriod = TrendPeriod.WEEKLY }
+            PeriodChip("Monthly", selectedPeriod == TrendPeriod.MONTHLY) { selectedPeriod = TrendPeriod.MONTHLY }
+            PeriodChip("Yearly", selectedPeriod == TrendPeriod.YEARLY) { selectedPeriod = TrendPeriod.YEARLY }
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        LineChart(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(height),
+            lineChartData = chartData
+        )
     }
 }
 
 @Composable
-private fun LegendDot(color: Color, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier
-                .size(10.dp)
-                .clip(RoundedCornerShape(50))
-                .background(color)
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text,
-            style = MaterialTheme.typography.labelMedium.copy(fontFamily = PlusJakartaSans),
-            color = MaterialTheme.colorScheme.onSurface
-        )
+fun PeriodChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontFamily = PlusJakartaSans
+                )
+            )
+        },
+        shape = RoundedCornerShape(12.dp),
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        border = if (selected) null else FilterChipDefaults.filterChipBorder(enabled = true, selected = false)
+    )
+}
+
+@SuppressLint("DefaultLocale")
+private fun formatMoney(value: Float, currency: String): String {
+    val abs = kotlin.math.abs(value)
+    val suffix = when {
+        abs >= 1_000_000f -> String.format("%.1fM", value / 1_000_000f)
+        abs >= 1_000f     -> String.format("%.1fK", value / 1_000f)
+        else              -> String.format("%.0f", value)
     }
+    return "$currency $suffix"
 }
 
 @Composable
@@ -378,3 +681,166 @@ private fun SectionHeader(
         }
     }
 }
+
+@Composable
+fun NotificationCard(
+    notification: AppNotification,
+    onClick: (AppNotification) -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Outlined.Info,
+    iconTint: Color = if (notification.read) MaterialTheme.colorScheme.primary else Orange,
+    iconBg: Color = if (notification.read) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.inverseOnSurface
+) {
+    val outline = Color.DarkGray
+    val corner = 14.dp
+
+    OutlinedCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(corner),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, outline),
+        onClick = { onClick(notification) }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Left icon
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(iconBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint
+                )
+            }
+
+            Spacer(Modifier.width(12.dp))
+
+            // Text block
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = notification.title,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontFamily = PlusJakartaSans,
+                            fontWeight = if (notification.read) FontWeight.Normal else FontWeight.ExtraBold
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = notification.timeAgo,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFamily = PlusJakartaSans,
+                            fontWeight = if (notification.read) FontWeight.Normal else FontWeight.SemiBold
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    text = notification.message,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = if (notification.read) FontWeight.Normal else FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NotificationsSheet(
+    visible: Boolean,
+    notifications: List<AppNotification>,
+    onDismiss: () -> Unit,
+    onMarkAllRead: () -> Unit,
+    onOpenNotification: (AppNotification) -> Unit
+) {
+    if (!visible) return
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp,
+        dragHandle = { BottomSheetDefaults.DragHandle() },
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(
+                    WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
+                )
+        ) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        "Notifications",
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontFamily = PlusJakartaSans,
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = onMarkAllRead) {
+                        Icon(Icons.Outlined.DoneAll, contentDescription = "Mark all as Read")
+                    }
+                }
+
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(notifications, key = { it.id }) { n ->
+                        NotificationCard(
+                            notification = n,
+                            onClick = onOpenNotification,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+        }
+    }
+}
+
+data class AppNotification(
+    val id: String,
+    val title: String,
+    val message: String,
+    val timeAgo: String,
+    val read: Boolean = false
+)
+
+private fun sampleNotifications() = listOf(
+    AppNotification("1", "Budget nearly reached", "Groceries is at 92% of its limit.", "2h ago", true),
+    AppNotification("2", "Recurring reminder", "Don’t forget to log today’s transactions.", "Today 7:00 PM"),
+    AppNotification("3", "Wallet update", "You added ₱1,500 to Savings.", "Yesterday"),
+    AppNotification("4", "New template saved", "‘Semi-monthly Pay’ is now available.", "2 days ago", true)
+)

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,6 +42,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ModalBottomSheet
@@ -66,6 +69,10 @@ import androidx.compose.ui.window.Dialog
 import com.example.centinel.ui.theme.GreenToggle
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedDelete
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,6 +91,22 @@ fun SettingsScreen(
     var showNickDialog by rememberSaveable { mutableStateOf(false) }
 
     var showConfirm by remember { mutableStateOf(false) }
+
+    // Export dialog state
+    var showExport by remember { mutableStateOf(false) }
+    var exportStart by rememberSaveable { mutableStateOf<LocalDate?>(null) }
+    var exportEnd by rememberSaveable { mutableStateOf<LocalDate?>(null) }
+    var exportFormat by rememberSaveable { mutableStateOf<String?>(null) }
+
+    // Alarm dialog state
+    var showAlarmDialog by remember { mutableStateOf(false) }
+    var alarmEnabled by rememberSaveable { mutableStateOf(false) }
+    var alarmTime by rememberSaveable { mutableStateOf<LocalTime?>(null) }
+    var alarmDays by rememberSaveable { mutableStateOf(setOf<DayOfWeek>()) }
+
+    val alarmLabel = remember(alarmEnabled, alarmTime) {
+        if (!alarmEnabled) "Off" else alarmTime?.format(DateTimeFormatter.ofPattern("h:mm a")) ?: "Time"
+    }
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
@@ -138,13 +161,28 @@ fun SettingsScreen(
 
                     // Set Reminder
                     TopBoxLabel(label = "Set Reminder")
-                    SettingToggleCard(
-                        label = "Daily",
-                        icon = Icons.Outlined.NotificationsActive
+                    SettingNavCard(
+                        label = alarmLabel,
+                        icon = Icons.Outlined.NotificationsActive,
+                        onClick = { showAlarmDialog = true }
+                    )
+
+                    AlarmDialog(
+                        visible = showAlarmDialog,
+                        enabled = alarmEnabled,
+                        time = alarmTime,
+                        days = alarmDays,
+                        onEnabledChange = { alarmEnabled = it },
+                        onTimeChange = { alarmTime = it },
+                        onToggleDay = { d -> alarmDays = if (d in alarmDays) alarmDays - d else alarmDays + d },
+                        onSave = {
+                            // TODO schedule/cancel here (WorkManager/AlarmManager)
+                            showAlarmDialog = false
+                        },
+                        onDismiss = { showAlarmDialog = false }
                     )
 
                     // Change Nickname
-
                     TopBoxLabel(label = "Change Nickname")
                     SettingNavCard(
                         label = nickname,
@@ -221,7 +259,24 @@ fun SettingsScreen(
                     SettingNavCard(
                         label = "Backup",
                         icon = Icons.Outlined.Backup,
-                        onClick = { /* TODO: navigate to backup/export */ }
+                        onClick = { showExport = true }
+                    )
+
+                    // Show the dialog
+                    ExportDataDialog(
+                        visible = showExport,
+                        startDate = exportStart,
+                        endDate = exportEnd,
+                        format = exportFormat,
+                        onStartChange = { exportStart = it },
+                        onEndChange = { exportEnd = it },
+                        onFormatChange = { exportFormat = it },
+                        onExport = { start, end, format ->
+                            // TODO: trigger your export pipeline here
+                            // viewModel.exportData(start, end, format)
+                            showExport = false
+                        },
+                        onDismiss = { showExport = false }
                     )
 
                     Spacer(Modifier.height(2.dp))
@@ -545,4 +600,367 @@ fun NicknameDialog(
             }
         }
     }
+}
+
+@Composable
+fun ExportDataDialog(
+    visible: Boolean,
+    startDate: LocalDate?,
+    endDate: LocalDate?,
+    format: String?,
+    onStartChange: (LocalDate) -> Unit,
+    onEndChange: (LocalDate) -> Unit,
+    onFormatChange: (String) -> Unit,
+    onExport: (start: LocalDate, end: LocalDate, format: String) -> Unit,
+    onDismiss: () -> Unit,
+    title: String = "Back-up your data",
+    subtitle: String = "Select your dates and file type to back up your data."
+) {
+    if (!visible) return
+
+    // simple validation
+    val canExport = remember(startDate, endDate, format) {
+        startDate != null && endDate != null && format != null && !startDate.isAfter(endDate)
+    }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            tonalElevation = 2.dp,
+            shadowElevation = 8.dp,
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
+                    .widthIn(min = 300.dp, max = 420.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = PlusJakartaSans),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                // Starting Date
+                InputDateCard(
+                    label = "Starting Date",
+                    value = startDate,
+                    onValueChange = onStartChange,
+                    placeholder = "Select date"
+                )
+
+                // Ending Date
+                InputDateCard(
+                    label = "Ending Date",
+                    value = endDate,
+                    onValueChange = onEndChange,
+                    placeholder = "Select date"
+                )
+
+                // Export Format
+                InputDropdownCard(
+                    label = "Export Format",
+                    selected = format,
+                    onSelectedChange = onFormatChange,
+                    options = listOf("CSV (.csv)", "Excel (.xlsx)", "PDF (.pdf)", "JSON (.json)"),
+                    placeholder = "Select a file type"
+                )
+
+                Spacer(Modifier.height(6.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Cancel (light)
+                    Button(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                    ) {
+                        Text(
+                            "Cancel",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+
+                    // Export (dark)
+                    Button(
+                        onClick = {
+                            if (canExport) onExport(startDate!!, endDate!!, format!!)
+                        },
+                        enabled = canExport,
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.onSurface,
+                            contentColor = MaterialTheme.colorScheme.surface,
+                            disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+                            disabledContentColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
+                        )
+                    ) {
+                        Text(
+                            "Export",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AlarmDialog(
+    visible: Boolean,
+    enabled: Boolean,
+    time: LocalTime?,
+    days: Set<DayOfWeek>,
+    onEnabledChange: (Boolean) -> Unit,
+    onTimeChange: (LocalTime) -> Unit,
+    onToggleDay: (DayOfWeek) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit,
+    title: String = "When do you want to be reminded?",
+    subtitle: String = "This allows the app to notify you to log your transactions for the day."
+) {
+    if (!visible) return
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            tonalElevation = 2.dp,
+            shadowElevation = 8.dp,
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
+                    .widthIn(min = 300.dp, max = 420.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = PlusJakartaSans),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                // Alarm toggle row
+                OutlinedCard(
+                    border = BorderStroke(1.dp, Color.DarkGray),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.NotificationsActive,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text = "Alarm",
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = enabled,
+                            onCheckedChange = onEnabledChange,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = GreenToggle,
+                                checkedThumbColor = Color.White
+                            )
+                        )
+                    }
+                }
+
+                if (enabled) {
+                    InputTimeCard(
+                        label = "Time",
+                        value = time,
+                        onValueChange = onTimeChange,
+                        placeholder = "Select time",
+                        is24Hour = false
+                    )
+
+                    RepeatDaysCard(
+                        selected = days,
+                        onToggle = onToggleDay
+                    )
+                }
+
+                Spacer(Modifier.height(6.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                    ) {
+                        Text(
+                            "Cancel",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+
+                    Button(
+                        onClick = onSave,
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.onSurface,
+                            contentColor = MaterialTheme.colorScheme.surface
+                        )
+                    ) {
+                        Text(
+                            "Save",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun RepeatDaysCard(
+    selected: Set<DayOfWeek>,
+    onToggle: (DayOfWeek) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedCard(
+        modifier = modifier.fillMaxWidth(),
+        border = BorderStroke(1.dp, Color.DarkGray),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp, 12.dp, 18.dp, 0.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Repeat",
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontFamily = PlusJakartaSans,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Spacer(modifier = Modifier.width(10.dp))
+            DayOfWeek.entries.forEach { day ->
+                val isSelected = day in selected
+                RepeatDayChip(
+                    label = when (day) {
+                        DayOfWeek.MONDAY -> "Mon"
+                        DayOfWeek.TUESDAY -> "Tues"
+                        DayOfWeek.WEDNESDAY -> "Wed"
+                        DayOfWeek.THURSDAY -> "Thurs"
+                        DayOfWeek.FRIDAY -> "Fri"
+                        DayOfWeek.SATURDAY -> "Sat"
+                        DayOfWeek.SUNDAY -> "Sun"
+                    },
+                    selected = isSelected,
+                    onClick = { onToggle(day) }
+                )
+            }
+            Spacer(modifier = Modifier.width(10.dp))
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+    }
+}
+
+@Composable
+private fun RepeatDayChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontFamily = PlusJakartaSans
+                )
+            )
+        },
+        shape = RoundedCornerShape(12.dp),
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        border = if (selected) null else FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = false
+        )
+    )
 }

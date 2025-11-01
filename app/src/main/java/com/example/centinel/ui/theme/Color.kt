@@ -12,6 +12,8 @@ val Pink40 = Color(0xFF7D5260)
 
 // Centinel colors
 val Blue = Color(0xFF78ABFF)
+
+val DarkBlue = Color(0xFF3E5A99)
 val GreenToggle = Color(0xFF34C759)
 val RedDelete = Color(0xFFFF5548)
 
