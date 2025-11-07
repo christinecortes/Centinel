@@ -56,10 +56,12 @@ import co.yml.charts.axis.AxisData
 import co.yml.charts.common.model.Point
 import co.yml.charts.ui.linechart.LineChart
 import co.yml.charts.ui.linechart.model.GridLines
+import co.yml.charts.ui.linechart.model.IntersectionPoint
 import co.yml.charts.ui.linechart.model.Line
 import co.yml.charts.ui.linechart.model.LineChartData
 import co.yml.charts.ui.linechart.model.LinePlotData
 import co.yml.charts.ui.linechart.model.LineStyle
+import co.yml.charts.ui.linechart.model.SelectionHighlightPoint
 import co.yml.charts.ui.linechart.model.SelectionHighlightPopUp
 import co.yml.charts.ui.linechart.model.ShadowUnderLine
 import com.example.centinel.ui.theme.DarkBlue
@@ -161,7 +163,7 @@ fun HomeScreen(
 
             // Hardcoded data for the balance trend line graph
             val monthlyBalance = listOf(
-                BalancePoint("Jan", 1000000f),
+                BalancePoint("       Jan", 1000000f),
                 BalancePoint("Feb", 2000000f),
                 BalancePoint("Mar", 4000000f),
                 BalancePoint("Apr", 3000000f),
@@ -505,6 +507,7 @@ fun BalanceTrendCard(
     // Colors
     val dataColor = if (isDark) Color.White else lineColor
     val axisLabelColor = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
+    val axisStrokeColor = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = .6f)
     val gridColor =
         if (isDark) Color.White.copy(alpha = .12f)
         else MaterialTheme.colorScheme.onSurface.copy(alpha = .08f)
@@ -522,9 +525,10 @@ fun BalanceTrendCard(
     val xAxis = AxisData.Builder()
         .steps(maxOf(points.size - 1, 0))
         .axisStepSize((max(1, points.size).coerceAtMost(8) * 12).dp)
-        .startDrawPadding(8.dp)
+        .startDrawPadding(0.dp)
         .labelData { i -> data.getOrNull(i)?.label ?: "" }
         .axisLabelColor(axisLabelColor)
+        .axisLineColor(axisStrokeColor)
         .build()
 
     val yAxis = AxisData.Builder()
@@ -534,6 +538,7 @@ fun BalanceTrendCard(
             formatMoney(stepVal, currency)
         }
         .axisLabelColor(axisLabelColor)
+        .axisLineColor(axisStrokeColor)
         .build()
 
     val areaBrush = Brush.verticalGradient(
@@ -543,6 +548,16 @@ fun BalanceTrendCard(
     val line = Line(
         dataPoints = points,
         lineStyle = LineStyle(color = dataColor),
+
+        intersectionPoint = IntersectionPoint(
+            color = dataColor,
+            radius = 4.dp,
+        ),
+        selectionHighlightPoint = SelectionHighlightPoint(
+            color = dataColor,
+            radius = 6.dp
+        ),
+
         selectionHighlightPopUp = SelectionHighlightPopUp(
             backgroundColor = popupBg,
             labelColor = popupText
