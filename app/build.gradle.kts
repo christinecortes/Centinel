@@ -41,6 +41,7 @@ android {
 
 dependencies {
     implementation("co.yml:ycharts:2.1.0")
+    implementation("com.google.android.material:material:1.13.0")
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
