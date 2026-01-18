@@ -15,9 +15,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import com.example.centinel.model.TransactionType
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,6 +33,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,6 +50,18 @@ import com.example.centinel.ui.theme.GreenIncomeAmount
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedExpense
 import com.example.centinel.ui.theme.RedExpenseAmount
+import com.example.centinel.ui.theme.YellowTransfer
+import com.example.centinel.ui.theme.YellowTransferAmount
+
+data class TemplateUi(
+    val id: Int,
+    val accent: Color,
+    val name: String,
+    val wallet: String,
+    val category: String,
+    val amount: Float,
+    val type: TransactionType
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +71,19 @@ fun TemplatesScreen(
     onOpenTemplate: () -> Unit
 ) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+
+    val templates = remember {
+        mutableStateListOf(
+            TemplateUi(1, RedExpense, "Monthly Rent", "Payroll", "Rent", 6000f, TransactionType.EXPENSE),
+            TemplateUi(2, RedExpense, "Netflix Subscription", "GCash", "Wants", 500f, TransactionType.EXPENSE),
+            TemplateUi(3, GreenIncome, "Semi-monthly Pay", "Payroll", "Salary", 15000f, TransactionType.INCOME),
+            TemplateUi(4, RedExpense, "Taho", "GCash", "Food", 50f, TransactionType.EXPENSE),
+            TemplateUi(5, YellowTransfer, "Payroll to GCash", "Payroll", "Transfer", 12000f, TransactionType.TRANSFER),
+            TemplateUi(6, YellowTransfer, "GCash to Cash", "GCash", "Transfer", 2000f, TransactionType.TRANSFER),
+        )
+    }
+
+    var templateToDelete by remember { mutableStateOf<TemplateUi?>(null) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -99,88 +127,93 @@ fun TemplatesScreen(
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 8.dp
             ) {
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                LazyColumn(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Spacer(Modifier.height(16.dp))
 
-                    SectionTitle("All Templates")
+                    item {
+                        Spacer(Modifier.height(24.dp))
+                        SectionTitle("All Templates")
+                    }
 
-                    TemplateCard(
-                        accent = RedExpense,
-                        name = "Monthly Rent",
-                        wallet = "Payroll",
-                        category = "Rent",
-                        amountText = "- ₱6,000",
-                        isPositive = false,
-                        onClick = onOpenTemplate
+                    items(
+                        items = templates,
+                        key = { it.id }
+                    ) { template ->
+
+                        SwipeToDeleteCard(
+                            onRequestDelete = {
+                                templateToDelete = template
+                            }
+                        ) {
+                            TemplateCard(
+                                accent = template.accent,
+                                name = template.name,
+                                wallet = template.wallet,
+                                category = template.category,
+                                amount = template.amount,
+                                type = template.type,
+                                onClick = onOpenTemplate
+                            )
+                        }
+                    }
+
+                    item {
+                        CreateBoxCTA(
+                            label = "Create Template",
+                            onClick = onCreateTemplate
+                        )
+                        Spacer(Modifier.height(72.dp))
+                    }
+                }
+
+                templateToDelete?.let { template ->
+                    SimpleConfirmDeleteDialog(
+                        title = "Do you want to delete this template?",
+                        message = "This action cannot be undone. Deleting this template will not affect past transactions.",
+                        onConfirm = {
+                            templates.remove(template)
+                            templateToDelete = null
+                        },
+                        onDismiss = {
+                            templateToDelete = null
+                        }
                     )
-
-                    TemplateCard(
-                        accent = RedExpense,
-                        name = "Netflix Subscription",
-                        wallet = "GCash",
-                        category = "Wants",
-                        amountText = "- ₱500",
-                        isPositive = false,
-                        onClick = onOpenTemplate
-                    )
-
-                    TemplateCard(
-                        accent = GreenIncome,
-                        name = "Semi-monthly Pay",
-                        wallet = "Payroll",
-                        category = "Salary",
-                        amountText = "+ ₱15,000",
-                        isPositive = true,
-                        onClick = onOpenTemplate
-                    )
-
-                    TemplateCard(
-                        accent = RedExpense,
-                        name = "Taho",
-                        wallet = "GCash",
-                        category = "Food",
-                        amountText = "- ₱50",
-                        isPositive = false,
-                        onClick = onOpenTemplate
-                    )
-
-                    CreateBoxCTA(
-                        label = "Create Template",
-                        onClick = onCreateTemplate
-                    )
-
-                    Spacer(Modifier.height(32.dp))
                 }
             }
-
         }
     }
 }
 
 @Composable
-private fun TemplateCard(
+fun TemplateCard(
     accent: Color,
     name: String,
     wallet: String,
     category: String,
-    amountText: String,
-    isPositive: Boolean,
+    amount: Float,
+    type: TransactionType,
     onClick: () -> Unit = {},
     corner: Dp = 14.dp
 ) {
     val outline = Color.DarkGray
-    val amountColor = if (isPositive) GreenIncomeAmount else RedExpenseAmount
+
+    val amountColor = when (type) {
+        TransactionType.INCOME -> GreenIncomeAmount
+        TransactionType.EXPENSE -> RedExpenseAmount
+        TransactionType.TRANSFER -> YellowTransferAmount
+    }
+
+    val amountText = when (type) {
+        TransactionType.INCOME -> "+ ₱${formatMoney(amount)}"
+        TransactionType.EXPENSE -> "- ₱${formatMoney(amount)}"
+        TransactionType.TRANSFER -> "₱${formatMoney(amount)}"
+    }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(corner),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
         border = BorderStroke(1.dp, outline),
         color = MaterialTheme.colorScheme.surface,
         onClick = onClick
@@ -191,15 +224,14 @@ private fun TemplateCard(
                 .height(IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Full-height left accent
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
                     .width(12.dp)
                     .clip(
                         RoundedCornerShape(
-                            topStart = corner, bottomStart = corner,
-                            topEnd = 0.dp, bottomEnd = 0.dp
+                            topStart = corner,
+                            bottomStart = corner
                         )
                     )
                     .background(accent)
@@ -217,8 +249,7 @@ private fun TemplateCard(
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontFamily = PlusJakartaSans,
                         fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface
+                    )
                 )
 
                 Spacer(Modifier.height(8.dp))
@@ -231,10 +262,12 @@ private fun TemplateCard(
                     ),
                     color = Blue
                 )
-                Spacer(Modifier.height(2.dp))
+
                 Text(
                     text = category,
-                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = PlusJakartaSans),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontFamily = PlusJakartaSans
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -246,7 +279,7 @@ private fun TemplateCard(
                     fontWeight = FontWeight.Bold
                 ),
                 color = amountColor,
-                modifier = Modifier.padding(end = 12.dp, top = 12.dp, bottom = 12.dp)
+                modifier = Modifier.padding(end = 12.dp)
             )
         }
     }

@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -23,8 +26,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.CenterFocusWeak
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -34,9 +37,11 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import com.example.centinel.model.TransactionType
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -46,8 +51,10 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -55,6 +62,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -86,6 +94,12 @@ fun CreateTransactionScreen(
     var note by rememberSaveable { mutableStateOf("") }
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+
+    //if transfer is the transactiontype
+    var transactionType by rememberSaveable { mutableStateOf(TransactionType.EXPENSE) }
+    var fromWallet by rememberSaveable { mutableStateOf<String?>(null) }
+    var toWallet by rememberSaveable { mutableStateOf<String?>(null) }
+    var transferFee by rememberSaveable { mutableStateOf("") }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -160,42 +174,316 @@ fun CreateTransactionScreen(
                     placeholder = "My Transaction"
                 )
 
-                InputDropdownCard(
-                    label = "Category",
-                    selected = category,
-                    onSelectedChange = { category = it },
-                    options = listOf("Food", "Bills", "Transfer", "Income"),
-                    placeholder = "Select a category"
+                var showCategorySheet by remember { mutableStateOf(false) }
+
+                CategoryInputCard(
+                    name = category ?: "Select category",
+                    onClick = { showCategorySheet = true }
                 )
 
-                InputDropdownCard(
-                    label = "Wallet",
-                    selected = wallet,
-                    onSelectedChange = { wallet = it },
-                    options = listOf("GCash", "Payroll", "Cash", "Business"),
-                    placeholder = "Select a wallet"
-                )
+                if (showCategorySheet) {
+                    CategoryPickerBottomSheet(
+                        expenseOnly = false,
+                        onDismiss = {
+                            showCategorySheet = false
+                        },
+                        onCategorySelected = { categoryName ->
+                            category = categoryName
+                            transactionType = when (categoryName) {
+                                "Transfer" -> TransactionType.TRANSFER
+                                "Income"   -> TransactionType.INCOME
+                                else       -> TransactionType.EXPENSE
+                            }
+                            showCategorySheet = false
+                        }
+                    )
+                }
 
-                InputNumberCard(
-                    label = "Amount",
-                    value = amount,
-                    onValueChange = { amount = it },
-                    placeholder = "₱0.00",
-                    onScanClick = { /* open scanner */ }
-                )
+                if (transactionType == TransactionType.TRANSFER) {
 
-                TopBoxLabel(label = "Optional")
-                InputCard(
-                    label = "Note",
-                    value = note,
-                    onValueChange = { note = it },
-                    placeholder = "Write additional note"
-                )
+                    InputDropdownCard(
+                        label = "From Wallet",
+                        selected = fromWallet,
+                        onSelectedChange = { fromWallet = it },
+                        options = listOf("GCash", "Payroll", "Cash", "Business"),
+                        placeholder = "Select source wallet"
+                    )
 
+                    InputDropdownCard(
+                        label = "To Wallet",
+                        selected = toWallet,
+                        onSelectedChange = { toWallet = it },
+                        options = listOf("GCash", "Payroll", "Cash", "Business"),
+                        placeholder = "Select destination wallet"
+                    )
+
+                    InputNumberCard(
+                        label = "Amount",
+                        value = amount,
+                        onValueChange = { amount = it },
+                        placeholder = "₱0.00"
+                    )
+
+                    TopBoxLabel(label = "Optional")
+
+                    InputNumberCard(
+                        label = "Transfer Fee",
+                        value = transferFee,
+                        onValueChange = { transferFee = it },
+                        placeholder = "₱0.00"
+                    )
+
+                    InputCard(
+                        label = "Note",
+                        value = note,
+                        onValueChange = { note = it },
+                        placeholder = "Write additional note"
+                    )
+
+                } else {
+
+                    InputDropdownCard(
+                        label = "Wallet",
+                        selected = wallet,
+                        onSelectedChange = { wallet = it },
+                        options = listOf("GCash", "Payroll", "Cash", "Business"),
+                        placeholder = "Select a wallet"
+                    )
+
+                    InputNumberCard(
+                        label = "Amount",
+                        value = amount,
+                        onValueChange = { amount = it },
+                        placeholder = "₱0.00"
+                    )
+
+                    TopBoxLabel(label = "Optional")
+
+                    InputCard(
+                        label = "Note",
+                        value = note,
+                        onValueChange = { note = it },
+                        placeholder = "Write additional note"
+                    )
+
+                }
                 SaveButton(onClick = onSave)
-
                 Spacer(Modifier.height(32.dp))
             }
+        }
+    }
+}
+
+@Composable
+fun CategoryInputCard(
+    name: String,
+    placeholder: String = "Select category",
+    onClick: () -> Unit
+) {
+    val isPlaceholder = name == placeholder
+
+    OutlinedCard(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(1.dp, Color.DarkGray),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(70.dp)
+            .clickable { onClick() }
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(18.dp, 12.dp)
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Category",
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontFamily = PlusJakartaSans,
+                    fontWeight = FontWeight.SemiBold
+                )
+            )
+
+            Text(
+                text = name,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = PlusJakartaSans,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isPlaceholder)
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                    else
+                        MaterialTheme.colorScheme.onSurface
+                )
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CategoryPickerBottomSheet(
+    expenseOnly: Boolean = false,
+    onDismiss: () -> Unit,
+    onCategorySelected: (String) -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true
+    )
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(600.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            CategoryPickerContent(
+                expenseOnly = expenseOnly,
+                onCategorySelected = {
+                    onCategorySelected(it)
+                    onDismiss()
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun TransferType(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val bg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .35f)
+    val shape = RoundedCornerShape(24.dp)
+
+    Surface(
+        modifier = modifier
+            .height(34.dp)
+            .clickable { onClick() },
+        shape = shape,
+        color = bg,
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outline.copy(alpha = .25f)
+        )
+    ) {
+        SegButton(
+            text = "Transfer",
+            selected = selected,
+            onClick = onClick,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CategoryPickerContent(
+    modifier: Modifier = Modifier,
+    expenseOnly: Boolean = false,
+    onCategorySelected: (String) -> Unit
+) {
+    var isExpense by remember { mutableStateOf(true) }
+    var isTransfer by remember { mutableStateOf(false) }
+
+    LaunchedEffect(expenseOnly) {
+        if (expenseOnly) {
+            isExpense = true
+            isTransfer = false
+        }
+    }
+
+    val categories = remember {
+        listOf(
+            CategoryUi(1, Icons.Outlined.LocalMall, "Clothes", true),
+            CategoryUi(2, Icons.Outlined.Restaurant, "Food", true),
+            CategoryUi(3, Icons.Outlined.Category, "Groceries", true),
+            CategoryUi(4, Icons.Outlined.Home, "Rent", true),
+            CategoryUi(5, Icons.Outlined.Flight, "Travel", true),
+            CategoryUi(6, Icons.Outlined.LocalOffer, "Wants", true),
+            CategoryUi(7, Icons.Outlined.Category, "Salary", false),
+            CategoryUi(8, Icons.Outlined.DirectionsCar, "Side Hustle", false),
+            CategoryUi(9, Icons.Outlined.LocalCafe, "Coffee", true),
+            CategoryUi(10, Icons.Outlined.DirectionsBus, "Transportation", true),
+            CategoryUi(11, Icons.Outlined.FitnessCenter, "Health & Fitness", true),
+            CategoryUi(12, Icons.Outlined.MedicalServices, "Medical", true),
+            CategoryUi(13, Icons.Outlined.School, "Education", true),
+            CategoryUi(14, Icons.Outlined.Subscriptions, "Subscriptions", true),
+            CategoryUi(15, Icons.Outlined.PhoneAndroid, "Mobile Load", true),
+            CategoryUi(16, Icons.Outlined.AttachMoney, "Allowance", false),
+            CategoryUi(17, Icons.Outlined.WorkOutline, "Freelance", false),
+            CategoryUi(18, Icons.Outlined.TrendingUp, "Investments", false)
+        )
+    }
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+
+        item {
+            SectionTitle("Select a category")
+            Spacer(Modifier.height(1.dp))
+        }
+
+        item {
+            if (!expenseOnly) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CategoryType(
+                        isExpense = isExpense,
+                        onSelectExpense = {
+                            isExpense = true
+                            isTransfer = false
+                        },
+                        onSelectIncome = {
+                            isExpense = false
+                            isTransfer = false
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    Spacer(Modifier.width(8.dp))
+
+                    TransferType(
+                        selected = isTransfer,
+                        onClick = {
+                            isTransfer = true
+                            onCategorySelected("Transfer")
+                        },
+                        modifier = Modifier.width(96.dp)
+                    )
+                }
+            }
+        }
+
+        items(
+            items = categories.filter { it.isExpense == isExpense },
+            key = { it.id }
+        ) { category ->
+            CategoryCard(
+                icon = category.icon,
+                name = category.name
+            ) {
+                onCategorySelected(category.name)
+            }
+        }
+
+        item {
+            Spacer(Modifier.height(20.dp))
         }
     }
 }
@@ -433,48 +721,96 @@ fun InputDropdownCard(
     selected: String?,
     onSelectedChange: (String) -> Unit,
     options: List<String>,
-    placeholder: String
+    placeholder: String,
+    modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    Box {
+    Box(modifier) {
         OutlinedCard(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, Color.DarkGray),
-            modifier = Modifier.fillMaxWidth().height(70.dp).clickable { expanded = true }
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(70.dp)
+                .clickable { expanded = true },
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            border = BorderStroke(1.dp, Color.DarkGray)
         ) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.SemiBold)
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontFamily = PlusJakartaSans,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     )
+
                     Text(
                         text = selected ?: placeholder,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontFamily = PlusJakartaSans,
+                            fontWeight = FontWeight.Bold
+                        ),
                         color = if (selected == null)
-                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                        else MaterialTheme.colorScheme.onSurface,
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                        else
+                            MaterialTheme.colorScheme.onSurface,
                         maxLines = 1
                     )
                 }
-                Icon(Icons.Default.ArrowDropDown, contentDescription = "Expand", tint = MaterialTheme.colorScheme.onSurface)
+
+                Icon(
+                    imageVector = Icons.Outlined.ExpandMore,
+                    contentDescription = "Expand",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.rotate(if (expanded) 180f else 0f)
+                )
             }
         }
 
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            shape = RoundedCornerShape(14.dp)
+        ) {
             options.forEach { option ->
+                val isSelected = option == selected
+
                 DropdownMenuItem(
-                    text = { Text(option) },
+                    text = {
+                        Text(
+                            option,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        )
+                    },
                     onClick = {
                         onSelectedChange(option)
                         expanded = false
+                    },
+                    trailingIcon = {
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Outlined.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 )
             }

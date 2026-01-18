@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -14,9 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Category
@@ -39,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,6 +49,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.centinel.ui.theme.PlusJakartaSans
 
+data class CategoryUi(
+    val id: Int,
+    val icon: ImageVector,
+    val name: String,
+    val isExpense: Boolean
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoriesScreen(
@@ -57,6 +64,24 @@ fun CategoriesScreen(
     onOpenCategory: (String) -> Unit = {}
 ) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+
+    //mock data for now
+    val categories = remember {
+        mutableStateListOf(
+            CategoryUi(1, Icons.Outlined.LocalMall, "Clothes", true),
+            CategoryUi(2, Icons.Outlined.Restaurant, "Food", true),
+            CategoryUi(3, Icons.Outlined.Category, "Groceries", true),
+            CategoryUi(4, Icons.Outlined.Home, "Rent", true),
+            CategoryUi(5, Icons.Outlined.Flight, "Travel", true),
+            CategoryUi(6, Icons.Outlined.LocalOffer, "Wants", true),
+            CategoryUi(7, Icons.Outlined.Category, "Salary", false),
+            CategoryUi(8, Icons.Outlined.DirectionsCar, "Side Hustle", false)
+        )
+    }
+
+    var isExpense by remember { mutableStateOf(true) }
+
+    var categoryToDelete by remember { mutableStateOf<CategoryUi?>(null) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -100,45 +125,67 @@ fun CategoriesScreen(
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 8.dp
             ) {
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .verticalScroll(rememberScrollState()),
+                LazyColumn(
+                    modifier = Modifier.padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Spacer(Modifier.height(16.dp))
 
-                    SectionTitle("All Categories")
-
-                    var isExpense by remember { mutableStateOf(true) }
-                    CategoryType(
-                        isExpense = isExpense,
-                        onSelectExpense = { isExpense = true },
-                        onSelectIncome = { isExpense = false },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    if (isExpense) {
-                        CategoryCard(icon = Icons.Outlined.LocalMall, name = "Clothes") { onOpenCategory("Clothes") }
-                        CategoryCard(icon = Icons.Outlined.Restaurant, name = "Food") { onOpenCategory("Food") }
-                        CategoryCard(icon = Icons.Outlined.Category, name = "Groceries") { onOpenCategory("Groceries") }
-                        CategoryCard(icon = Icons.Outlined.Home, name = "Rent") { onOpenCategory("Rent") }
-                        CategoryCard(icon = Icons.Outlined.Flight, name = "Travel") { onOpenCategory("Travel") }
-                        CategoryCard(icon = Icons.Outlined.LocalOffer, name = "Wants") { onOpenCategory("Wants") }
-                    } else {
-                        CategoryCard(icon = Icons.Outlined.Category, name = "Salary") { onOpenCategory("Salary") }
-                        CategoryCard(icon = Icons.Outlined.DirectionsCar, name = "Side Hustle") { onOpenCategory("Side Hustle") }
+                    item {
+                        Spacer(Modifier.height(24.dp))
+                        SectionTitle("All Categories")
                     }
 
-                    CreateBoxCTA(
-                        label = "Create Category",
-                        onClick = onCreateCategory
-                    )
+                    item {
+                        CategoryType(
+                            isExpense = isExpense,
+                            onSelectExpense = { isExpense = true },
+                            onSelectIncome = { isExpense = false },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
 
-                    Spacer(Modifier.height(32.dp))
+                    items(
+                        items = categories.filter { it.isExpense == isExpense },
+                        key = { it.id }
+                    ) { category ->
+
+                        SwipeToDeleteCard(
+                            onRequestDelete = {
+                                categoryToDelete = category
+                            }
+                        ) {
+                            CategoryCard(
+                                icon = category.icon,
+                                name = category.name
+                            ) {
+                                onOpenCategory(category.name)
+                            }
+                        }
+                    }
+
+                    item {
+                        CreateBoxCTA(
+                            label = "Create Category",
+                            onClick = onCreateCategory
+                        )
+                        Spacer(Modifier.height(72.dp))
+                    }
+                }
+
+                categoryToDelete?.let { category ->
+                    SimpleConfirmDeleteDialog(
+                        title = "Do you want to delete this category?",
+                        message = "This action cannot be undone. Transactions using this category will be moved to 'Other'.",
+                        onConfirm = {
+                            categories.remove(category)
+                            categoryToDelete = null
+                        },
+                        onDismiss = {
+                            categoryToDelete = null
+                        }
+                    )
                 }
             }
-
         }
     }
 }

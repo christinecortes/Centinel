@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -31,6 +33,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,7 +45,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.centinel.ui.theme.Blue
+import com.example.centinel.ui.theme.BlueWallet
+import com.example.centinel.ui.theme.DarkBlue
 import com.example.centinel.ui.theme.PlusJakartaSans
+
+data class WalletUi(
+    val id: Int,
+    val name: String,
+    val balance: Float
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +63,18 @@ fun WalletsScreen(
     onOpenWallet: () -> Unit
 ) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+
+    val wallets = remember {
+        mutableStateListOf(
+            WalletUi(1, "Business", 5_422_088f),
+            WalletUi(2, "GCash", 12_400f),
+            WalletUi(3, "Payroll", 2_300f),
+            WalletUi(4, "Savings", 150_000f),
+            WalletUi(5, "Investments", 1_250_000f)
+        )
+    }
+
+    var walletToDelete by remember { mutableStateOf<WalletUi?>(null) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -94,28 +118,56 @@ fun WalletsScreen(
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 8.dp
             ) {
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                LazyColumn(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Spacer(Modifier.height(16.dp))
+                    item {
+                        Spacer(Modifier.height(24.dp))
+                        SectionTitle("All Wallets")
+                    }
 
-                    SectionTitle("All Wallets")
+                    items(
+                        items = wallets,
+                        key = { it.id }
+                    ) { wallet ->
 
-                    WalletCard(name = "Business", balance = "₱ 5,422,088", onClick = onOpenWallet )
-                    WalletCard(name = "GCash", balance = "₱ 12,400", onClick = onOpenWallet)
-                    WalletCard(name = "Payroll", balance = "₱ 2,300", onClick = onOpenWallet)
-                    WalletCard(name = "Savings", balance = "₱ 150,000", onClick = onOpenWallet)
-                    WalletCard(name = "Investments", balance = "₱ 1,250,000", onClick = onOpenWallet)
+                        SwipeToDeleteCard(
+                            onRequestDelete = {
+                                walletToDelete = wallet
+                            }
+                        ) {
+                            WalletCard(
+                                name = wallet.name,
+                                balance = formatMoney(wallet.balance),
+                                onClick = onOpenWallet
+                            )
+                        }
+                    }
 
-                    CreateBoxCTA(label = "Create Wallet", onClick = onCreateWallet)
+                    item {
+                        CreateBoxCTA(
+                            label = "Create Wallet",
+                            onClick = onCreateWallet
+                        )
+                        Spacer(Modifier.height(72.dp))
+                    }
+                }
 
-                    Spacer(Modifier.height(32.dp))
+                walletToDelete?.let { wallet ->
+                    SimpleConfirmDeleteDialog(
+                        title = "Do you want to delete this wallet?",
+                        message = "Transactions associated with this wallet will also be removed. This action cannot be undone.",
+                        onConfirm = {
+                            wallets.remove(wallet)
+                            walletToDelete = null
+                        },
+                        onDismiss = {
+                            walletToDelete = null
+                        }
+                    )
                 }
             }
-
         }
     }
 }
@@ -129,7 +181,7 @@ fun WalletCard(
     cardHeight: Dp = 64.dp
 ) {
     val outline = Color.Gray
-    val accentBlue = Blue
+    val accentBlue = BlueWallet
     val corner = 14.dp
 
     Surface(
@@ -176,15 +228,13 @@ fun WalletCard(
             )
 
             Text(
-                text = balance,
-                style = MaterialTheme.typography.labelLarge.copy(
+                text = "₱$balance",
+                style = MaterialTheme.typography.titleMedium.copy(
                     fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 ),
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .padding(vertical = 16.dp)
-                    .padding(end = 12.dp)
+                modifier = Modifier.padding(end = 12.dp, top = 12.dp, bottom = 12.dp)
             )
         }
     }

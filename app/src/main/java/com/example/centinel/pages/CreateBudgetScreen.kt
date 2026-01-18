@@ -27,6 +27,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -100,13 +101,22 @@ fun CreateBudgetScreen(
                     )
 
                     // Category
-                    InputDropdownCard(
-                        label = "Category",
-                        selected = category,
-                        onSelectedChange = { category = it },
-                        options = listOf("Groceries", "Transport", "Bills", "Subscriptions", "Entertainment", "Savings"),
-                        placeholder = "Select a category"
+                    var showCategorySheet by remember { mutableStateOf(false) }
+
+                    CategoryInputCard(
+                        name = category ?: "Select category",
+                        onClick = { showCategorySheet = true }
                     )
+
+                    if (showCategorySheet) {
+                        CategoryPickerBottomSheet(
+                            expenseOnly = true,
+                            onDismiss = { showCategorySheet = false },
+                            onCategorySelected = { categoryName ->
+                                category = categoryName
+                            }
+                        )
+                    }
 
                     // Start date, Recurrence
                     Row(
@@ -152,7 +162,6 @@ fun CreateBudgetScreen(
                     )
 
                     SaveButton(onClick = onSave)
-
                     Spacer(Modifier.height(32.dp))
                 }
             }

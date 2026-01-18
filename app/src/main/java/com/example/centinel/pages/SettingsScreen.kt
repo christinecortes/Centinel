@@ -176,7 +176,6 @@ fun SettingsScreen(
                         onTimeChange = { alarmTime = it },
                         onToggleDay = { d -> alarmDays = if (d in alarmDays) alarmDays - d else alarmDays + d },
                         onSave = {
-                            // TODO schedule/cancel here (WorkManager/AlarmManager)
                             showAlarmDialog = false
                         },
                         onDismiss = { showAlarmDialog = false }
@@ -200,43 +199,43 @@ fun SettingsScreen(
                         }
                     )
 
-                    // Change Default Wallet
-                    TopBoxLabel(label = "Change Default Wallet")
-                    SettingNavCard(
-                        label = "GCash",
-                        icon = Icons.Outlined.AccountBalanceWallet,
-                        onClick = { showWalletSheet = true /* TODO: navigate to choose wallet */ }
-                    )
-
-                    // Change Main Currency
-                    TopBoxLabel(label = "Change Main Currency")
-                    SettingNavCard(
-                        label = "PHP",
-                        icon = Icons.Outlined.AttachMoney,
-                        onClick = { showCurrencySheet = true /* TODO: navigate to currency picker */ }
-                    )
-
-                    // Wallet picker sheet
-                    if (showWalletSheet) {
-                        BottomPickerSheet(
-                            title = "Choose Default Wallet",
-                            items = listOf("GCash", "Payroll", "Cash", "Business", "Savings"),
-                            selected = defaultWallet,
-                            onSelect = { defaultWallet = it },
-                            onDismiss = { showWalletSheet = false }
-                        )
-                    }
-
-                    // Currency picker sheet
-                    if (showCurrencySheet) {
-                        BottomPickerSheet(
-                            title = "Choose Main Currency",
-                            items = listOf("PHP", "USD", "EUR", "JPY", "AUD", "GBP"),
-                            selected = mainCurrency,
-                            onSelect = { mainCurrency = it },
-                            onDismiss = { showCurrencySheet = false }
-                        )
-                    }
+//                    // Change Default Wallet (pending feature)
+//                    TopBoxLabel(label = "Change Default Wallet")
+//                    SettingNavCard(
+//                        label = "GCash",
+//                        icon = Icons.Outlined.AccountBalanceWallet,
+//                        onClick = { showWalletSheet = true /* TODO: navigate to choose wallet */ }
+//                    )
+//
+//                    // Change Main Currency (pending feature)
+//                    TopBoxLabel(label = "Change Main Currency")
+//                    SettingNavCard(
+//                        label = "PHP",
+//                        icon = Icons.Outlined.AttachMoney,
+//                        onClick = { showCurrencySheet = true /* TODO: navigate to currency picker */ }
+//                    )
+//
+//                    // Wallet picker sheet
+//                    if (showWalletSheet) {
+//                        BottomPickerSheet(
+//                            title = "Choose Default Wallet",
+//                            items = listOf("GCash", "Payroll", "Cash", "Business", "Savings"),
+//                            selected = defaultWallet,
+//                            onSelect = { defaultWallet = it },
+//                            onDismiss = { showWalletSheet = false }
+//                        )
+//                    }
+//
+//                    // Currency picker sheet
+//                    if (showCurrencySheet) {
+//                        BottomPickerSheet(
+//                            title = "Choose Main Currency",
+//                            items = listOf("PHP", "USD", "EUR", "JPY", "AUD", "GBP"),
+//                            selected = mainCurrency,
+//                            onSelect = { mainCurrency = it },
+//                            onDismiss = { showCurrencySheet = false }
+//                        )
+//                    }
 
                     // Manage Categories
                     TopBoxLabel(label = "Manage Categories")
@@ -254,30 +253,29 @@ fun SettingsScreen(
                         onClick = onManageTemplates
                     )
 
-                    // Export Data
-                    TopBoxLabel(label = "Export Data")
-                    SettingNavCard(
-                        label = "Backup",
-                        icon = Icons.Outlined.Backup,
-                        onClick = { showExport = true }
-                    )
+//                    // Export Data (pending feature)
+//                    TopBoxLabel(label = "Export Data")
+//                    SettingNavCard(
+//                        label = "Backup",
+//                        icon = Icons.Outlined.Backup,
+//                        onClick = { showExport = true }
+//                    )
 
-                    // Show the dialog
-                    ExportDataDialog(
-                        visible = showExport,
-                        startDate = exportStart,
-                        endDate = exportEnd,
-                        format = exportFormat,
-                        onStartChange = { exportStart = it },
-                        onEndChange = { exportEnd = it },
-                        onFormatChange = { exportFormat = it },
-                        onExport = { start, end, format ->
-                            // TODO: trigger your export pipeline here
-                            // viewModel.exportData(start, end, format)
-                            showExport = false
-                        },
-                        onDismiss = { showExport = false }
-                    )
+//                    // Show the dialog
+//                    ExportDataDialog(
+//                        visible = showExport,
+//                        startDate = exportStart,
+//                        endDate = exportEnd,
+//                        format = exportFormat,
+//                        onStartChange = { exportStart = it },
+//                        onEndChange = { exportEnd = it },
+//                        onFormatChange = { exportFormat = it },
+//                        onExport = { start, end, format ->
+//                            // viewModel.exportData(start, end, format)
+//                            showExport = false
+//                        },
+//                        onDismiss = { showExport = false }
+//                    )
 
                     Spacer(Modifier.height(2.dp))
 
@@ -302,7 +300,6 @@ fun SettingsScreen(
             }
         }
     }
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

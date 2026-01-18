@@ -64,6 +64,7 @@ import co.yml.charts.ui.linechart.model.LineStyle
 import co.yml.charts.ui.linechart.model.SelectionHighlightPoint
 import co.yml.charts.ui.linechart.model.SelectionHighlightPopUp
 import co.yml.charts.ui.linechart.model.ShadowUnderLine
+import com.example.centinel.model.TrendPeriod
 import com.example.centinel.ui.theme.DarkBlue
 import kotlin.math.max
 
@@ -76,6 +77,16 @@ fun HomeScreen(
 
     var showSheet by remember { mutableStateOf(false) }
     var items by remember { mutableStateOf(sampleNotifications()) }
+
+    val wallets = remember {
+        mutableStateListOf(
+            WalletUi(1, "Business", 5_422_088f),
+            WalletUi(2, "GCash", 12_400f),
+            WalletUi(3, "Payroll", 2_300f),
+            WalletUi(4, "Savings", 150_000f),
+            WalletUi(5, "Investments", 1_250_000f)
+        )
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -200,11 +211,14 @@ fun HomeScreen(
                     onAction = onViewAllWallets
                 )
 
-                WalletCard(name = "Business", balance = "₱ 5,422,088", onClick = onOpenWallet)
-                WalletCard(name = "GCash",    balance = "₱ 2,300",    onClick = onOpenWallet)
-                WalletCard(name = "Payroll",  balance = "₱ 12,400",   onClick = onOpenWallet)
+                wallets.take(3).forEach { wallet ->
+                    WalletCard(
+                        name = wallet.name,
+                        balance = formatMoney(wallet.balance),
+                        onClick = onOpenWallet
+                    )
+                }
             }
-
             Spacer(Modifier.height(72.dp))
         }
     }
@@ -484,8 +498,6 @@ private fun StatMiniCard(
     }
 }
 
-enum class TrendPeriod { WEEKLY, MONTHLY, YEARLY }
-
 data class BalancePoint(
     val label: String,
     val balance: Float
@@ -637,7 +649,7 @@ fun PeriodChip(
 }
 
 @SuppressLint("DefaultLocale")
-private fun formatMoney(value: Float, currency: String): String {
+fun formatMoney(value: Float, currency: String): String {
     val abs = kotlin.math.abs(value)
     val suffix = when {
         abs >= 1_000_000f -> String.format("%.1fM", value / 1_000_000f)

@@ -3,12 +3,14 @@ package com.example.centinel.pages
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -46,6 +48,10 @@ fun UpdateCategoryScreen(
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
     var showConfirm by remember { mutableStateOf(false) }
+
+    var selectedIconId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showIconPicker by remember { mutableStateOf(false) }
+
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -96,20 +102,42 @@ fun UpdateCategoryScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    InputCard(
-                        label = "Name",
-                        value = name,
-                        onValueChange = { name = it },
-                        placeholder = "My Category"
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
 
-                    InputDropdownCard(
-                        label = "Icon",
-                        selected = iconChoice,
-                        onSelectedChange = { iconChoice = it },
-                        options = listOf("$", "Cart", "Restaurant", "Home", "Flight", "Tag"),
-                        placeholder = "Choose an icon"
-                    )
+                        Box(Modifier.weight(1f)) {
+                            InputCard(
+                                label = "Name",
+                                value = name,
+                                onValueChange = { name = it },
+                                placeholder = "My Category",
+                            )
+
+                        }
+
+                        InputIconCard(
+                            label = "Icon",
+                            selectedIcon = categoryIcons
+                                .find { it.id == selectedIconId }
+                                ?.icon,
+                            onClick = { showIconPicker = true },
+                            modifier = Modifier.size(70.dp)
+                        )
+
+                        if (showIconPicker) {
+                            IconPickerDialog(
+                                selectedIconId = selectedIconId,
+                                onDismiss = { showIconPicker = false },
+                                onIconSelected = {
+                                    selectedIconId = it.id
+                                    showIconPicker = false
+                                }
+                            )
+                        }
+
+                    }
 
                     DeleteCTAButton(
                         text = "Delete Category",
@@ -128,11 +156,9 @@ fun UpdateCategoryScreen(
                     )
 
                     SaveButton(onClick = onSave)
-
                     Spacer(Modifier.height(32.dp))
                 }
             }
-
         }
     }
 }

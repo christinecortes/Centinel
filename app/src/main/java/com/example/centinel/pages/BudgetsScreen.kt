@@ -13,14 +13,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.AttachMoney
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.NoteAdd
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,16 +48,27 @@ import androidx.compose.ui.unit.Dp
 import com.example.centinel.ui.theme.Blue
 import com.example.centinel.ui.theme.PlusJakartaSans
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.max
-import com.example.centinel.ui.theme.LightYellow
-import com.example.centinel.ui.theme.WarmYellow
+import com.example.centinel.ui.theme.GrayBarBg
+import com.example.centinel.ui.theme.PastelPurpleBar
+
+data class BudgetUi(
+    val id: Int,
+    val icon: ImageVector,
+    val name: String,
+    val spent: Float,
+    val limit: Float,
+    val recurrence: String
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,6 +77,18 @@ fun BudgetsScreen(
     onOpenBudget: () -> Unit = {}
 ) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+
+    val budgets = remember {
+        mutableStateListOf(
+            BudgetUi(1, Icons.Outlined.AttachMoney, "Utilities", 1800f, 2500f, "Monthly"),
+            BudgetUi(2, Icons.Outlined.ShoppingCart, "Groceries", 1200f, 3000f, "Monthly"),
+            BudgetUi(3, Icons.Outlined.Restaurant, "Dining Out", 950f, 2000f, "Monthly"),
+            BudgetUi(4, Icons.Outlined.FitnessCenter, "Health & Fitness", 1600f, 2500f, "Monthly"),
+            BudgetUi(5, Icons.Outlined.Flight, "Travel Fund", 4200f, 10000f, "Yearly")
+        )
+    }
+
+    var budgetToDelete by remember { mutableStateOf<BudgetUi?>(null) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -111,95 +129,58 @@ fun BudgetsScreen(
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 8.dp
             ) {
-                Column(
+                LazyColumn(
                     modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Budget composables
-                    Spacer(Modifier.height(12.dp))
 
-                    // Title inside sheet
-                    SectionTitle("All Budgets")
+                    item {
 
+                        Spacer(Modifier.height(24.dp))
+                        SectionTitle("All Budgets")
+                    }
 
-                    // Cards
-                    BudgetItemCard(
-                        icon = Icons.Outlined.ShoppingCart,
-                        name = "Monthly Groceries",
-                        recurrence = "Monthly",
-                        spent = 3500f,
-                        limit = 5000f,
-                        onClick = onOpenBudget
+                    items(
+                        items = budgets,
+                        key = { it.id }
+                    ) { budget ->
+                        SwipeToDeleteCard(
+                            onRequestDelete = { budgetToDelete = budget }
+                        ) {
+                            BudgetItemCard(
+                                icon = budget.icon,
+                                name = budget.name,
+                                recurrence = budget.recurrence,
+                                spent = budget.spent,
+                                limit = budget.limit,
+                                onClick = onOpenBudget
+                            )
+                        }
+                    }
+
+                    item {
+                        CreateBoxCTA(
+                            label = "Create Budget",
+                            onClick = onCreateBudget
+                        )
+                        Spacer(Modifier.height(72.dp))
+                    }
+
+                }
+
+                budgetToDelete?.let { budget ->
+                    SimpleConfirmDeleteDialog(
+                        title = "Do you want to delete this budget?",
+                        message = "This action cannot be undone. Transactions associated with this budget will not be affected.",
+                        onConfirm = {
+                            budgets.remove(budget)
+                            budgetToDelete = null
+                        },
+                        onDismiss = {
+                            budgetToDelete = null
+                        }
                     )
-
-                    BudgetItemCard(
-                        icon = Icons.Outlined.CreditCard,
-                        name = "Pokemon Cards",
-                        recurrence = "Monthly",
-                        spent = 100f,
-                        limit = 500f,
-                        onClick = onOpenBudget
-                    )
-
-                    BudgetItemCard(
-                        icon = Icons.Outlined.Flight,
-                        name = "Travel Fund",
-                        recurrence = "Yearly",
-                        spent = 5000f,
-                        limit = 10000f,
-                        onClick = onOpenBudget
-                    )
-
-                    BudgetItemCard(
-                        icon = Icons.Outlined.AttachMoney,
-                        name = "Utilities",
-                        recurrence = "Monthly",
-                        spent = 1800f,
-                        limit = 2500f,
-                        onClick = onOpenBudget
-                    )
-
-                    BudgetItemCard(
-                        icon = Icons.Outlined.AccountBalanceWallet,
-                        name = "Dining Out",
-                        recurrence = "Monthly",
-                        spent = 1200f,
-                        limit = 3000f,
-                        onClick = onOpenBudget
-                    )
-
-                    BudgetItemCard(
-                        icon = Icons.Outlined.CreditCard,
-                        name = "Subscriptions",
-                        recurrence = "Monthly",
-                        spent = 899f,
-                        limit = 1200f,
-                        onClick = onOpenBudget
-                    )
-
-                    BudgetItemCard(
-                        icon = Icons.Outlined.Category,
-                        name = "Car Maintenance",
-                        recurrence = "Yearly",
-                        spent = 12000f,
-                        limit = 20000f,
-                        onClick = onOpenBudget
-                    )
-
-                    BudgetItemCard(
-                        icon = Icons.Outlined.NoteAdd,
-                        name = "Health & Fitness",
-                        recurrence = "Monthly",
-                        spent = 1500f,
-                        limit = 2500f,
-                        onClick = onOpenBudget
-                    )
-
-                    CreateBoxCTA(label = "Create Budget", onClick = onCreateBudget)
-
-                    Spacer(Modifier.height(72.dp))
                 }
             }
         }
@@ -216,7 +197,7 @@ fun BudgetItemCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    val outline = Color.DarkGray //MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+    val outline = Color.DarkGray
     val percent = (spent / limit).coerceIn(0f, 1f)
 
     Surface(
@@ -283,8 +264,8 @@ fun BudgetItemCard(
 @Composable
 fun BudgetProgressBar(percent: Float) {
     val p = percent.coerceIn(0f, 1f)
-    val barBg = LightYellow
-    val barFill = WarmYellow
+    val barBg = GrayBarBg
+    val barFill = PastelPurpleBar
 
     BoxWithConstraints(
         modifier = Modifier
@@ -397,7 +378,7 @@ fun SearchPill(
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(28.dp)
-    val borderColor = Color.Gray //.colorScheme.outline.copy(alpha = 0.35f)
+    val borderColor = Color.Gray
     val textColor = MaterialTheme.colorScheme.onSurface
     val hintColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
 
@@ -445,10 +426,4 @@ fun SearchPill(
             )
         }
     }
-}
-
-//Utils
-
-private fun formatMoney(value: Float): String {
-    return "%, .0f".format(value).replace(" ", "")
 }

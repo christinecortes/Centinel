@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import com.example.centinel.model.TransactionType
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +53,12 @@ fun UpdateTransactionScreen(
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
     var showConfirm by remember { mutableStateOf(false) }
+
+    //if transfer is the transactiontype
+    var transactionType by rememberSaveable { mutableStateOf(TransactionType.EXPENSE) }
+    var fromWallet by rememberSaveable { mutableStateOf<String?>(null) }
+    var toWallet by rememberSaveable { mutableStateOf<String?>(null) }
+    var transferFee by rememberSaveable { mutableStateOf("") }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -99,52 +106,122 @@ fun UpdateTransactionScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-
-                        //Box(Modifier.weight(1f)) { InputDateCard(label = "Date") }
-
                         Box(Modifier.weight(1f)) {
-                            InputDateCard(value = date, onValueChange = { date = it }, label = "Date")
+                            InputDateCard(
+                                value = date,
+                                onValueChange = { date = it },
+                                label = "Date"
+                            )
                         }
-
-                        //Box(Modifier.weight(1f)) { InputTimeCard(label = "Time") }
                         Box(Modifier.weight(1f)) {
-                            InputTimeCard(value = time, onValueChange = { time = it }, label = "Time")
+                            InputTimeCard(
+                                value = time,
+                                onValueChange = { time = it },
+                                label = "Time"
+                            )
                         }
                     }
 
-                    InputCard(label = "Name", value = name, onValueChange = { name = it }, placeholder = "My Transaction")
-
-                    InputDropdownCard(
-                        label = "Category",
-                        selected = category,
-                        onSelectedChange = { category = it },
-                        options = listOf("Food","Transport","Bills","Income","Transfer"),
-                        placeholder = "Select category"
-                    )
-
-                    InputDropdownCard(label = "Wallet",
-                        selected = wallet,
-                        onSelectedChange = { wallet = it },
-                        options = listOf("GCash","Payroll","Business","Cash"),
-                        placeholder = "Select wallet"
-                    )
-
-                    InputNumberCard(
-                        label = "Amount",
-                        value = amount,
-                        onValueChange = { amount = it },
-                        placeholder = "₱0.00",
-                        onScanClick = { /* open scanner */ }
-                    )
-
-                    TopBoxLabel("Optional")
-
                     InputCard(
-                        label = "Note",
-                        value = note,
-                        onValueChange = { note = it },
-                        placeholder = "Write additional note"
+                        label = "Name",
+                        value = name,
+                        onValueChange = { name = it },
+                        placeholder = "My Transaction"
                     )
+
+                    var showCategorySheet by remember { mutableStateOf(false) }
+
+                    CategoryInputCard(
+                        name = category ?: "Select category",
+                        onClick = { showCategorySheet = true }
+                    )
+
+                    if (showCategorySheet) {
+                        CategoryPickerBottomSheet(
+                            expenseOnly = false,
+                            onDismiss = {
+                                showCategorySheet = false
+                            },
+                            onCategorySelected = { categoryName ->
+                                category = categoryName
+                                transactionType = when (categoryName) {
+                                    "Transfer" -> TransactionType.TRANSFER
+                                    "Income"   -> TransactionType.INCOME
+                                    else       -> TransactionType.EXPENSE
+                                }
+                                showCategorySheet = false
+                            }
+                        )
+                    }
+
+                    if (transactionType == TransactionType.TRANSFER) {
+
+                        InputDropdownCard(
+                            label = "From Wallet",
+                            selected = fromWallet,
+                            onSelectedChange = { fromWallet = it },
+                            options = listOf("GCash", "Payroll", "Cash", "Business"),
+                            placeholder = "Select source wallet"
+                        )
+
+                        InputDropdownCard(
+                            label = "To Wallet",
+                            selected = toWallet,
+                            onSelectedChange = { toWallet = it },
+                            options = listOf("GCash", "Payroll", "Cash", "Business"),
+                            placeholder = "Select destination wallet"
+                        )
+
+                        InputNumberCard(
+                            label = "Amount",
+                            value = amount,
+                            onValueChange = { amount = it },
+                            placeholder = "₱0.00"
+                        )
+
+                        TopBoxLabel(label = "Optional")
+
+                        InputNumberCard(
+                            label = "Transfer Fee",
+                            value = transferFee,
+                            onValueChange = { transferFee = it },
+                            placeholder = "₱0.00"
+                        )
+
+                        InputCard(
+                            label = "Note",
+                            value = note,
+                            onValueChange = { note = it },
+                            placeholder = "Write additional note"
+                        )
+
+                    } else {
+
+                        InputDropdownCard(
+                            label = "Wallet",
+                            selected = wallet,
+                            onSelectedChange = { wallet = it },
+                            options = listOf("GCash", "Payroll", "Cash", "Business"),
+                            placeholder = "Select a wallet"
+                        )
+
+                        InputNumberCard(
+                            label = "Amount",
+                            value = amount,
+                            onValueChange = { amount = it },
+                            placeholder = "₱0.00"
+                        )
+
+                        TopBoxLabel(label = "Optional")
+
+                        InputCard(
+                            label = "Note",
+                            value = note,
+                            onValueChange = { note = it },
+                            placeholder = "Write additional note"
+                        )
+
+                    }
 
                     DeleteCTAButton(
                         text = "Delete Transaction",
@@ -162,11 +239,9 @@ fun UpdateTransactionScreen(
                     )
 
                     SaveButton(onClick = onSave)
-
                     Spacer(Modifier.height(32.dp))
                 }
             }
-
         }
     }
 }

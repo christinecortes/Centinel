@@ -95,13 +95,22 @@ fun UpdateBudgetScreen(
                 )
 
                 // Category
-                InputDropdownCard(
-                    label = "Category",
-                    selected = category,
-                    onSelectedChange = { category = it },
-                    options = listOf("Grocery", "Bills", "Food", "Savings"),
-                    placeholder = "Select a category"
+                var showCategorySheet by remember { mutableStateOf(false) }
+
+                CategoryInputCard(
+                    name = category ?: "Select category",
+                    onClick = { showCategorySheet = true }
                 )
+
+                if (showCategorySheet) {
+                    CategoryPickerBottomSheet(
+                        expenseOnly = true,
+                        onDismiss = { showCategorySheet = false },
+                        onCategorySelected = { categoryName ->
+                            category = categoryName
+                        }
+                    )
+                }
 
                 InputDateCard(
                     label = "Starting Date",
@@ -154,7 +163,6 @@ fun UpdateBudgetScreen(
                 )
 
                 SaveButton(onClick = onSave)
-
                 Spacer(Modifier.height(32.dp))
             }
         }
