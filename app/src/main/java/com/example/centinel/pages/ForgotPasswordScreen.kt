@@ -11,14 +11,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.centinel.ui.state.InputFieldState
+import com.example.centinel.domain.validation.ValidateEmailUseCase
+import com.example.centinel.domain.validation.ValidationResult
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ForgotPasswordScreen(
-    onSendReset: () -> Unit,
+    onSendReset: (email: String) -> Unit,
     onGoToSignIn: () -> Unit
 ) {
-    var email by rememberSaveable { mutableStateOf("") }
+//    var email by rememberSaveable { mutableStateOf("") }
+
+    val validateEmail = remember { ValidateEmailUseCase() }
+    var emailState by remember { mutableStateOf(InputFieldState()) }
+    val isFormValid = emailState.value.isNotBlank() && emailState.error == null
+    var hasSubmitted by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -46,14 +54,43 @@ fun ForgotPasswordScreen(
                 TitleText("Forgot Password")
 
                 InputEmailCard(
-                    value = email,
-                    onValueChange = { email = it },
-                    placeholder = "Enter email to reset password"
+                    value = emailState.value,
+                    placeholder = "Enter email to reset password",
+                    errorText = emailState.error,
+                    isTouched =  emailState.isTouched || hasSubmitted,
+                    onValueChange = { newValue ->
+                        val result = validateEmail(newValue)
+                        emailState = emailState.copy(
+                            value = newValue,
+                            isTouched = true,
+                            error = (result as? ValidationResult.Error)?.message
+                        )
+                    },
                 )
 
-                PrimaryAuthButton(text = "Send Reset Link") {
-                    onSendReset()
+//                PrimaryAuthButton(text = "Send Reset Link") {
+//                    onSendReset()
+//                }
+
+                PrimaryAuthButton(
+                    text = "Send Reset Link",
+                    enabled = isFormValid
+                ) {
+                    hasSubmitted = true
+
+                    val result = validateEmail(emailState.value)
+
+                    emailState = emailState.copy(
+                        isTouched = true,
+                        error = (result as? ValidationResult.Error)?.message
+                    )
+
+                    if (result is ValidationResult.Success) {
+                        onSendReset(emailState.value)
+                    }
                 }
+
+
 
                 Box(
                     modifier = Modifier

@@ -74,8 +74,9 @@ fun AppRoot() {
 
     NavHost(
         navController = rootNavController,
-        //startDestination = Screen.SignIn.screen
-        startDestination = Graph.MAIN //for easy debugging, lets go straight to home page for now
+        startDestination = Screen.SignIn.screen
+//        startDestination = Graph.MAIN
+    //for easy debugging, lets go straight to home page for now
     ) {
 
         composable(Screen.SignUp.screen) {
