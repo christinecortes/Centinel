@@ -1,5 +1,6 @@
 package com.example.centinel.pages
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -54,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.VisualTransformation
 import com.example.centinel.domain.validation.ValidateConfirmPasswordUseCase
 import com.example.centinel.domain.validation.ValidateEmailUseCase
@@ -83,6 +85,8 @@ fun SignUpScreen(
         }
     }
     var hasSubmitted by rememberSaveable { mutableStateOf(false) }
+
+    val context = LocalContext.current
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -189,6 +193,12 @@ fun SignUpScreen(
                     )
 
                     if(isFormValid) {
+                        Toast.makeText(
+                            context,
+                            "Account registered successfully.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+
                         onSignUp()
                     }
                 }

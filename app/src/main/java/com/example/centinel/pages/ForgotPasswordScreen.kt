@@ -1,5 +1,6 @@
 package com.example.centinel.pages
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.centinel.ui.state.InputFieldState
 import com.example.centinel.domain.validation.ValidateEmailUseCase
@@ -26,6 +28,8 @@ fun ForgotPasswordScreen(
     var emailState by remember { mutableStateOf(InputFieldState()) }
     val isFormValid = emailState.value.isNotBlank() && emailState.error == null
     var hasSubmitted by rememberSaveable { mutableStateOf(false) }
+
+    val context = LocalContext.current
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -81,6 +85,12 @@ fun ForgotPasswordScreen(
 
                     if (result is ValidationResult.Success) {
                         onSendReset(emailState.value)
+
+                        Toast.makeText(
+                            context,
+                            "Reset password link sent successfully",
+                            Toast.LENGTH_SHORT
+                            ).show()
                     }
                 }
 
