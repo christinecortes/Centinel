@@ -27,8 +27,6 @@ fun SignInScreen(
     onGoogle: () -> Unit,
     onGoToSignUp: () -> Unit
 ) {
-//    var email by rememberSaveable { mutableStateOf("") }
-//    var password by rememberSaveable { mutableStateOf("") }
 
     val validateEmail = remember { ValidateEmailUseCase() }
     var emailState by remember { mutableStateOf(InputFieldState()) }
@@ -66,14 +64,10 @@ fun SignInScreen(
 
                 TitleText("Sign in to Centinel")
 
-//                InputEmailCard(
-//                    value = email,
-//                    onValueChange = { email = it }
-//                )
                 InputEmailCard(
                     value = emailState.value,
-                    placeholder = "Enter email to reset password",
                     errorText = emailState.error,
+                    // makes it so error show only after being submitted/while typing initially
                     isTouched =  emailState.isTouched || hasSubmitted,
                     onValueChange = { newValue ->
                         val result = validateEmail(newValue)
@@ -89,10 +83,6 @@ fun SignInScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
-//                    InputPasswordCard(
-//                        value = password,
-//                        onValueChange = { password = it }
-//                    )
 
                     InputPasswordCard(
                         value = passwordState.value,

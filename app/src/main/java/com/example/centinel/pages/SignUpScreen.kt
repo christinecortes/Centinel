@@ -47,12 +47,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.VisualTransformation
+import com.example.centinel.domain.validation.ValidateConfirmPasswordUseCase
+import com.example.centinel.domain.validation.ValidateEmailUseCase
+import com.example.centinel.domain.validation.ValidatePasswordUseCase
+import com.example.centinel.domain.validation.ValidationResult
+import com.example.centinel.ui.state.InputFieldState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,8 +68,21 @@ fun SignUpScreen(
     onGoogle: () -> Unit,
     onGoToSignIn: () -> Unit
 ) {
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    val validateEmail = remember { ValidateEmailUseCase() }
+    var emailState by remember { mutableStateOf(InputFieldState()) }
+
+    val validatePassword = remember { ValidatePasswordUseCase() }
+    var passwordState by remember { mutableStateOf(InputFieldState()) }
+
+    val validateConfirmPassword = remember { ValidateConfirmPasswordUseCase() }
+    var confirmPasswordState by remember { mutableStateOf(InputFieldState()) }
+
+    val isFormValid by remember {
+        derivedStateOf {
+            emailState.isValid() && passwordState.isValid() && confirmPasswordState.isValid()
+        }
+    }
+    var hasSubmitted by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -89,31 +109,88 @@ fun SignUpScreen(
 
                 TitleText("Sign up for Centinel")
 
-                InputEmailCard(
-                    value = email,
-                    onValueChange = { email = it }
-                )
+                    InputEmailCard(
+                        value = emailState.value,
+                        errorText = emailState.error,
+                        // makes it so error show only after being submitted/while typing initially
+                        isTouched =  emailState.isTouched || hasSubmitted,
+                        onValueChange = { newValue ->
+                            val result = validateEmail(newValue)
+                            emailState = emailState.copy(
+                                value = newValue,
+                                isTouched = true,
+                                error = (result as? ValidationResult.Error)?.message
+                            )
+                        }
+                    )
 
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(0.dp)
-                ) {
                     InputPasswordCard(
-                        value = password,
-                        onValueChange = { password = it }
+                        value = passwordState.value,
+                        errorText = passwordState.error,
+                        isTouched = passwordState.isTouched || hasSubmitted,
+                        onValueChange = { newValue ->
+                            val result = validatePassword(newValue)
+                            passwordState = passwordState.copy(
+                                value = newValue,
+                                isTouched = true,
+                                error = (result as? ValidationResult.Error)?.message
+                            )
+
+                            // re-validate 'confirm password' if user inputted there first
+                            if (confirmPasswordState.isTouched) {
+                                val confirmResult =
+                                    validateConfirmPassword(newValue, confirmPasswordState.value)
+
+                                confirmPasswordState = confirmPasswordState.copy(
+                                    error = (confirmResult as? ValidationResult.Error)?.message
+                                )
+                            }
+
+                        }
                     )
 
+                    InputPasswordCard(
+                        label = "Confirm Password",
+                        placeholder = "Re-enter your password",
+                        value = confirmPasswordState.value,
+                        errorText = confirmPasswordState.error,
+                        isTouched = confirmPasswordState.isTouched || hasSubmitted,
+                        onValueChange = { newValue ->
+                            val result = validateConfirmPassword(passwordState.value, newValue)
+                            confirmPasswordState = confirmPasswordState.copy(
+                                value = newValue,
+                                isTouched = true,
+                                error = (result as? ValidationResult.Error)?.message
+                            )
 
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
+                        }
                     )
-                }
 
                 PrimaryAuthButton(text = "Sign Up") {
-                    onSignUp()
+                    hasSubmitted = true
+
+                    val emailResult = validateEmail(emailState.value)
+                    val passwordResult = validatePassword(passwordState.value)
+                    val confirmPasswordResult = validateConfirmPassword(passwordState.value, confirmPasswordState.value)
+
+                    emailState = emailState.copy(
+                        isTouched = true,
+                        error = (emailResult as? ValidationResult.Error)?.message
+                    )
+
+                    passwordState = passwordState.copy(
+                        isTouched = true,
+                        error = (passwordResult as? ValidationResult.Error)?.message
+                    )
+
+                    confirmPasswordState = confirmPasswordState.copy(
+                        isTouched = true,
+                        error = (confirmPasswordResult as? ValidationResult.Error)?.message
+                    )
+
+                    if(isFormValid) {
+                        onSignUp()
+                    }
                 }
 
                 DividerWithOr()

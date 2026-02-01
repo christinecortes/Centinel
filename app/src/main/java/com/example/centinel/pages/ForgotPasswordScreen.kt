@@ -67,13 +67,8 @@ fun ForgotPasswordScreen(
                     },
                 )
 
-//                PrimaryAuthButton(text = "Send Reset Link") {
-//                    onSendReset()
-//                }
-
                 PrimaryAuthButton(
-                    text = "Send Reset Link",
-                    enabled = isFormValid
+                    text = "Send Reset Link"
                 ) {
                     hasSubmitted = true
 
