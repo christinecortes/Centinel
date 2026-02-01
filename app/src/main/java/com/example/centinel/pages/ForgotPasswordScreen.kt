@@ -21,7 +21,6 @@ fun ForgotPasswordScreen(
     onSendReset: (email: String) -> Unit,
     onGoToSignIn: () -> Unit
 ) {
-//    var email by rememberSaveable { mutableStateOf("") }
 
     val validateEmail = remember { ValidateEmailUseCase() }
     var emailState by remember { mutableStateOf(InputFieldState()) }

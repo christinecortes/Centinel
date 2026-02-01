@@ -12,6 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.centinel.domain.validation.ValidateEmailUseCase
+import com.example.centinel.domain.validation.ValidatePasswordUseCase
+import com.example.centinel.domain.validation.ValidationResult
+import com.example.centinel.ui.state.InputFieldState
 import com.example.centinel.ui.theme.Blue
 import com.example.centinel.ui.theme.PlusJakartaSans
 
@@ -23,8 +27,19 @@ fun SignInScreen(
     onGoogle: () -> Unit,
     onGoToSignUp: () -> Unit
 ) {
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+//    var email by rememberSaveable { mutableStateOf("") }
+//    var password by rememberSaveable { mutableStateOf("") }
+
+    val validateEmail = remember { ValidateEmailUseCase() }
+    var emailState by remember { mutableStateOf(InputFieldState()) }
+    val validatePassword = remember { ValidatePasswordUseCase() }
+    var passwordState by remember { mutableStateOf(InputFieldState()) }
+    val isFormValid by remember {
+        derivedStateOf {
+            emailState.isValid() && passwordState.isValid()
+        }
+    }
+    var hasSubmitted by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -51,18 +66,47 @@ fun SignInScreen(
 
                 TitleText("Sign in to Centinel")
 
+//                InputEmailCard(
+//                    value = email,
+//                    onValueChange = { email = it }
+//                )
                 InputEmailCard(
-                    value = email,
-                    onValueChange = { email = it }
+                    value = emailState.value,
+                    placeholder = "Enter email to reset password",
+                    errorText = emailState.error,
+                    isTouched =  emailState.isTouched || hasSubmitted,
+                    onValueChange = { newValue ->
+                        val result = validateEmail(newValue)
+                        emailState = emailState.copy(
+                            value = newValue,
+                            isTouched = true,
+                            error = (result as? ValidationResult.Error)?.message
+                        )
+                    }
                 )
 
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
+//                    InputPasswordCard(
+//                        value = password,
+//                        onValueChange = { password = it }
+//                    )
+
                     InputPasswordCard(
-                        value = password,
-                        onValueChange = { password = it }
+                        value = passwordState.value,
+                        errorText = passwordState.error,
+                        isTouched = passwordState.isTouched || hasSubmitted,
+                        onValueChange = { newValue ->
+                            val result = validatePassword(newValue)
+                            passwordState = passwordState.copy(
+                                value = newValue,
+                                isTouched = true,
+                                error = (result as? ValidationResult.Error)?.message
+                            )
+
+                        }
                     )
 
                     Box(Modifier.fillMaxWidth()) {
@@ -83,7 +127,24 @@ fun SignInScreen(
                 }
 
                 PrimaryAuthButton(text = "Sign In") {
-                    onSignIn()
+                    hasSubmitted = true
+
+                    val emailResult = validateEmail(emailState.value)
+                    val passwordResult = validatePassword(passwordState.value)
+
+                    emailState = emailState.copy(
+                        isTouched = true,
+                        error = (emailResult as? ValidationResult.Error)?.message
+                    )
+
+                    passwordState = passwordState.copy(
+                        isTouched = true,
+                        error = (passwordResult as? ValidationResult.Error)?.message
+                    )
+
+                    if(isFormValid) {
+                        onSignIn()
+                    }
                 }
 
                 DividerWithOr()

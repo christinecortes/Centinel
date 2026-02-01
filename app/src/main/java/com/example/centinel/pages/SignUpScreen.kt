@@ -103,6 +103,8 @@ fun SignUpScreen(
                         onValueChange = { password = it }
                     )
 
+
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -284,76 +286,100 @@ fun InputPasswordCard(
     label: String = "Password",
     value: String,
     onValueChange: (String) -> Unit,
-    placeholder: String = "Enter password"
+    placeholder: String = "Enter password",
+    errorText: String? = null,
+    isTouched: Boolean = false
 ) {
+    val isError = errorText != null && isTouched
     var visible by rememberSaveable { mutableStateOf(false) }
 
-    OutlinedCard(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, Color.DarkGray),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(70.dp)
-    ) {
-        Column(
+    Column {
+        OutlinedCard(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp,
+                if (isError) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    Color.DarkGray
+                }
+            ),
             modifier = Modifier
-                .padding(18.dp, 12.dp)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween
+                .fillMaxWidth()
+                .height(70.dp)
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
-                )
-            )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier
+                    .padding(18.dp, 12.dp)
+                    .fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done
-                    ),
-                    visualTransformation = if (visible) VisualTransformation.None
-                    else PasswordVisualTransformation(),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(
                         fontFamily = PlusJakartaSans,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    ),
-                    modifier = Modifier
-                        .weight(1f),
-                    decorationBox = { inner ->
-                        if (value.isEmpty()) {
-                            Text(
-                                placeholder,
-                                style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontFamily = PlusJakartaSans,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                                )
-                            )
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isError) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
                         }
-                        inner()
-                    }
+                    )
                 )
 
-                IconButton(onClick = { visible = !visible }) {
-                    Icon(
-                        imageVector = if (visible) Icons.Outlined.Visibility
-                        else Icons.Outlined.VisibilityOff,
-                        contentDescription = if (visible) "Hide password" else "Show password",
-                        tint = MaterialTheme.colorScheme.onSurface
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    BasicTextField(
+                        value = value,
+                        onValueChange = onValueChange,
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
+                        visualTransformation = if (visible) VisualTransformation.None
+                        else PasswordVisualTransformation(),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            fontFamily = PlusJakartaSans,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                        modifier = Modifier
+                            .weight(1f),
+                        decorationBox = { inner ->
+                            if (value.isEmpty()) {
+                                Text(
+                                    placeholder,
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontFamily = PlusJakartaSans,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                                    )
+                                )
+                            }
+                            inner()
+                        }
                     )
+
+                    IconButton(onClick = { visible = !visible }) {
+                        Icon(
+                            imageVector = if (visible) Icons.Outlined.Visibility
+                            else Icons.Outlined.VisibilityOff,
+                            contentDescription = if (visible) "Hide password" else "Show password",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             }
+        }
+        if (isError) {
+            Text(
+                text = errorText,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(start = 12.dp, top = 4.dp)
+            )
         }
     }
 }
