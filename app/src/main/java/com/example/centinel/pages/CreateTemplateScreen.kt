@@ -30,12 +30,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.centinel.model.Template
+import com.example.centinel.viewmodel.CreateTemplateViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateTemplateScreen(
+    viewModel: CreateTemplateViewModel,
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    onSave: (Template) -> Unit
 ) {
 
     var templateName by rememberSaveable { mutableStateOf("") }
@@ -46,6 +50,9 @@ fun CreateTemplateScreen(
     var note by rememberSaveable { mutableStateOf("") }
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+    val errors = viewModel.validationResult
+    val showErrors = viewModel.hasSubmitted
+    var showCategorySheet by remember { mutableStateOf(false) }
 
     //if transfer is the transactiontype
     var transactionType by rememberSaveable { mutableStateOf(TransactionType.EXPENSE) }
@@ -93,81 +100,117 @@ fun CreateTemplateScreen(
 
                 InputCard(
                     label = "Template Name",
-                    value = templateName,
-                    onValueChange = { templateName = it },
+                    value = viewModel.templateName,
+                    onValueChange = { viewModel.templateName = it },
                     placeholder = "My Template"
                 )
+                if (showErrors && errors.templateNameError != null)
+                    Text(
+                        text = errors.templateNameError,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
 
                 InputCard(
                     label = "Transaction Name",
-                    value = transactionName,
-                    onValueChange = { transactionName = it },
+                    value = viewModel.transactionName,
+                    onValueChange = { viewModel.transactionName = it },
                     placeholder = "My Transaction"
                 )
+                if (showErrors && errors.transactionNameError != null)
+                    Text(
+                        text = errors.transactionNameError,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+
 
                 var showCategorySheet by remember { mutableStateOf(false) }
 
                 CategoryInputCard(
-                    name = category ?: "Select category",
+                    name = viewModel.category ?: "Select category",
                     onClick = { showCategorySheet = true }
                 )
+                if (showErrors && errors.categoryError != null)
+                    Text(
+                        text = errors.categoryError,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
 
                 if (showCategorySheet) {
                     CategoryPickerBottomSheet(
                         expenseOnly = false,
-                        onDismiss = {
-                            showCategorySheet = false
-                        },
-                        onCategorySelected = { categoryName ->
-                            category = categoryName
-                            transactionType = when (categoryName) {
-                                "Transfer" -> TransactionType.TRANSFER
-                                "Income"   -> TransactionType.INCOME
-                                else       -> TransactionType.EXPENSE
-                            }
+                        onDismiss = { showCategorySheet = false },
+                        onCategorySelected = {
+                            viewModel.onCategorySelected(it)
                             showCategorySheet = false
                         }
                     )
                 }
 
-                if (transactionType == TransactionType.TRANSFER) {
+                if (viewModel.transactionType == TransactionType.TRANSFER) {
 
                     InputDropdownCard(
                         label = "From Wallet",
-                        selected = fromWallet,
-                        onSelectedChange = { fromWallet = it },
+                        selected = viewModel.fromWallet,
+                        onSelectedChange = { viewModel.fromWallet = it },
                         options = listOf("GCash", "Payroll", "Cash", "Business"),
                         placeholder = "Select source wallet"
                     )
+                    if (showErrors && errors.walletError != null)
+                        Text(
+                            text = errors.walletError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
 
                     InputDropdownCard(
                         label = "To Wallet",
-                        selected = toWallet,
-                        onSelectedChange = { toWallet = it },
+                        selected = viewModel.toWallet,
+                        onSelectedChange = { viewModel.toWallet = it },
                         options = listOf("GCash", "Payroll", "Cash", "Business"),
                         placeholder = "Select destination wallet"
                     )
+                    if (showErrors && errors.walletError != null)
+                        Text(
+                            text = errors.walletError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
 
                     InputNumberCard(
                         label = "Amount",
-                        value = amount,
-                        onValueChange = { amount = it },
+                        value = viewModel.amount,
+                        onValueChange = { viewModel.amount = it },
                         placeholder = "₱0.00"
                     )
+                    if (showErrors && errors.amountError != null)
+                        Text(
+                            text = errors.amountError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
 
                     TopBoxLabel(label = "Optional")
 
                     InputNumberCard(
                         label = "Transfer Fee",
-                        value = transferFee,
-                        onValueChange = { transferFee = it },
+                        value = viewModel.transferFee,
+                        onValueChange = { viewModel.transferFee = it },
                         placeholder = "₱0.00"
                     )
+                    if (showErrors && errors.transferFeeError != null)
+                        Text(
+                            text = errors.transferFeeError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
 
                     InputCard(
                         label = "Note",
-                        value = note,
-                        onValueChange = { note = it },
+                        value = viewModel.note,
+                        onValueChange = { viewModel.note = it },
                         placeholder = "Write additional note"
                     )
 
@@ -175,30 +218,46 @@ fun CreateTemplateScreen(
 
                     InputDropdownCard(
                         label = "Wallet",
-                        selected = wallet,
-                        onSelectedChange = { wallet = it },
+                        selected = viewModel.wallet,
+                        onSelectedChange = { viewModel.wallet = it },
                         options = listOf("GCash", "Payroll", "Cash", "Business"),
                         placeholder = "Select a wallet"
                     )
+                    if (showErrors && errors.walletError != null)
+                        Text(
+                            text = errors.walletError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
 
                     InputNumberCard(
                         label = "Amount",
-                        value = amount,
-                        onValueChange = { amount = it },
+                        value = viewModel.amount,
+                        onValueChange = { viewModel.amount = it },
                         placeholder = "₱0.00"
                     )
+                    if (showErrors && errors.amountError != null)
+                        Text(
+                            text = errors.amountError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
 
                     TopBoxLabel(label = "Optional")
 
                     InputCard(
                         label = "Note",
-                        value = note,
-                        onValueChange = { note = it },
+                        value = viewModel.note,
+                        onValueChange = { viewModel.note = it },
                         placeholder = "Write additional note"
                     )
 
                 }
-                SaveButton(onClick = onSave)
+                SaveButton(
+                    onClick = {
+                        viewModel.onSaveClicked(onSave)
+                    }
+                )
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.example.centinel
 
+import UpdateBudgetViewModel
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -19,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -28,6 +31,24 @@ import androidx.navigation.compose.rememberNavController
 import com.example.centinel.components.NavigationItem
 import com.example.centinel.pages.*
 import com.example.centinel.ui.theme.*
+import com.example.centinel.viewmodel.CreateBudgetViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.example.centinel.validation.BudgetValidatorImpl
+import com.example.centinel.validation.CategoryValidatorImpl
+import com.example.centinel.validation.TemplateValidatorImpl
+import com.example.centinel.validation.TransactionValidatorImpl
+import com.example.centinel.validation.WalletValidatorImpl
+import com.example.centinel.viewmodel.CreateCategoryViewModel
+import com.example.centinel.viewmodel.CreateTemplateViewModel
+import com.example.centinel.viewmodel.CreateTransactionViewModel
+import com.example.centinel.viewmodel.CreateWalletViewModel
+import com.example.centinel.viewmodel.ForgotPasswordViewModel
+import com.example.centinel.viewmodel.SignInViewModel
+import com.example.centinel.viewmodel.SignUpViewModel
+import com.example.centinel.viewmodel.UpdateCategoryViewModel
+import com.example.centinel.viewmodel.UpdateTemplateViewModel
+import com.example.centinel.viewmodel.UpdateTransactionViewModel
+import com.example.centinel.viewmodel.UpdateWalletViewModel
 
 //Root Activity
 class MainActivity : ComponentActivity() {
@@ -72,29 +93,29 @@ object Graph {
 fun AppRoot() {
     val rootNavController = rememberNavController()
 
+    // initialize ViewModels
+    val signInViewModel: SignInViewModel = viewModel()
+    val signUpViewModel: SignUpViewModel = viewModel()
+    val forgotPasswordViewModel: ForgotPasswordViewModel = viewModel()
+
     NavHost(
         navController = rootNavController,
-        //startDestination = Screen.SignIn.screen
-        startDestination = Graph.MAIN //for easy debugging, lets go straight to home page for now
+        startDestination = Screen.SignIn.screen
+        //startDestination = Graph.MAIN //for easy debugging, lets go straight to home page for now
     ) {
 
         composable(Screen.SignUp.screen) {
             SignUpScreen(
-                onSignUp = {
-                    rootNavController.navigate(Graph.MAIN) {
-                        popUpTo(0)
-                        launchSingleTop = true
-                    }
-                },
+                viewModel=signUpViewModel,
+                onSignUpSuccess = { rootNavController.navigate(Graph.MAIN) { popUpTo(0); launchSingleTop = true } },
                 onGoogle = { /* TODO */ },
                 onGoToSignIn = { rootNavController.navigate(Screen.SignIn.screen) }
             )
         }
         composable(Screen.SignIn.screen) {
             SignInScreen(
-                onSignIn = {
-                    rootNavController.navigate(Screen.Lock.screen)
-                },
+                viewModel = signInViewModel,
+                onSignIn = { rootNavController.navigate(Graph.MAIN) { popUpTo(0); launchSingleTop = true } },
                 onForgotPassword = { rootNavController.navigate(Screen.ForgotPassword.screen) },
                 onGoogle = { /* TODO */ },
                 onGoToSignUp = { rootNavController.navigate(Screen.SignUp.screen) }
@@ -102,6 +123,7 @@ fun AppRoot() {
         }
         composable(Screen.ForgotPassword.screen) {
             ForgotPasswordScreen(
+                viewModel = forgotPasswordViewModel,
                 onSendReset = { /* TODO */ },
                 onGoToSignIn = { rootNavController.navigate(Screen.SignIn.screen) }
             )
@@ -131,7 +153,23 @@ fun AppRoot() {
 
         // Full-screen (no bottom bar/FAB)
         composable(Screen.CreateTransaction.screen) {
-            CreateTransactionScreen(onBack = { rootNavController.popBackStack() })
+            val viewModel: CreateTransactionViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return CreateTransactionViewModel(
+                            validator = TransactionValidatorImpl()
+                        ) as T
+                    }
+                }
+            )
+            CreateTransactionScreen(
+                viewModel = viewModel,
+                onBack = { rootNavController.popBackStack() },
+                onSave = { transaction ->
+                    // TODO: save to repo / db
+                    rootNavController.popBackStack()
+                }
+            )
         }
 
         composable(Screen.Wallets.screen) {
@@ -143,7 +181,24 @@ fun AppRoot() {
         }
 
         composable(Screen.CreateWallet.screen) {
-            CreateWalletScreen(onBack = { rootNavController.popBackStack() })
+            val viewModel: CreateWalletViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return CreateWalletViewModel(
+                            validator = WalletValidatorImpl()
+                        ) as T
+                    }
+                }
+            )
+
+            CreateWalletScreen(
+                viewModel = viewModel,
+                onBack = { rootNavController.popBackStack() },
+                onSave = { wallet ->
+                    // TODO: save to repo / db
+                    rootNavController.popBackStack()
+                }
+            )
         }
 
         composable(Screen.WalletTransactions.screen) {
@@ -156,20 +211,90 @@ fun AppRoot() {
         }
 
         composable(Screen.UpdateWallet.screen) {
-            UpdateWalletScreen(onBack = { rootNavController.popBackStack() })
+            val viewModel: UpdateWalletViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return UpdateWalletViewModel(
+                            validator = WalletValidatorImpl()
+                        ) as T
+                    }
+                }
+            )
+
+            UpdateWalletScreen(
+                viewModel = viewModel,
+                onBack = { rootNavController.popBackStack() },
+                onSave = { updatedWallet ->
+                    // TODO: update repo / db
+                    rootNavController.popBackStack()
+                }
+            )
         }
 
         composable(Screen.UpdateTransaction.screen) {
-            UpdateTransactionScreen(onBack = { rootNavController.popBackStack() })
+            val viewModel: UpdateTransactionViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return UpdateTransactionViewModel(
+                            validator = TransactionValidatorImpl()
+                        ) as T
+                    }
+                }
+            )
+            UpdateTransactionScreen(
+                viewModel = viewModel,
+                onBack = { rootNavController.popBackStack() },
+                onSave = { updatedTransaction ->
+                    // TODO: update repo / db
+                    rootNavController.popBackStack()
+                }
+            )
         }
 
         composable(Screen.CreateBudget.screen) {
-            CreateBudgetScreen(onBack = { rootNavController.popBackStack() })
+
+            val viewModel: CreateBudgetViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return CreateBudgetViewModel(
+                            validator = BudgetValidatorImpl()
+                        ) as T
+                    }
+                }
+            )
+
+            CreateBudgetScreen(
+                viewModel = viewModel,
+                onBack = { rootNavController.popBackStack() },
+                onSave = { budget ->
+                    // TODO: save to repository / database
+                    rootNavController.popBackStack()
+                }
+            )
         }
 
         composable(Screen.UpdateBudget.screen) {
-            UpdateBudgetScreen(onBack = { rootNavController.popBackStack() })
+
+            val viewModel: UpdateBudgetViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return UpdateBudgetViewModel(
+                            validator = BudgetValidatorImpl()
+                        ) as T
+                    }
+                }
+            )
+
+            UpdateBudgetScreen(
+                viewModel = viewModel,
+                onBack = { rootNavController.popBackStack() },
+                onSave = { updatedBudget ->
+                    // TODO: update to repository / database
+                    rootNavController.popBackStack()
+                }
+            )
         }
+
 
         composable(Screen.BudgetTransactions.screen) {
             BudgetTransactionsScreen(
@@ -189,11 +314,45 @@ fun AppRoot() {
         }
 
         composable(Screen.CreateTemplate.screen) {
-            CreateTemplateScreen(onBack = { rootNavController.popBackStack() })
+            val viewModel: CreateTemplateViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return CreateTemplateViewModel(
+                            validator = TemplateValidatorImpl()
+                        ) as T
+                    }
+                }
+            )
+
+            CreateTemplateScreen(
+                viewModel = viewModel,
+                onBack = { rootNavController.popBackStack() },
+                onSave = { template ->
+                    // TODO: save to repository
+                    rootNavController.popBackStack()
+                }
+            )
         }
 
         composable(Screen.UpdateTemplate.screen) {
-            UpdateTemplateScreen(onBack = { rootNavController.popBackStack() })
+            val viewModel: UpdateTemplateViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return UpdateTemplateViewModel(
+                            validator = TemplateValidatorImpl()
+                        ) as T
+                    }
+                }
+            )
+
+            UpdateTemplateScreen(
+                viewModel = viewModel,
+                onBack = { rootNavController.popBackStack() },
+                onSave = { template ->
+                    // TODO: update repository
+                    rootNavController.popBackStack()
+                }
+            )
         }
 
         composable(Screen.Categories.screen) {
@@ -205,11 +364,45 @@ fun AppRoot() {
         }
 
         composable(Screen.CreateCategory.screen) {
-            CreateCategoryScreen(onBack = { rootNavController.popBackStack() })
+            val viewModel: CreateCategoryViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return CreateCategoryViewModel(
+                            validator = CategoryValidatorImpl()
+                        ) as T
+                    }
+                }
+            )
+
+            CreateCategoryScreen(
+                viewModel = viewModel,
+                onBack = { rootNavController.popBackStack() },
+                onSave = {
+                    // TODO: save category
+                    rootNavController.popBackStack()
+                }
+            )
         }
 
         composable(Screen.UpdateCategory.screen) {
-            UpdateCategoryScreen(onBack = { rootNavController.popBackStack() })
+            val viewModel: UpdateCategoryViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return UpdateCategoryViewModel(
+                            validator = CategoryValidatorImpl()
+                        ) as T
+                    }
+                }
+            )
+
+            UpdateCategoryScreen(
+                viewModel = viewModel,
+                onBack = { rootNavController.popBackStack() },
+                onSave = {
+                    // TODO: update category
+                    rootNavController.popBackStack()
+                }
+            )
         }
 
     }

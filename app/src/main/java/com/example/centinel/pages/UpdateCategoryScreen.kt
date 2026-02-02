@@ -33,12 +33,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.centinel.model.Category
+import com.example.centinel.viewmodel.UpdateCategoryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateCategoryScreen(
+    viewModel: UpdateCategoryViewModel,
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    onSave: (Category) -> Unit
 ) {
     var isExpense by rememberSaveable { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf("Sales") }
@@ -46,6 +49,8 @@ fun UpdateCategoryScreen(
 
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+    val errors = viewModel.validationResult
+    val showErrors = viewModel.hasSubmitted
 
     var showConfirm by remember { mutableStateOf(false) }
 
@@ -96,9 +101,9 @@ fun UpdateCategoryScreen(
                     TopBoxLabel(label = "Details")
 
                     CategoryType(
-                        isExpense = isExpense,
-                        onSelectExpense = { isExpense = true },
-                        onSelectIncome = { isExpense = false },
+                        isExpense = viewModel.isExpense,
+                        onSelectExpense = { viewModel.isExpense = true },
+                        onSelectIncome = { viewModel.isExpense = false },
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -110,17 +115,23 @@ fun UpdateCategoryScreen(
                         Box(Modifier.weight(1f)) {
                             InputCard(
                                 label = "Name",
-                                value = name,
-                                onValueChange = { name = it },
+                                value = viewModel.name,
+                                onValueChange = { viewModel.name = it },
                                 placeholder = "My Category",
                             )
-
+                            if (showErrors && errors.nameError != null) {
+                                Text(
+                                    text = errors.nameError,
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                         }
 
                         InputIconCard(
                             label = "Icon",
                             selectedIcon = categoryIcons
-                                .find { it.id == selectedIconId }
+                                .find { it.id == viewModel.selectedIconId }
                                 ?.icon,
                             onClick = { showIconPicker = true },
                             modifier = Modifier.size(70.dp)
@@ -131,7 +142,7 @@ fun UpdateCategoryScreen(
                                 selectedIconId = selectedIconId,
                                 onDismiss = { showIconPicker = false },
                                 onIconSelected = {
-                                    selectedIconId = it.id
+                                    viewModel.selectedIconId = it.id
                                     showIconPicker = false
                                 }
                             )
@@ -150,12 +161,17 @@ fun UpdateCategoryScreen(
                         message = "This action cannot be undone. Transactions linked to this category will not be affected.",
                         onConfirm = {
                             showConfirm = false
+                            onBack()
                             // TODO: perform delete
                         },
                         onDismiss = { showConfirm = false }
                     )
 
-                    SaveButton(onClick = onSave)
+                    SaveButton(
+                        onClick = {
+                            viewModel.onSaveClicked(onSave)
+                        }
+                    )
                     Spacer(Modifier.height(32.dp))
                 }
             }

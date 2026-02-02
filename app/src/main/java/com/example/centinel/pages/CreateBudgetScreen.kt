@@ -1,5 +1,8 @@
 package com.example.centinel.pages
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +18,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,14 +36,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.example.centinel.model.Budget
+import com.example.centinel.viewmodel.CreateBudgetViewModel
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateBudgetScreen(
+    viewModel: CreateBudgetViewModel,
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    onSave: (Budget) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
@@ -48,6 +57,8 @@ fun CreateBudgetScreen(
     var note by rememberSaveable { mutableStateOf("") }
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+    val errors = viewModel.validationResult
+    val showErrors = viewModel.hasSubmitted
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -95,25 +106,41 @@ fun CreateBudgetScreen(
                     // Name
                     InputCard(
                         label = "Name",
-                        value = name,
-                        onValueChange = { name = it },
+                        value = viewModel.name,
+                        onValueChange = { viewModel.name= it },
                         placeholder = "My Budget"
                     )
+
+                    if (showErrors && errors.nameError != null) {
+                        Text(
+                            text = errors.nameError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
 
                     // Category
                     var showCategorySheet by remember { mutableStateOf(false) }
 
                     CategoryInputCard(
-                        name = category ?: "Select category",
+                        name = viewModel.category ?: "Select category",
                         onClick = { showCategorySheet = true }
                     )
+
+                    if (showErrors && errors.categoryError != null) {
+                        Text(
+                            text = errors.categoryError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
 
                     if (showCategorySheet) {
                         CategoryPickerBottomSheet(
                             expenseOnly = true,
                             onDismiss = { showCategorySheet = false },
                             onCategorySelected = { categoryName ->
-                                category = categoryName
+                                viewModel.category = categoryName
                             }
                         )
                     }
@@ -123,33 +150,67 @@ fun CreateBudgetScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
+
+                        // START DATE
                         Box(Modifier.weight(1f)) {
-                            InputDateCard(
-                                label = "Starting Date",
-                                value = startDate,
-                                onValueChange = { startDate = it },
-                                placeholder = "Select a date"
-                            )
+                            Column {
+                                InputDateCard(
+                                    label = "Starting Date",
+                                    value = viewModel.startDate,
+                                    onValueChange = { viewModel.startDate = it },
+                                    placeholder = "Select a date"
+                                )
+
+                                if (showErrors && errors.startDateError != null) {
+                                    Text(
+                                        text = errors.startDateError,
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.padding(top = 4.dp)
+                                    )
+                                }
+                            }
                         }
+
+                        // RECURRENCE
                         Box(Modifier.weight(1f)) {
-                            InputDropdownCard(
-                                label = "Recurrence",
-                                selected = recurrence,
-                                onSelectedChange = { recurrence = it },
-                                options = listOf("Daily", "Weekly", "Monthly", "Quarterly", "Yearly"),
-                                placeholder = "Select recurrence"
-                            )
+                            Column {
+                                InputDropdownCard(
+                                    label = "Recurrence",
+                                    selected = viewModel.recurrence,
+                                    onSelectedChange = { viewModel.recurrence = it },
+                                    options = listOf("Daily", "Weekly", "Monthly", "Quarterly", "Yearly"),
+                                    placeholder = "Select recurrence"
+                                )
+
+                                if (showErrors && errors.recurrenceError != null) {
+                                    Text(
+                                        text = errors.recurrenceError,
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.padding(top = 4.dp)
+                                    )
+                                }
+                            }
                         }
                     }
+
 
                     // Amount
                     InputNumberCard(
                         label = "Amount",
-                        value = amount,
-                        onValueChange = { amount = it },
+                        value = viewModel.amount,
+                        onValueChange = { viewModel.amount = it },
                         placeholder = "₱0.00",
                         onScanClick = { /* optional scanner */ }
                     )
+                    if (showErrors && errors.amountError != null) {
+                        Text(
+                            text = errors.amountError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
 
                     TopBoxLabel(label = "Optional")
 
@@ -161,10 +222,15 @@ fun CreateBudgetScreen(
                         placeholder = "Write additional note"
                     )
 
-                    SaveButton(onClick = onSave)
+                    SaveButton(
+                        onClick = {
+                            viewModel.onSaveClicked(onSave)
+                        }
+                    )
                     Spacer(Modifier.height(32.dp))
                 }
             }
         }
     }
 }
+
