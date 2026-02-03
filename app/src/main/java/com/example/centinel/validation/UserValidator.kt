@@ -11,6 +11,9 @@ object UserValidator {
 
     fun validatePassword(password: String): String? {
         if (password.isBlank()) return "Password cannot be empty"
+        if (password.any { it.isWhitespace() }) {
+            return "Password must not contain spaces"
+        }
         if (password.length < 8) return "Password must be at least 8 characters long"
         if (!password.any { it.isUpperCase() }) {
             return "Password must contain at least one uppercase letter"

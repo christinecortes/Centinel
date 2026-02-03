@@ -15,11 +15,17 @@ class ForgotPasswordViewModel : ViewModel() {
         emailError = null
     }
 
-    fun sendResetLink(onSuccess: () -> Unit) {
+    fun sendResetLink(
+        onSendReset: () -> Unit,
+        onSuccess: () -> Unit
+    ) {
         emailError = UserValidator.validateEmail(email)
+
         if (emailError == null) {
-            // No database yet
+            onSendReset()
             onSuccess()
         }
     }
 }
+
+// No database yet

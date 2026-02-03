@@ -113,18 +113,21 @@ fun UpdateCategoryScreen(
                     ) {
 
                         Box(Modifier.weight(1f)) {
-                            InputCard(
-                                label = "Name",
-                                value = viewModel.name,
-                                onValueChange = { viewModel.name = it },
-                                placeholder = "My Category",
-                            )
-                            if (showErrors && errors.nameError != null) {
-                                Text(
-                                    text = errors.nameError,
-                                    color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodySmall
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                InputCard(
+                                    label = "Name",
+                                    value = viewModel.name,
+                                    onValueChange = { viewModel.name = it },
+                                    placeholder = "My Category",
                                 )
+                                if (showErrors && errors.nameError != null) {
+                                    Text(
+                                        text = errors.nameError,
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                                    )
+                                }
                             }
                         }
 

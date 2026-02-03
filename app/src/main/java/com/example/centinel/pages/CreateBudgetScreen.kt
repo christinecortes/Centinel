@@ -104,35 +104,40 @@ fun CreateBudgetScreen(
                     TopBoxLabel(label = "Details")
 
                     // Name
-                    InputCard(
-                        label = "Name",
-                        value = viewModel.name,
-                        onValueChange = { viewModel.name= it },
-                        placeholder = "My Budget"
-                    )
-
-                    if (showErrors && errors.nameError != null) {
-                        Text(
-                            text = errors.nameError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputCard(
+                            label = "Name",
+                            value = viewModel.name,
+                            onValueChange = { viewModel.name= it },
+                            placeholder = "My Budget"
                         )
+
+                        if (showErrors && errors.nameError != null) {
+                            Text(
+                                text = errors.nameError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
                     }
 
                     // Category
                     var showCategorySheet by remember { mutableStateOf(false) }
 
-                    CategoryInputCard(
-                        name = viewModel.category ?: "Select category",
-                        onClick = { showCategorySheet = true }
-                    )
-
-                    if (showErrors && errors.categoryError != null) {
-                        Text(
-                            text = errors.categoryError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        CategoryInputCard(
+                            name = viewModel.category ?: "Select category",
+                            onClick = { showCategorySheet = true }
                         )
+                        if (showErrors && errors.categoryError != null) {
+                            Text(
+                                text = errors.categoryError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
                     }
 
                     if (showCategorySheet) {
@@ -166,7 +171,7 @@ fun CreateBudgetScreen(
                                         text = errors.startDateError,
                                         color = MaterialTheme.colorScheme.error,
                                         style = MaterialTheme.typography.bodySmall,
-                                        modifier = Modifier.padding(top = 4.dp)
+                                        modifier = Modifier.padding(start = 8.dp, top = 4.dp)
                                     )
                                 }
                             }
@@ -182,13 +187,12 @@ fun CreateBudgetScreen(
                                     options = listOf("Daily", "Weekly", "Monthly", "Quarterly", "Yearly"),
                                     placeholder = "Select recurrence"
                                 )
-
                                 if (showErrors && errors.recurrenceError != null) {
                                     Text(
                                         text = errors.recurrenceError,
                                         color = MaterialTheme.colorScheme.error,
                                         style = MaterialTheme.typography.bodySmall,
-                                        modifier = Modifier.padding(top = 4.dp)
+                                        modifier = Modifier.padding(start = 8.dp, top = 4.dp)
                                     )
                                 }
                             }
@@ -197,19 +201,22 @@ fun CreateBudgetScreen(
 
 
                     // Amount
-                    InputNumberCard(
-                        label = "Amount",
-                        value = viewModel.amount,
-                        onValueChange = { viewModel.amount = it },
-                        placeholder = "₱0.00",
-                        onScanClick = { /* optional scanner */ }
-                    )
-                    if (showErrors && errors.amountError != null) {
-                        Text(
-                            text = errors.amountError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputNumberCard(
+                            label = "Amount",
+                            value = viewModel.amount,
+                            onValueChange = { viewModel.amount = it },
+                            placeholder = "₱0.00",
+                            onScanClick = { /* optional scanner */ }
                         )
+                        if (showErrors && errors.amountError != null) {
+                            Text(
+                                text = errors.amountError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
                     }
 
                     TopBoxLabel(label = "Optional")

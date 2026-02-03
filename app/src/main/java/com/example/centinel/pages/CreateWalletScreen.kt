@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -90,48 +91,57 @@ fun CreateWalletScreen(
 
                     TopBoxLabel(label = "Details")
 
-                    InputCard(
-                        label = "Name",
-                        value = viewModel.name, //changed "wallet" to "name"
-                        onValueChange = { viewModel.name= it },
-                        placeholder = "My Wallet"
-                    )
-                    if (showErrors && errors.nameError != null) {
-                        Text(
-                            text = errors.nameError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputCard(
+                            label = "Name",
+                            value = viewModel.name, //changed "wallet" to "name"
+                            onValueChange = { viewModel.name= it },
+                            placeholder = "My Wallet"
                         )
+                        if (showErrors && errors.nameError != null) {
+                            Text(
+                                text = errors.nameError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
                     }
 
-                    InputDropdownCard(
-                        label = "Currency",
-                        selected = viewModel.currency,
-                        onSelectedChange = { viewModel.currency = it },
-                        options = listOf("PHP", "USD", "EUR", "JPY"),
-                        placeholder = "Choose a currency"
-                    )
-                    if (showErrors && errors.currencyError != null) {
-                        Text(
-                            text = errors.currencyError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputDropdownCard(
+                            label = "Currency",
+                            selected = viewModel.currency,
+                            onSelectedChange = { viewModel.currency = it },
+                            options = listOf("PHP", "USD", "EUR", "JPY"),
+                            placeholder = "Choose a currency"
                         )
+                        if (showErrors && errors.currencyError != null) {
+                            Text(
+                                text = errors.currencyError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
                     }
 
-                    InputNumberCard(
-                        label = "Amount",
-                        value = viewModel.amount,
-                        onValueChange = { viewModel.amount = it },
-                        placeholder = "₱0.00",
-                        onScanClick = { /* open scanner */ }
-                    )
-                    if (showErrors && errors.amountError != null) {
-                        Text(
-                            text = errors.amountError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputNumberCard(
+                            label = "Amount",
+                            value = viewModel.amount,
+                            onValueChange = { viewModel.amount = it },
+                            placeholder = "₱0.00",
+                            onScanClick = { /* open scanner */ }
                         )
+                        if (showErrors && errors.amountError != null) {
+                            Text(
+                                text = errors.amountError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
                     }
 
                     SaveButton(

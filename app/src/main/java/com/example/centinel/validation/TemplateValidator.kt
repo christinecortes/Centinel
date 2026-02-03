@@ -68,7 +68,7 @@ class TemplateValidatorImpl : TemplateValidator {
 
             templateNameError = if (templateName.isBlank()) "Template name is required" else null,
             transactionNameError = if (transactionName.isBlank()) "Transaction name is required" else null,
-            categoryError = if (category.isNullOrBlank()) "Category is required" else null,
+            categoryError = if (category.isNullOrBlank()) "Select at least one" else null,
             walletError = walletError,
             amountError = when {
                 amountValue == null -> "Enter a valid amount"

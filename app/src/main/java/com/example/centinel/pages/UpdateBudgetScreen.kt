@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -96,34 +97,39 @@ fun UpdateBudgetScreen(
                 TopBoxLabel(label = "Details")
 
                 // Name
-                InputCard(
-                    label = "Name",
-                    value = viewModel.name,
-                    onValueChange = { viewModel.name = it },
-                    placeholder = "My Budget"
-                )
-                if (showErrors && errors.nameError != null) {
-                    Text(
-                        text = errors.nameError,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    InputCard(
+                        label = "Name",
+                        value = viewModel.name,
+                        onValueChange = { viewModel.name = it },
+                        placeholder = "My Budget"
                     )
+                    if (showErrors && errors.nameError != null) {
+                        Text(
+                            text = errors.nameError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                        )
+                    }
                 }
-
 
                 // Category
                 var showCategorySheet by remember { mutableStateOf(false) }
 
-                CategoryInputCard(
-                    name = viewModel.category ?: "Select category",
-                    onClick = { showCategorySheet = true }
-                )
-                if (showErrors && errors.categoryError != null) {
-                    Text(
-                        text = errors.categoryError,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    CategoryInputCard(
+                        name = viewModel.category ?: "Select category",
+                        onClick = { showCategorySheet = true }
                     )
+                    if (showErrors && errors.categoryError != null) {
+                        Text(
+                            text = errors.categoryError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                        )
+                    }
                 }
 
                 if (showCategorySheet) {
@@ -154,20 +160,24 @@ fun UpdateBudgetScreen(
                 )
 
                 // Amount
-                InputNumberCard(
-                    label = "Amount",
-                    value = viewModel.amount,
-                    onValueChange = { viewModel.amount = it },
-                    placeholder = "₱0.00",
-                    onScanClick = { /* optional */ }
-                )
-                if (showErrors && errors.amountError != null) {
-                    Text(
-                        text = errors.amountError,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    InputNumberCard(
+                        label = "Amount",
+                        value = viewModel.amount,
+                        onValueChange = { viewModel.amount = it },
+                        placeholder = "₱0.00",
+                        onScanClick = { /* optional */ }
                     )
+                    if (showErrors && errors.amountError != null) {
+                        Text(
+                            text = errors.amountError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                        )
+                    }
                 }
+
                 TopBoxLabel(label = "Optional")
 
                 // Note

@@ -101,18 +101,21 @@ fun UpdateWalletScreen(
 
                     TopBoxLabel(label = "Details")
 
-                    InputCard(
-                        label = "Name",
-                        value = viewModel.name, //changed "wallet" to "name"
-                        onValueChange = { viewModel.name = it },
-                        placeholder = "My Wallet"
-                    )
-                    if (showErrors && errors.nameError != null) {
-                        Text(
-                            text = errors.nameError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputCard(
+                            label = "Name",
+                            value = viewModel.name, //changed "wallet" to "name"
+                            onValueChange = { viewModel.name = it },
+                            placeholder = "My Wallet"
                         )
+                        if (showErrors && errors.nameError != null) {
+                            Text(
+                                text = errors.nameError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
                     }
 
 
@@ -123,14 +126,6 @@ fun UpdateWalletScreen(
                         options = listOf("PHP", "USD", "EUR", "JPY"),
                         placeholder = "Select currency"
                     )
-                    if (showErrors && errors.currencyError != null) {
-                        Text(
-                            text = errors.currencyError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
-
-                        )
-                    }
 
                     DeleteCTAButton(
                         text = "Delete Wallet",

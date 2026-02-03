@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -99,44 +100,57 @@ fun UpdateTemplateScreen(
 
                 TopBoxLabel(label = "Details")
 
-                InputCard(
-                    label = "Template Name",
-                    value = viewModel.templateName,
-                    onValueChange = { viewModel.templateName = it },
-                    placeholder = "My Template"
-                )
-                if (showErrors && errors.templateNameError != null)
-                    Text(
-                        text = errors.templateNameError,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    InputCard(
+                        label = "Template Name",
+                        value = viewModel.templateName,
+                        onValueChange = { viewModel.templateName = it },
+                        placeholder = "My Template"
                     )
+                    if (showErrors && errors.templateNameError != null) {
+                        Text(
+                            text = errors.templateNameError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                        )
+                    }
+                }
 
-                InputCard(
-                    label = "Transaction Name",
-                    value = viewModel.transactionName,
-                    onValueChange = { viewModel.transactionName = it },
-                    placeholder = "My Transaction"
-                )
-                if (showErrors && errors.transactionNameError != null)
-                    Text(
-                        text = errors.transactionNameError,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    InputCard(
+                        label = "Transaction Name",
+                        value = viewModel.transactionName,
+                        onValueChange = { viewModel.transactionName = it },
+                        placeholder = "My Transaction"
                     )
+                    if (showErrors && errors.transactionNameError != null) {
+                        Text(
+                            text = errors.transactionNameError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                        )
+                    }
+                }
+
 
                 var showCategorySheet by remember { mutableStateOf(false) }
 
-                CategoryInputCard(
-                    name = viewModel.category ?: "Select category",
-                    onClick = { showCategorySheet = true }
-                )
-                if (showErrors && errors.categoryError != null)
-                    Text(
-                        text = errors.categoryError,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    CategoryInputCard(
+                        name = viewModel.category ?: "Select category",
+                        onClick = { showCategorySheet = true }
                     )
+                    if (showErrors && errors.categoryError != null) {
+                        Text(
+                            text = errors.categoryError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                        )
+                    }
+                }
 
                 if (showCategorySheet) {
                     CategoryPickerBottomSheet(
@@ -151,61 +165,78 @@ fun UpdateTemplateScreen(
 
                 if (viewModel.transactionType == TransactionType.TRANSFER) {
 
-                    InputDropdownCard(
-                        label = "From Wallet",
-                        selected = viewModel.fromWallet,
-                        onSelectedChange = { viewModel.fromWallet = it },
-                        options = listOf("GCash", "Payroll", "Cash", "Business"),
-                        placeholder = "Select source wallet"
-                    )
-                    if (showErrors && errors.walletError != null)
-                        Text(
-                            text = errors.walletError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputDropdownCard(
+                            label = "From Wallet",
+                            selected = viewModel.fromWallet,
+                            onSelectedChange = { viewModel.fromWallet = it },
+                            options = listOf("GCash", "Payroll", "Cash", "Business"),
+                            placeholder = "Select source wallet"
                         )
+                        if (showErrors && errors.walletError != null) {
+                            Text(
+                                text = errors.walletError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
+                    }
 
-                    InputDropdownCard(
-                        label = "To Wallet",
-                        selected = viewModel.toWallet,
-                        onSelectedChange = { viewModel.toWallet = it },
-                        options = listOf("GCash", "Payroll", "Cash", "Business"),
-                        placeholder = "Select destination wallet"
-                    )
-                    if (showErrors && errors.walletError != null)
-                        Text(
-                            text = errors.walletError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputDropdownCard(
+                            label = "To Wallet",
+                            selected = viewModel.toWallet,
+                            onSelectedChange = { viewModel.toWallet = it },
+                            options = listOf("GCash", "Payroll", "Cash", "Business"),
+                            placeholder = "Select destination wallet"
                         )
+                        if (showErrors && errors.walletError != null) {
+                            Text(
+                                text = errors.walletError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
+                    }
 
-                    InputNumberCard(
-                        label = "Amount",
-                        value = viewModel.amount,
-                        onValueChange = { viewModel.amount = it },
-                        placeholder = "₱0.00"
-                    )
-                    if (showErrors && errors.amountError != null)
-                        Text(
-                            text = errors.amountError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputNumberCard(
+                            label = "Amount",
+                            value = viewModel.amount,
+                            onValueChange = { viewModel.amount = it },
+                            placeholder = "₱0.00"
                         )
+                        if (showErrors && errors.amountError != null) {
+                            Text(
+                                text = errors.amountError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
+                    }
 
                     TopBoxLabel(label = "Optional")
 
-                    InputNumberCard(
-                        label = "Transfer Fee",
-                        value = viewModel.transferFee,
-                        onValueChange = { viewModel.transferFee = it },
-                        placeholder = "₱0.00"
-                    )
-                    if (showErrors && errors.transferFeeError != null)
-                        Text(
-                            text = errors.transferFeeError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputNumberCard(
+                            label = "Transfer Fee",
+                            value = viewModel.transferFee,
+                            onValueChange = { viewModel.transferFee = it },
+                            placeholder = "₱0.00"
                         )
+                        if (showErrors && errors.transferFeeError != null) {
+                            Text(
+                                text = errors.transferFeeError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
+                    }
+
 
                     InputCard(
                         label = "Note",
@@ -216,32 +247,40 @@ fun UpdateTemplateScreen(
 
                 } else {
 
-                    InputDropdownCard(
-                        label = "Wallet",
-                        selected = viewModel.wallet,
-                        onSelectedChange = { viewModel.wallet = it },
-                        options = listOf("GCash", "Payroll", "Cash", "Business"),
-                        placeholder = "Select a wallet"
-                    )
-                    if (showErrors && errors.walletError != null)
-                        Text(
-                            text = errors.walletError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputDropdownCard(
+                            label = "Wallet",
+                            selected = viewModel.wallet,
+                            onSelectedChange = { viewModel.wallet = it },
+                            options = listOf("GCash", "Payroll", "Cash", "Business"),
+                            placeholder = "Select a wallet"
                         )
+                        if (showErrors && errors.walletError != null) {
+                            Text(
+                                text = errors.walletError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
+                    }
 
-                    InputNumberCard(
-                        label = "Amount",
-                        value = viewModel.amount,
-                        onValueChange = { viewModel.amount = it },
-                        placeholder = "₱0.00"
-                    )
-                    if (showErrors && errors.amountError != null)
-                        Text(
-                            text = errors.amountError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputNumberCard(
+                            label = "Amount",
+                            value = viewModel.amount,
+                            onValueChange = { viewModel.amount = it },
+                            placeholder = "₱0.00"
                         )
+                        if (showErrors && errors.amountError != null) {
+                            Text(
+                                text = errors.amountError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
+                    }
 
                     TopBoxLabel(label = "Optional")
 

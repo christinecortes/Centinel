@@ -63,9 +63,12 @@ fun ForgotPasswordScreen(
                 }
 
                 PrimaryAuthButton(text = "Send Reset Link") {
-                    viewModel.sendResetLink(onSendReset)
-                    onGoToSignIn()
+                    viewModel.sendResetLink(
+                        onSendReset = onSendReset,
+                        onSuccess = onGoToSignIn
+                    )
                 }
+
 
                 Box(
                     modifier = Modifier
