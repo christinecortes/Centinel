@@ -39,19 +39,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.example.centinel.model.Wallet
 import com.example.centinel.ui.theme.PlusJakartaSans
+import com.example.centinel.viewmodel.UpdateWalletViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateWalletScreen(
+    viewModel: UpdateWalletViewModel,
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    onSave: (Wallet) -> Unit
 ) {
     var wallet by rememberSaveable { mutableStateOf("GCash") }
     var currency by rememberSaveable { mutableStateOf("PHP") }
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
+    val errors = viewModel.validationResult
+    val showErrors = viewModel.hasSubmitted
     var showConfirm by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -96,17 +101,28 @@ fun UpdateWalletScreen(
 
                     TopBoxLabel(label = "Details")
 
-                    InputCard(
-                        label = "Name",
-                        value = wallet,
-                        onValueChange = { wallet = it },
-                        placeholder = "My Wallet"
-                    )
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        InputCard(
+                            label = "Name",
+                            value = viewModel.name, //changed "wallet" to "name"
+                            onValueChange = { viewModel.name = it },
+                            placeholder = "My Wallet"
+                        )
+                        if (showErrors && errors.nameError != null) {
+                            Text(
+                                text = errors.nameError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                            )
+                        }
+                    }
+
 
                     InputDropdownCard(
                         label = "Currency",
-                        selected = currency,
-                        onSelectedChange = { currency = it },
+                        selected = viewModel.currency,
+                        onSelectedChange = { viewModel.currency = it },
                         options = listOf("PHP", "USD", "EUR", "JPY"),
                         placeholder = "Select currency"
                     )
@@ -122,11 +138,16 @@ fun UpdateWalletScreen(
                         message = "Transactions associated with this wallet will also be removed. This action cannot be undone.",
                         onConfirm = {
                             showConfirm = false
-                        },
+                            onBack()
+                        }, // TODO: delete then navigate back
                         onDismiss = { showConfirm = false }
                     )
 
-                    SaveButton(onClick = onSave)
+                    SaveButton(
+                        onClick = {
+                            viewModel.onSaveClicked(onSave)
+                        }
+                    )
 
                     Spacer(Modifier.height(32.dp))
 

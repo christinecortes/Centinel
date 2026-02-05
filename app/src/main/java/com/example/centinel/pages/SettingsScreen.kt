@@ -69,6 +69,7 @@ import androidx.compose.ui.window.Dialog
 import com.example.centinel.ui.theme.GreenToggle
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedDelete
+import com.example.centinel.validation.SettingsValidator
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -514,6 +515,7 @@ fun NicknameDialog(
     if (!visible) return
 
     var name by rememberSaveable { mutableStateOf(currentName) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -543,12 +545,25 @@ fun NicknameDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                InputCard(
-                    label = "Nickname",
-                    value = name,
-                    onValueChange = { name = it },
-                    placeholder = "My Nickname"
-                )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    InputCard( // added simple validator for change nickname
+                        label = "Nickname",
+                        value = name,
+                        onValueChange = {
+                            name = it
+                            error = null},
+                        placeholder = "My Nickname"
+                    )
+                    //show error below input
+                    error?.let {
+                        Text(
+                            text = it,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                        )
+                    }
+                }
 
                 Spacer(Modifier.height(6.dp))
 
@@ -577,7 +592,14 @@ fun NicknameDialog(
                     }
 
                     Button(
-                        onClick = { onSave(name) },
+                        onClick = {
+                            val validationError = SettingsValidator.validateNickname(name)
+                            if (validationError != null) {
+                                error = validationError
+                            } else {
+                                onSave(name)
+                            }
+                        },
                         modifier = Modifier.weight(1f).height(44.dp),
                         shape = RoundedCornerShape(24.dp),
                         colors = ButtonDefaults.buttonColors(

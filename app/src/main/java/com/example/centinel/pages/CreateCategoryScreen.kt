@@ -46,7 +46,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.example.centinel.model.Category
 import com.example.centinel.ui.theme.PlusJakartaSans
+import com.example.centinel.viewmodel.CreateCategoryViewModel
 
 data class CategoryIcon(
     val id: String,
@@ -112,8 +114,9 @@ val categoryIcons = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateCategoryScreen(
+    viewModel: CreateCategoryViewModel,
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    onSave: (Category) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var typeIsExpense by rememberSaveable { mutableStateOf(false) }
@@ -124,6 +127,9 @@ fun CreateCategoryScreen(
     var showIconPicker by remember { mutableStateOf(false) }
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+
+    val errors = viewModel.validationResult
+    val showErrors = viewModel.hasSubmitted
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -170,9 +176,9 @@ fun CreateCategoryScreen(
                     var isExpense by remember { mutableStateOf(true) }
 
                     CategoryType(
-                        isExpense = isExpense,
-                        onSelectExpense = { isExpense = true },
-                        onSelectIncome  = { isExpense = false },
+                        isExpense = viewModel.isExpense,
+                        onSelectExpense = { viewModel.isExpense = true },
+                        onSelectIncome  = { viewModel.isExpense = false },
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -182,21 +188,32 @@ fun CreateCategoryScreen(
                     ) {
 
                         Box(Modifier.weight(1f)) {
-                            InputCard(
-                                label = "Name",
-                                value = name,
-                                onValueChange = { name = it },
-                                placeholder = "My Category",
-                            )
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                InputCard(
+                                    label = "Name",
+                                    value = viewModel.name,
+                                    onValueChange = { viewModel.name = it },
+                                    placeholder = "My Category",
+                                )
 
+                                if (showErrors && errors.nameError != null) {
+                                    Text(
+                                        text = errors.nameError,
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                                    )
+                                }
+                            }
                         }
 
                         InputIconCard(
                             label = "Icon",
                             selectedIcon = categoryIcons
-                                .find { it.id == selectedIconId }
+                                .find { it.id == viewModel.selectedIconId }
                                 ?.icon,
                             onClick = { showIconPicker = true },
+                            isEmpty = showErrors && errors.iconError != null,
                             modifier = Modifier.size(70.dp)
                         )
 
@@ -205,14 +222,18 @@ fun CreateCategoryScreen(
                                 selectedIconId = selectedIconId,
                                 onDismiss = { showIconPicker = false },
                                 onIconSelected = {
-                                    selectedIconId = it.id
+                                    viewModel.selectedIconId = it.id
                                     showIconPicker = false
                                 }
                             )
                         }
-
                     }
-                    SaveButton(onClick = onSave)
+
+                    SaveButton(
+                        onClick = {
+                            viewModel.onSaveClicked(onSave)
+                        }
+                    )
                     Spacer(Modifier.height(32.dp))
                 }
             }
@@ -326,3 +347,53 @@ fun IconPickerDialog(
         }
     }
 }
+
+@Composable
+fun InputIconCard(
+    label: String,
+    selectedIcon: ImageVector?,
+    onClick: () -> Unit,
+    isEmpty: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val borderColor = if (isEmpty)
+        MaterialTheme.colorScheme.error
+    else
+        Color.DarkGray
+
+    OutlinedCard(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(1.dp, borderColor),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(70.dp)
+            .clickable { onClick() }
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(18.dp, 12.dp)
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge
+            )
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = selectedIcon ?: Icons.Outlined.Category,
+                    contentDescription = null,
+                    tint = if (selectedIcon == null)
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                    else
+                        MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+}
+
+
