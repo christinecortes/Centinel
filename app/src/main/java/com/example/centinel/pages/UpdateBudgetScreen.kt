@@ -1,12 +1,10 @@
 package com.example.centinel.pages
 
-import UpdateBudgetViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -31,15 +29,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.centinel.model.Budget
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateBudgetScreen(
-    viewModel: UpdateBudgetViewModel,
     onBack: () -> Unit,
-    onSave: (Budget) -> Unit
+    onSave: () -> Unit = { /* TODO */ }
 ) {
 
     var name by rememberSaveable { mutableStateOf("Monthly Groceries") }
@@ -49,14 +45,8 @@ fun UpdateBudgetScreen(
     var amount by rememberSaveable { mutableStateOf("5000") }
     var note by rememberSaveable { mutableStateOf("") }
 
-    val errors = viewModel.validationResult
-    val showErrors = viewModel.hasSubmitted
-
     var showConfirm by remember { mutableStateOf(false) }
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
-    var showCategorySheet by remember { mutableStateOf(false) }
-
-
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -97,86 +87,55 @@ fun UpdateBudgetScreen(
                 TopBoxLabel(label = "Details")
 
                 // Name
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    InputCard(
-                        label = "Name",
-                        value = viewModel.name,
-                        onValueChange = { viewModel.name = it },
-                        placeholder = "My Budget"
-                    )
-                    if (showErrors && errors.nameError != null) {
-                        Text(
-                            text = errors.nameError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-                        )
-                    }
-                }
+                InputCard(
+                    label = "Name",
+                    value = name,
+                    onValueChange = { name = it },
+                    placeholder = "My Budget"
+                )
 
                 // Category
                 var showCategorySheet by remember { mutableStateOf(false) }
 
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    CategoryInputCard(
-                        name = viewModel.category ?: "Select category",
-                        onClick = { showCategorySheet = true }
-                    )
-                    if (showErrors && errors.categoryError != null) {
-                        Text(
-                            text = errors.categoryError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-                        )
-                    }
-                }
+                CategoryInputCard(
+                    name = category ?: "Select category",
+                    onClick = { showCategorySheet = true }
+                )
 
                 if (showCategorySheet) {
                     CategoryPickerBottomSheet(
                         expenseOnly = true,
                         onDismiss = { showCategorySheet = false },
                         onCategorySelected = { categoryName ->
-                            viewModel.category = categoryName
+                            category = categoryName
                         }
                     )
                 }
 
                 InputDateCard(
                     label = "Starting Date",
-                    value = viewModel.startDate,
-                    onValueChange = { viewModel.startDate = it },
+                    value = startDate,
+                    onValueChange = { startDate = it },
                     placeholder = "Select a date"
                 )
-
 
                 // Recurrence
                 InputDropdownCard(
                     label = "Recurrence",
-                    selected = viewModel.recurrence,
-                    onSelectedChange = { viewModel.recurrence = it },
+                    selected = recurrence,
+                    onSelectedChange = { recurrence = it },
                     options = listOf("Daily", "Weekly", "Monthly", "Yearly"),
                     placeholder = "Select recurrence"
                 )
 
                 // Amount
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    InputNumberCard(
-                        label = "Amount",
-                        value = viewModel.amount,
-                        onValueChange = { viewModel.amount = it },
-                        placeholder = "₱0.00",
-                        onScanClick = { /* optional */ }
-                    )
-                    if (showErrors && errors.amountError != null) {
-                        Text(
-                            text = errors.amountError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-                        )
-                    }
-                }
+                InputNumberCard(
+                    label = "Amount",
+                    value = amount,
+                    onValueChange = { amount = it },
+                    placeholder = "₱0.00",
+                    onScanClick = { /* optional */ }
+                )
 
                 TopBoxLabel(label = "Optional")
 
@@ -199,18 +158,12 @@ fun UpdateBudgetScreen(
                     message = "This action cannot be undone. Transactions associated with this budget will not be affected.",
                     onConfirm = {
                         showConfirm = false
-                        onBack()
-                    }, // TODO: delete then navigate back
+                    },
                     onDismiss = { showConfirm = false }
                 )
 
-                SaveButton(
-                    onClick = {
-                        viewModel.onSaveClicked(onSave)
-                    }
-                )
+                SaveButton(onClick = onSave)
                 Spacer(Modifier.height(32.dp))
-
             }
         }
     }

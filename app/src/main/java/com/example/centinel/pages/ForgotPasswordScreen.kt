@@ -5,20 +5,21 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.centinel.ui.theme.PlusJakartaSans
-import com.example.centinel.viewmodel.ForgotPasswordViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ForgotPasswordScreen(
-    viewModel: ForgotPasswordViewModel = viewModel(),
     onSendReset: () -> Unit,
     onGoToSignIn: () -> Unit
 ) {
+    var email by rememberSaveable { mutableStateOf("") }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.surface
@@ -44,31 +45,15 @@ fun ForgotPasswordScreen(
 
                 TitleText("Forgot Password")
 
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    InputEmailCard(
-                        value = viewModel.email,
-                        onValueChange = { viewModel.onEmailChange(it) },
-                        placeholder = "Enter email to reset password",
-                    )
-                    viewModel.emailError?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontFamily = PlusJakartaSans,
-                                color = MaterialTheme.colorScheme.error
-                            ),
-                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-                        )
-                    }
-                }
+                InputEmailCard(
+                    value = email,
+                    onValueChange = { email = it },
+                    placeholder = "Enter email to reset password"
+                )
 
                 PrimaryAuthButton(text = "Send Reset Link") {
-                    viewModel.sendResetLink(
-                        onSendReset = onSendReset,
-                        onSuccess = onGoToSignIn
-                    )
+                    onSendReset()
                 }
-
 
                 Box(
                     modifier = Modifier

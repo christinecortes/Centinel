@@ -29,7 +29,6 @@ enum class Recurrence {
     DAILY,
     WEEKLY,
     MONTHLY,
-    QUARTERLY,
     YEARLY
 }
 

@@ -22,8 +22,30 @@ import com.example.centinel.R
 import com.example.centinel.ui.theme.Blue
 import com.example.centinel.ui.theme.PlusJakartaSans
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
@@ -31,17 +53,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.centinel.viewmodel.SignUpViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignUpScreen(
-    viewModel: SignUpViewModel = viewModel(),
-    onSignUpSuccess: () -> Unit,
+    onSignUp: () -> Unit,
     onGoogle: () -> Unit,
     onGoToSignIn: () -> Unit
 ) {
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.surface
@@ -59,7 +81,7 @@ fun SignUpScreen(
                     .padding(horizontal = 24.dp, vertical = 0.dp)
                     .imePadding(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(26.dp)
             ) {
                 Spacer(Modifier.height(112.dp))
 
@@ -67,55 +89,29 @@ fun SignUpScreen(
 
                 TitleText("Sign up for Centinel")
 
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    InputEmailCard(
-                        value = viewModel.email,
-                        onValueChange = { viewModel.onEmailChange(it) }
-                    )
-                    viewModel.emailError?.let {
-                        Text(
-                            text = it,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-                        )
-                    }
-                }
+                InputEmailCard(
+                    value = email,
+                    onValueChange = { email = it }
+                )
 
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
                     InputPasswordCard(
-                        value = viewModel.password,
-                        onValueChange = { viewModel.onPasswordChange(it) }
+                        value = password,
+                        onValueChange = { password = it }
                     )
-                    viewModel.passwordError?.let {
-                        Text(
-                            text = it,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-                        )
-                    }
-                }
 
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    InputPasswordCard(
-                        label = "Confirm Password",
-                        value = viewModel.confirmPassword,
-                        onValueChange = { viewModel.onConfirmPasswordChange(it) },
-                        placeholder = "Confirm your password"
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
                     )
-                    viewModel.confirmPasswordError?.let {
-                        Text(
-                            text = it,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-                        )
-                    }
                 }
 
                 PrimaryAuthButton(text = "Sign Up") {
-                    viewModel.signUp(onSignUpSuccess)
+                    onSignUp()
                 }
 
                 DividerWithOr()
@@ -346,14 +342,12 @@ fun PrimaryAuthButton(text: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .height(46.dp),
         shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Blue)
+        colors = ButtonDefaults.buttonColors(containerColor = Blue, contentColor = Color.White)
     ) {
         Text(
             text,
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontFamily = PlusJakartaSans,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = PlusJakartaSans, fontWeight = FontWeight.ExtraBold
             )
         )
     }
@@ -367,53 +361,58 @@ fun DividerWithOr() {
     ) {
         HorizontalDivider(
             modifier = Modifier.weight(1f),
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
+            thickness = DividerDefaults.Thickness,
+            color = DividerDefaults.color
         )
         Text(
-            "OR",
-            modifier = Modifier.padding(horizontal = 16.dp),
+            "  Or  ",
             style = MaterialTheme.typography.bodySmall.copy(
                 fontFamily = PlusJakartaSans,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         )
         HorizontalDivider(
             modifier = Modifier.weight(1f),
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
+            thickness = DividerDefaults.Thickness,
+            color = DividerDefaults.color
         )
     }
 }
 
 @Composable
-fun GoogleButton(onClick: () -> Unit) {
+fun GoogleButton(
+    modifier: Modifier = Modifier,
+    text: String = "Continue with Google",
+    onClick: () -> Unit,
+    googleIconRes: Int = R.drawable.google_icon,
+    enabled: Boolean = true
+) {
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier
+        enabled = enabled,
+        modifier = modifier
             .fillMaxWidth()
-            .height(46.dp),
+            .height(44.dp),
         shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, Color.LightGray),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+        border = BorderStroke(1.dp, Color.DarkGray),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        )
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Image(
-                painter = painterResource(R.drawable.google_icon),
-                contentDescription = "Google Icon",
-                modifier = Modifier.size(24.dp)
+        Icon(
+            painter = painterResource(id = googleIconRes),
+            contentDescription = null,
+            tint = Color.Unspecified,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = PlusJakartaSans,
+                fontWeight = FontWeight.SemiBold
             )
-            Spacer(Modifier.width(12.dp))
-            Text(
-                "Continue with Google",
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
-                )
-            )
-        }
+        )
     }
 }
