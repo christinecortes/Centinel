@@ -1,0 +1,24 @@
+package com.example.centinel.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Query
+import androidx.room.Upsert
+import com.example.centinel.model.entity.Category
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface CategoryDao {
+
+    @Upsert
+    suspend fun upsert(category: Category)
+
+    @Delete
+    suspend fun delete(category: Category)
+
+    @Query("SELECT * FROM categories WHERE userId = :userId")
+    fun getByUser(userId: Long): Flow<List<Category>>
+
+    @Query("SELECT * FROM categories WHERE categoryId = :categoryId LIMIT 1")
+    suspend fun getById(categoryId: Long): Category?
+}

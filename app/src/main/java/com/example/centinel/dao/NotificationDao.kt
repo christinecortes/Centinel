@@ -1,0 +1,33 @@
+package com.example.centinel.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Upsert
+import com.example.centinel.model.entity.Notification
+import com.example.centinel.model.entity.NotificationType
+import com.example.centinel.model.view.NotificationDetailsView
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface NotificationDao {
+
+    // Notifications
+
+    @Upsert
+    suspend fun upsert(notification: Notification)
+
+    @Query("""
+        SELECT * FROM notification_details_view
+        WHERE userId = :userId
+        ORDER BY triggeredAt DESC
+    """)
+    fun getNotifications(userId: Long): Flow<List<NotificationDetailsView>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertType(type: NotificationType)
+
+    @Query("SELECT * FROM notification_types")
+    suspend fun getAllTypes(): List<NotificationType>
+}

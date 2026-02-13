@@ -1,0 +1,28 @@
+package com.example.centinel.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Query
+import androidx.room.Upsert
+import com.example.centinel.model.entity.Wallet
+import com.example.centinel.model.view.WalletDetailsView
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface WalletDao {
+
+    @Upsert
+    suspend fun upsert(wallet: Wallet)
+
+    @Delete
+    suspend fun delete(wallet: Wallet)
+
+    @Query("SELECT * FROM wallets WHERE walletId = :walletId")
+    suspend fun getById(walletId: Long): Wallet?
+
+    @Query("SELECT * FROM wallets WHERE userId = :userId")
+    fun getByUser(userId: Long): Flow<List<Wallet>>
+
+    @Query("SELECT * FROM wallet_details_view WHERE userId = :userId")
+    fun getWalletDetails(userId: Long): Flow<List<WalletDetailsView>>
+}

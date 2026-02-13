@@ -1,0 +1,31 @@
+package com.example.centinel.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Query
+import androidx.room.Upsert
+import com.example.centinel.model.entity.Template
+import com.example.centinel.model.view.TemplateDetailsView
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface TemplateDao {
+
+    @Upsert
+    suspend fun upsert(template: Template)
+
+    @Delete
+    suspend fun delete(template: Template)
+
+    @Query("""
+        SELECT * FROM template_details_view
+        WHERE userId = :userId
+    """)
+    fun getTemplates(userId: Long): Flow<List<TemplateDetailsView>>
+
+    @Query("""
+        SELECT * FROM templates
+        WHERE templateId = :templateId
+    """)
+    suspend fun getTemplateById(templateId: Long): Template?
+}
