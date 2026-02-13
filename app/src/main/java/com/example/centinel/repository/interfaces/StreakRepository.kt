@@ -1,0 +1,10 @@
+package com.example.centinel.repository.interfaces
+
+import com.example.centinel.model.entity.Streak
+
+interface StreakRepository {
+
+    suspend fun getStreakByUser(userId: Long): Streak?
+
+    suspend fun upsertStreak(streak: Streak)
+}
