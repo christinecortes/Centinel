@@ -1,5 +1,7 @@
 package com.example.centinel.model
 
+import kotlinx.serialization.Serializable
+
 enum class Status {
     ACTIVE,
     INACTIVE,
@@ -25,7 +27,7 @@ enum class NotificationStatus {
 }
 
 enum class Recurrence {
-    NONE,
+    ONCE,
     DAILY,
     WEEKLY,
     MONTHLY,
@@ -36,4 +38,10 @@ enum class TrendPeriod {
     WEEKLY,
     MONTHLY,
     YEARLY
+}
+
+@Serializable
+enum class WalletEditOrigin {
+    HOME,
+    WALLETS
 }
