@@ -1,0 +1,23 @@
+package com.example.centinel.repository.local
+
+import com.example.centinel.dao.TemplateDao
+import com.example.centinel.model.entity.Template
+import com.example.centinel.repository.interfaces.TemplateRepository
+import javax.inject.Inject
+
+class TemplateRepositoryImpl @Inject constructor(
+    private val templateDao: TemplateDao
+) : TemplateRepository {
+
+    override suspend fun upsertTemplate(template: Template) =
+        templateDao.upsert(template)
+
+    override suspend fun deleteTemplate(template: Template) =
+        templateDao.delete(template)
+
+    override fun getTemplates(userId: Long) =
+        templateDao.getTemplates(userId)
+
+    override suspend fun getTemplateById(templateId: Long) =
+        templateDao.getTemplateById(templateId)
+}

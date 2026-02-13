@@ -1,0 +1,33 @@
+package com.example.centinel.repository.local
+
+import com.example.centinel.dao.WalletDao
+import com.example.centinel.model.entity.Wallet
+import com.example.centinel.model.view.WalletDetailsView
+import com.example.centinel.repository.interfaces.WalletRepository
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+
+class WalletRepositoryImpl @Inject constructor(
+    private val walletDao: WalletDao
+) : WalletRepository {
+    override suspend fun upsertWallet(wallet: Wallet) {
+        walletDao.upsert(wallet)
+    }
+
+    override suspend fun deleteWallet(wallet: Wallet) {
+        walletDao.delete(wallet)
+    }
+
+    override suspend fun getWalletById(walletId: Long): Wallet? {
+        return walletDao.getById(walletId)
+    }
+
+    override fun getWalletsByUser(userId: Long): Flow<List<Wallet>> {
+        return walletDao.getByUser(userId)
+    }
+
+    override fun getWalletDetails(userId: Long): Flow<List<WalletDetailsView>> {
+        return walletDao.getWalletDetails(userId)
+    }
+
+}

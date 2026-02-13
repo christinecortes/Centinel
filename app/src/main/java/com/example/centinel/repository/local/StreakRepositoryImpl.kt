@@ -1,0 +1,17 @@
+package com.example.centinel.repository.local
+
+import com.example.centinel.dao.StreakDao
+import com.example.centinel.model.entity.Streak
+import com.example.centinel.repository.interfaces.StreakRepository
+import javax.inject.Inject
+
+class StreakRepositoryImpl @Inject constructor(
+    private val streakDao: StreakDao
+) : StreakRepository {
+
+    override suspend fun getStreakByUser(userId: Long) =
+        streakDao.getByUser(userId)
+
+    override suspend fun upsertStreak(streak: Streak) =
+        streakDao.upsert(streak)
+}
