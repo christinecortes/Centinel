@@ -1,5 +1,6 @@
 package com.example.centinel
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -25,12 +26,17 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.example.centinel.components.NavigationItem
+import com.example.centinel.model.WalletEditOrigin
 import com.example.centinel.pages.*
 import com.example.centinel.ui.theme.*
+import dagger.hilt.android.AndroidEntryPoint
 
 //Root Activity
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -48,11 +54,10 @@ class MainActivity : ComponentActivity() {
         )
 
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             // This is what makes light mode stop forcing a white background
             window.isNavigationBarContrastEnforced = false
         }
-
 
         setContent {
             CentinelTheme {
@@ -62,61 +67,76 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-//Graph object to separate main graph and full-screen routes
+// Graph object to separate main graph and full-screen routes
 object Graph {
     const val MAIN = "graph_main"
 }
 
-//Root NavHost
+// Root NavHost
 @Composable
 fun AppRoot() {
     val rootNavController = rememberNavController()
 
     NavHost(
         navController = rootNavController,
-        //startDestination = Screen.SignIn.screen
         startDestination = Graph.MAIN //for easy debugging, lets go straight to home page for now
+        //startDestination = Screen.SignIn.screen
     ) {
+        // Main graph (with bottom bar and FAB)
+        composable(Graph.MAIN) {
+            MainScaffold(rootNavController = rootNavController)
+        }
 
-        composable(Screen.SignUp.screen) {
+        // Authentication
+        composable<Screen.SignUp> {
             SignUpScreen(
                 onSignUp = {
-                    rootNavController.navigate(Graph.MAIN) {
+                    rootNavController.navigate(Screen.Wallets) {
                         popUpTo(0)
                         launchSingleTop = true
                     }
                 },
                 onGoogle = { /* TODO */ },
-                onGoToSignIn = { rootNavController.navigate(Screen.SignIn.screen) }
+                onGoToSignIn = {
+                    rootNavController.navigate(Screen.SignIn)
+                }
             )
         }
-        composable(Screen.SignIn.screen) {
+
+        composable<Screen.SignIn> {
             SignInScreen(
                 onSignIn = {
-                    rootNavController.navigate(Screen.Lock.screen)
+                    rootNavController.navigate(Screen.Lock)
                 },
-                onForgotPassword = { rootNavController.navigate(Screen.ForgotPassword.screen) },
+                onForgotPassword = {
+                    rootNavController.navigate(Screen.ForgotPassword)
+                },
                 onGoogle = { /* TODO */ },
-                onGoToSignUp = { rootNavController.navigate(Screen.SignUp.screen) }
+                onGoToSignUp = {
+                    rootNavController.navigate(Screen.SignUp)
+                }
             )
         }
-        composable(Screen.ForgotPassword.screen) {
+
+        composable<Screen.ForgotPassword> {
             ForgotPasswordScreen(
                 onSendReset = { /* TODO */ },
-                onGoToSignIn = { rootNavController.navigate(Screen.SignIn.screen) }
+                onGoToSignIn = {
+                    rootNavController.navigate(Screen.SignIn)
+                }
             )
         }
-        composable(Screen.Lock.screen) {
+
+        composable<Screen.Lock> {
             LockScreen(
                 onUseBiometric = {
-                    rootNavController.navigate(Graph.MAIN) {
+                    rootNavController.navigate(Screen.Wallets) {
                         popUpTo(0)
                         launchSingleTop = true
                     }
-                /* TODO trigger BiometricPrompt */
                 },
                 onUsePin = {
-                    rootNavController.navigate(Graph.MAIN) {
+                    rootNavController.navigate(Screen.Wallets) {
                         popUpTo(0)
                         launchSingleTop = true
                     }
@@ -124,117 +144,230 @@ fun AppRoot() {
             )
         }
 
-        // Main graph (with bottom bar and FAB)
-        composable(Graph.MAIN) {
-            MainScaffold(rootNavController = rootNavController)
-        }
+        // Root Screens
 
-        // Full-screen (no bottom bar/FAB)
-        composable(Screen.CreateTransaction.screen) {
-            CreateTransactionScreen(onBack = { rootNavController.popBackStack() })
-        }
-
-        composable(Screen.Wallets.screen) {
+        // Wallets
+        composable<Screen.Wallets> {
             WalletsScreen(
                 onBack = { rootNavController.popBackStack() },
-                onCreateWallet = { rootNavController.navigate(Screen.CreateWallet.screen) },
-                onOpenWallet = { rootNavController.navigate(Screen.WalletTransactions.screen) }
+                onCreateWallet = {
+                    rootNavController.navigate(Screen.CreateWallet)
+                },
+                onOpenWallet = { walletId ->
+                    rootNavController.navigate(
+                        Screen.WalletTransactions(walletId)
+                    )
+                }
             )
         }
 
-        composable(Screen.CreateWallet.screen) {
-            CreateWalletScreen(onBack = { rootNavController.popBackStack() })
+        composable<Screen.CreateWallet> {
+            CreateWalletScreen(
+                onBack = { rootNavController.popBackStack() }
+            )
         }
 
-        composable(Screen.WalletTransactions.screen) {
+        composable<Screen.WalletTransactions> { entry ->
+            val args = entry.toRoute<Screen.WalletTransactions>()
+
             WalletTransactionsScreen(
+                walletId = args.walletId,
                 onBack = { rootNavController.popBackStack() },
-                walletName = "GCash",
-                onUpdateWallet = { rootNavController.navigate(Screen.UpdateWallet.screen) },
-                onOpenTransaction = { rootNavController.navigate(Screen.UpdateTransaction.screen) }
+                onUpdateWallet = {
+                    rootNavController.navigate(
+                        Screen.UpdateWallet(
+                            walletId = args.walletId,
+                            origin = WalletEditOrigin.WALLETS
+                        )
+                    )
+                },
+                onOpenTransaction = { transactionId ->
+                    rootNavController.navigate(
+                        Screen.UpdateTransaction(transactionId)
+                    )
+                }
             )
         }
 
-        composable(Screen.UpdateWallet.screen) {
-            UpdateWalletScreen(onBack = { rootNavController.popBackStack() })
+        composable<Screen.UpdateWallet> { entry ->
+            val args = entry.toRoute<Screen.UpdateWallet>()
+
+            UpdateWalletScreen(
+                walletId = args.walletId,
+                onBack = { rootNavController.popBackStack() },
+                onDeleted = {
+                    when (args.origin) {
+                        WalletEditOrigin.HOME -> {
+                            // Go back to Home Screen
+                            rootNavController.navigate(Graph.MAIN) {
+                                popUpTo(Graph.MAIN) {
+                                    inclusive = true
+                                }
+                                launchSingleTop = true
+                            }
+                        }
+
+                        WalletEditOrigin.WALLETS -> {
+                            // Go back to Wallets Screen
+                            rootNavController.navigate(Screen.Wallets) {
+                                popUpTo(Graph.MAIN) {
+                                    inclusive = false
+                                }
+                                launchSingleTop = true
+                            }
+                        }
+                    }
+                }
+            )
         }
 
-        composable(Screen.UpdateTransaction.screen) {
-            UpdateTransactionScreen(onBack = { rootNavController.popBackStack() })
+        // Transactions
+        composable<Screen.CreateTransaction> {
+            CreateTransactionScreen(
+                onBack = { rootNavController.popBackStack() }
+            )
         }
 
-        composable(Screen.CreateBudget.screen) {
-            CreateBudgetScreen(onBack = { rootNavController.popBackStack() })
+        composable<Screen.UpdateTransaction> { entry ->
+            val args = entry.toRoute<Screen.UpdateTransaction>()
+
+            UpdateTransactionScreen(
+                transactionId = args.transactionId,
+                onBack = { rootNavController.popBackStack() },
+                onDeleted = {
+                    rootNavController.popBackStack()
+                }
+            )
         }
 
-        composable(Screen.UpdateBudget.screen) {
-            UpdateBudgetScreen(onBack = { rootNavController.popBackStack() })
+        // Budgets
+        composable<Screen.CreateBudget> {
+            CreateBudgetScreen(
+                onBack = { rootNavController.popBackStack() }
+            )
         }
 
-        composable(Screen.BudgetTransactions.screen) {
+        composable<Screen.UpdateBudget> { entry ->
+            val args = entry.toRoute<Screen.UpdateBudget>()
+
+            UpdateBudgetScreen(
+                budgetId = args.budgetId,
+                onBack = { rootNavController.popBackStack() },
+                onDeleted = {
+                    rootNavController.navigate(Graph.MAIN) {
+                        popUpTo(Graph.MAIN) {
+                            inclusive = false
+                        }
+                        launchSingleTop = true
+                    }
+                }
+
+            )
+        }
+
+        composable<Screen.BudgetTransactions> { entry ->
+            val args = entry.toRoute<Screen.BudgetTransactions>()
+
             BudgetTransactionsScreen(
+                budgetId = args.budgetId,
                 onBack = { rootNavController.popBackStack() },
-                budgetName = "Monthly Groceries",
-                onUpdateBudget = { rootNavController.navigate(Screen.UpdateBudget.screen) },
-                onOpenTransaction = { rootNavController.navigate(Screen.UpdateTransaction.screen) }
+                onUpdateBudget = {
+                    rootNavController.navigate(
+                        Screen.UpdateBudget(
+                            budgetId = args.budgetId
+                        )
+                    )
+                },
+                onOpenTransaction = { transactionId ->
+                    rootNavController.navigate(
+                        Screen.UpdateTransaction(transactionId)
+                    )
+                }
             )
         }
 
-        composable(Screen.Templates.screen) {
+        // Templates
+        composable<Screen.Templates> {
             TemplatesScreen(
                 onBack = { rootNavController.popBackStack() },
-                onCreateTemplate = { rootNavController.navigate(Screen.CreateTemplate.screen) },
-                onOpenTemplate = { rootNavController.navigate(Screen.UpdateTemplate.screen) }
+                onCreateTemplate = {
+                    rootNavController.navigate(Screen.CreateTemplate)
+                },
+                onOpenTemplate = { templateId ->
+                    rootNavController.navigate(
+                        Screen.UpdateTemplate(templateId)
+                    )
+                }
             )
         }
 
-        composable(Screen.CreateTemplate.screen) {
-            CreateTemplateScreen(onBack = { rootNavController.popBackStack() })
+        composable<Screen.CreateTemplate> {
+            CreateTemplateScreen(
+                onBack = { rootNavController.popBackStack() }
+            )
         }
 
-        composable(Screen.UpdateTemplate.screen) {
-            UpdateTemplateScreen(onBack = { rootNavController.popBackStack() })
+        composable<Screen.UpdateTemplate> { entry ->
+            val args = entry.toRoute<Screen.UpdateTemplate>()
+
+            UpdateTemplateScreen(
+                templateId = args.templateId,
+                onBack = { rootNavController.popBackStack() },
+                onDeleted = {
+                    rootNavController.popBackStack()
+                }
+            )
         }
 
-        composable(Screen.Categories.screen) {
+        // Categories
+        composable<Screen.Categories> {
             CategoriesScreen(
                 onBack = { rootNavController.popBackStack() },
-                onCreateCategory = { rootNavController.navigate(Screen.CreateCategory.screen) },
-                onOpenCategory = { rootNavController.navigate(Screen.UpdateCategory.screen) }
+                onCreateCategory = {
+                    rootNavController.navigate(Screen.CreateCategory)
+                },
+                onOpenCategory = { id ->
+                    rootNavController.navigate(Screen.UpdateCategory(id))
+                }
             )
         }
 
-        composable(Screen.CreateCategory.screen) {
-            CreateCategoryScreen(onBack = { rootNavController.popBackStack() })
+        composable<Screen.CreateCategory> {
+            CreateCategoryScreen(
+                onBack = { rootNavController.popBackStack() }
+            )
         }
 
-        composable(Screen.UpdateCategory.screen) {
-            UpdateCategoryScreen(onBack = { rootNavController.popBackStack() })
-        }
+        composable<Screen.UpdateCategory> { entry ->
+            val args = entry.toRoute<Screen.UpdateCategory>()
 
+            UpdateCategoryScreen(
+                categoryId = args.categoryId,
+                onBack = { rootNavController.popBackStack() }
+            )
+        }
     }
 }
 
 
-//Main Scaffold with its own tab NavHost
+// Main Scaffold with its own tab NavHost
 @Composable
 fun MainScaffold(rootNavController: NavHostController) {
     val tabNavController = rememberNavController()
     val backStackEntry by tabNavController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
 
     val tabs = listOf(
-        NavigationItem("Home", Icons.Filled.Home, Icons.Outlined.Home, Screen.Home.screen),
-        NavigationItem("Transactions", Icons.AutoMirrored.Filled.ReceiptLong, Icons.AutoMirrored.Outlined.ReceiptLong, Screen.Transactions.screen),
-        NavigationItem("Budgets", Icons.Filled.PieChart, Icons.Outlined.PieChart, Screen.Budgets.screen),
-        NavigationItem("Settings", Icons.Filled.Settings, Icons.Outlined.Settings, Screen.Settings.screen)
+        NavigationItem("Home", Icons.Filled.Home, Icons.Outlined.Home, Screen.Home),
+        NavigationItem("Transactions", Icons.AutoMirrored.Filled.ReceiptLong, Icons.AutoMirrored.Outlined.ReceiptLong, Screen.Transactions),
+        NavigationItem("Budgets", Icons.Filled.PieChart, Icons.Outlined.PieChart, Screen.Budgets),
+        NavigationItem("Settings", Icons.Filled.Settings, Icons.Outlined.Settings, Screen.Settings)
     )
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { rootNavController.navigate(Screen.CreateTransaction.screen) },
+                onClick = { rootNavController.navigate(Screen.CreateTransaction) },
                 containerColor = Blue,
                 contentColor = Color.White
             ) {
@@ -244,12 +377,15 @@ fun MainScaffold(rootNavController: NavHostController) {
         bottomBar = {
             NavigationBar {
                 tabs.forEach { item ->
-                    val selected = currentRoute == item.route
+                    val selected = backStackEntry?.destination?.route ==
+                            item.screen::class.qualifiedName
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
-                            tabNavController.navigate(item.route) {
-                                popUpTo(tabNavController.graph.findStartDestination().id) { saveState = true }
+                            tabNavController.navigate(item.screen) {
+                                popUpTo(tabNavController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
                                 launchSingleTop = true
                                 restoreState = true
                             }
@@ -282,43 +418,59 @@ fun MainScaffold(rootNavController: NavHostController) {
     ) { innerPadding ->
         NavHost(
             navController = tabNavController,
-            startDestination = Screen.Home.screen,
+            startDestination = Screen.Home,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Screen.Home.screen) {
+            // Home page
+            composable<Screen.Home> {
                 HomeScreen(
-                    onViewAllWallets = { rootNavController.navigate(Screen.Wallets.screen) },
-                    onOpenWallet = { rootNavController.navigate(Screen.WalletTransactions.screen) }
-                )
-            }
-            //composable(Screen.Home.screen) { HomeScreen() }
-            composable(Screen.Transactions.screen) {
-                TransactionsScreen(
-                    onOpenTransaction = {
-                        rootNavController.navigate(Screen.UpdateTransaction.screen)
+                    onViewAllWallets = {
+                        rootNavController.navigate(Screen.Wallets)
+                    },
+                    onOpenWallet = { walletId ->
+                        rootNavController.navigate(
+                            Screen.WalletTransactions(walletId)
+                        )
                     }
                 )
             }
 
-            //composable(Screen.Budgets.screen) { BudgetsScreen() }
-            composable(Screen.Budgets.screen) {
+            // Transactions page
+            composable<Screen.Transactions> {
+                TransactionsScreen(
+                    onOpenTransaction = { transactionId ->
+                        rootNavController.navigate(
+                            Screen.UpdateTransaction(transactionId)
+                        )
+                    }
+                )
+            }
+
+            // Budgets page
+            composable<Screen.Budgets> {
                 BudgetsScreen(
                     onCreateBudget = {
-                        rootNavController.navigate(Screen.CreateBudget.screen)
+                        rootNavController.navigate(Screen.CreateBudget)
                     },
-                    onOpenBudget = {
-                        rootNavController.navigate(Screen.BudgetTransactions.screen)
+                    onOpenBudget = { budgetId ->
+                        rootNavController.navigate(
+                            Screen.BudgetTransactions(budgetId)
+                        )
                     }
                 )
             }
 
-            composable(Screen.Settings.screen) {
+            // Settings page
+            composable<Screen.Settings> {
                 SettingsScreen(
-                    onManageCategories = { rootNavController.navigate(Screen.Categories.screen) },
-                    onManageTemplates = { rootNavController.navigate(Screen.Templates.screen) }
+                    onManageCategories = {
+                        rootNavController.navigate(Screen.Categories)
+                    },
+                    onManageTemplates = {
+                        rootNavController.navigate(Screen.Templates)
+                    }
                 )
             }
-
         }
     }
 }

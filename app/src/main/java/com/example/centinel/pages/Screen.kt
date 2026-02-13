@@ -1,34 +1,100 @@
 package com.example.centinel.pages
 
-sealed class Screen(
-    val screen: String
-) {
+import com.example.centinel.model.WalletEditOrigin
+import kotlinx.serialization.Serializable
+
+@Serializable
+sealed interface Screen {
+
     // Authentication
-    data object SignUp : Screen("signup")
-    data object SignIn : Screen("signin")
-    data object ForgotPassword : Screen("forgotPassword")
-    data object Lock : Screen("lock")
+    @Serializable
+    data object SignUp : Screen
 
-    // Tabs
-    data object Home : Screen("home")
-    data object Transactions : Screen("transactions")
-    data object Budgets : Screen("budgets")
-    data object Settings : Screen("settings")
+    @Serializable
+    data object SignIn : Screen
 
-    // Details
-    data object CreateTransaction : Screen("createTransaction")
-    data object Wallets : Screen("wallets")
-    data object CreateWallet : Screen("createWallet")
-    data object WalletTransactions : Screen("walletTransactions")
-    data object UpdateWallet : Screen("updateWallet")
-    data object UpdateTransaction : Screen("updateTransaction")
-    data object CreateBudget : Screen("createBudget")
-    data object UpdateBudget : Screen("updateBudget")
-    data object BudgetTransactions : Screen("budgetTransactions")
-    data object Templates : Screen("templates")
-    data object CreateTemplate : Screen("createTemplate")
-    data object UpdateTemplate : Screen("updateTemplate")
-    data object Categories : Screen("categories")
-    data object CreateCategory : Screen("createCategory")
-    data object UpdateCategory : Screen("updateCategory")
+    @Serializable
+    data object ForgotPassword : Screen
+
+    @Serializable
+    data object Lock : Screen
+
+    // Bottom Navigation Tabs
+    @Serializable
+    data object Home : Screen
+
+    @Serializable
+    data object Transactions : Screen
+
+    @Serializable
+    data object Budgets : Screen
+
+    @Serializable
+    data object Settings : Screen
+
+    // Detail Pages
+    // Wallets
+    @Serializable
+    data object Wallets : Screen
+
+    @Serializable
+    data object CreateWallet : Screen
+
+    @Serializable
+    data class WalletTransactions(
+        val walletId: Long
+    ) : Screen
+
+    @Serializable
+    data class UpdateWallet(
+        val walletId: Long,
+        val origin: WalletEditOrigin
+    ) : Screen
+
+    // Transactions
+    @Serializable
+    data object CreateTransaction : Screen
+
+    @Serializable
+    data class UpdateTransaction(
+        val transactionId: Long
+    ) : Screen
+
+    // Budgets
+    @Serializable
+    data object CreateBudget : Screen
+
+    @Serializable
+    data class UpdateBudget(
+        val budgetId: Long,
+    ) : Screen
+
+    @Serializable
+    data class BudgetTransactions(
+        val budgetId: Long
+    ) : Screen
+
+    // Templates
+    @Serializable
+    data object Templates : Screen
+
+    @Serializable
+    data object CreateTemplate : Screen
+
+    @Serializable
+    data class UpdateTemplate(
+        val templateId: Long
+    ) : Screen
+
+    // Categories
+    @Serializable
+    data object Categories : Screen
+
+    @Serializable
+    data object CreateCategory : Screen
+
+    @Serializable
+    data class UpdateCategory(
+        val categoryId: Long
+    ) : Screen
 }
