@@ -4,6 +4,8 @@ import com.example.centinel.dao.TransactionDao
 import com.example.centinel.model.entity.Transaction
 import com.example.centinel.repository.interfaces.TransactionRepository
 import kotlinx.coroutines.flow.Flow
+import java.math.BigDecimal
+import java.time.LocalDate
 import javax.inject.Inject
 
 class TransactionRepositoryImpl @Inject constructor(
@@ -28,4 +30,22 @@ class TransactionRepositoryImpl @Inject constructor(
     override fun getTransactionsByWallet(walletId: Long): Flow<List<Transaction>> {
         return transactionDao.getByWallet(walletId)
     }
+
+    override suspend fun getBudgetSpent(
+        categoryId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate
+    ) = transactionDao.getBudgetSpent(categoryId, startDate, endDate)
+
+    override fun getBudgetTransactions(
+        categoryId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate
+    ) = transactionDao.getBudgetTransactions(categoryId, startDate, endDate)
+
+    override suspend fun getTotalIncome(userId: Long) =
+        transactionDao.getTotalIncome(userId)
+
+    override suspend fun getTotalExpenses(userId: Long) =
+        transactionDao.getTotalExpenses(userId)
 }

@@ -15,8 +15,4 @@ interface BudgetRepository {
 
     suspend fun getBudgetById(budgetId: Long): Budget?
 
-    fun getTransactionsForBudget(
-        userId: Long,
-        categoryId: Long
-    ): Flow<List<Transaction>>
 }

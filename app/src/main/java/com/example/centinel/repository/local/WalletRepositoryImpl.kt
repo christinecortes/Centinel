@@ -5,6 +5,7 @@ import com.example.centinel.model.entity.Wallet
 import com.example.centinel.model.view.WalletDetailsView
 import com.example.centinel.repository.interfaces.WalletRepository
 import kotlinx.coroutines.flow.Flow
+import java.math.BigDecimal
 import javax.inject.Inject
 
 class WalletRepositoryImpl @Inject constructor(
@@ -30,4 +31,7 @@ class WalletRepositoryImpl @Inject constructor(
         return walletDao.getWalletDetails(userId)
     }
 
+    override suspend fun getTotalNetBalance(userId: Long): BigDecimal {
+        return walletDao.getTotalNetBalance(userId)
+    }
 }

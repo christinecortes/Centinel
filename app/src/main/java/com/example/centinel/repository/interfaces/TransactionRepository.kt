@@ -3,6 +3,8 @@ package com.example.centinel.repository.interfaces
 import com.example.centinel.model.entity.Transaction
 import com.example.centinel.model.view.TransactionDetailsView
 import kotlinx.coroutines.flow.Flow
+import java.math.BigDecimal
+import java.time.LocalDate
 
 interface TransactionRepository {
 
@@ -17,4 +19,21 @@ interface TransactionRepository {
     suspend fun getTransactionDetails(transactionId: Long): TransactionDetailsView?
 
     fun getTransactionsByWallet(walletId: Long): Flow<List<Transaction>>
+
+    suspend fun getBudgetSpent(
+        categoryId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): BigDecimal
+
+    fun getBudgetTransactions(
+        categoryId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): Flow<List<TransactionDetailsView>>
+
+    suspend fun getTotalIncome(userId: Long): BigDecimal
+
+    suspend fun getTotalExpenses(userId: Long): BigDecimal
+
 }
