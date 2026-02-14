@@ -1,6 +1,7 @@
 package com.example.centinel.model
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import java.math.BigDecimal
 
 data class CategorySelectUi(
     val id: Long,
@@ -22,4 +23,10 @@ data class RecurrenceSelectUi(
 data class DropdownOption(
     val id: Long,
     val label: String
+)
+
+data class BudgetProgressUi(
+    val spent: BigDecimal,
+    val percent: Float,
+    val isOverspent: Boolean
 )
