@@ -7,7 +7,7 @@ import com.example.centinel.model.entity.SecuritySettings
 import com.example.centinel.model.entity.UserPreference
 
 @Dao
-interface UserSettingsDao {
+interface UserPreferencesDao {
 
     // Preferences
 
