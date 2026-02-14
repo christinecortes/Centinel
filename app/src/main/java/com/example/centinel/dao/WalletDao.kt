@@ -7,6 +7,7 @@ import androidx.room.Upsert
 import com.example.centinel.model.entity.Wallet
 import com.example.centinel.model.view.WalletDetailsView
 import kotlinx.coroutines.flow.Flow
+import java.math.BigDecimal
 
 @Dao
 interface WalletDao {
@@ -25,4 +26,11 @@ interface WalletDao {
 
     @Query("SELECT * FROM wallet_details_view WHERE userId = :userId")
     fun getWalletDetails(userId: Long): Flow<List<WalletDetailsView>>
+
+    @Query("""
+        SELECT COALESCE(SUM(balance), 0)
+        FROM wallet_details_view
+        WHERE userId = :userId
+    """)
+    suspend fun getTotalNetBalance(userId: Long): BigDecimal
 }
