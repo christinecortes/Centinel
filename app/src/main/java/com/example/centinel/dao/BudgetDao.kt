@@ -32,27 +32,4 @@ interface BudgetDao {
     """)
     suspend fun getBudgetById(budgetId: Long): Budget?
 
-    @Query("""
-        SELECT COALESCE(SUM(t.amount), 0)
-        FROM transactions t
-        WHERE t.categoryId = :categoryId
-        AND t.dateTime BETWEEN :start AND :end
-    """)
-    suspend fun getSpentForBudget(
-        categoryId: Long,
-        start: LocalDateTime,
-        end: LocalDateTime
-    ): BigDecimal
-
-    @Query("""
-        SELECT t.*
-        FROM transactions t
-        WHERE t.categoryId = :categoryId
-        AND t.userId = :userId
-        ORDER BY t.dateTime DESC
-    """)
-    fun getTransactionsForBudget(
-        userId: Long,
-        categoryId: Long
-    ): Flow<List<Transaction>>
 }
