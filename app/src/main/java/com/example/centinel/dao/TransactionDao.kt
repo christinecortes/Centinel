@@ -8,6 +8,8 @@ import androidx.room.Upsert
 import com.example.centinel.model.entity.Transaction
 import com.example.centinel.model.view.TransactionDetailsView
 import kotlinx.coroutines.flow.Flow
+import java.math.BigDecimal
+import java.time.LocalDate
 
 @Dao
 interface TransactionDao {
@@ -45,4 +47,57 @@ interface TransactionDao {
         ORDER BY dateTime DESC
     """)
     fun getByWallet(walletId: Long): Flow<List<Transaction>>
+
+    @Query("""
+        SELECT COALESCE(SUM(amount), 0)
+        FROM transactions
+        WHERE transactionType = 'EXPENSE'
+        AND categoryId = :categoryId
+        AND date(dateTime) BETWEEN :startDate AND :endDate
+    """)
+    suspend fun getBudgetSpent(
+        categoryId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): BigDecimal
+
+    @Query("""
+        SELECT *
+        FROM transaction_details_view
+        WHERE transactionType = 'EXPENSE'
+        AND categoryId = :categoryId
+        AND date(dateTime) BETWEEN :startDate AND :endDate
+        ORDER BY dateTime DESC
+    """)
+    fun getBudgetTransactions(
+        categoryId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): Flow<List<TransactionDetailsView>>
+
+    @Query("""
+        SELECT COALESCE(SUM(amount), 0)
+        FROM transactions
+        WHERE userId = :userId
+        AND transactionType = 'INCOME'
+    """)
+    suspend fun getTotalIncome(userId: Long): BigDecimal
+
+    @Query("""
+        SELECT COALESCE(
+            SUM(
+                CASE
+                    WHEN transactionType = 'EXPENSE'
+                        THEN amount
+                    WHEN transactionType = 'TRANSFER'
+                        THEN COALESCE(transferFee, 0)
+                    ELSE 0
+                END
+            ), 0
+        )
+        FROM transactions
+        WHERE userId = :userId
+    """)
+    suspend fun getTotalExpenses(userId: Long): BigDecimal
+
 }
