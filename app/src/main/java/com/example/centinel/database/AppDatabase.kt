@@ -32,7 +32,7 @@ import com.example.centinel.model.view.*
         TemplateDetailsView::class,
         NotificationDetailsView::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -40,7 +40,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     // DAOs
     abstract fun userAccountDao(): UserAccountDao
-    abstract fun userSettingsDao(): UserSettingsDao
+    abstract fun userPreferenceDao(): UserPreferenceDao
+    abstract fun securitySettingsDao(): SecuritySettingsDao
     abstract fun walletDao(): WalletDao
     abstract fun transactionDao(): TransactionDao
     abstract fun categoryDao(): CategoryDao

@@ -25,8 +25,11 @@ object DatabaseModule {
     @Provides fun provideUserAccountDao(db: AppDatabase) =
         db.userAccountDao()
 
-    @Provides fun provideUserSettingsDao(db: AppDatabase) =
-        db.userSettingsDao()
+    @Provides fun provideUserPreferenceDao(db: AppDatabase) =
+        db.userPreferenceDao()
+
+    @Provides fun provideSecuritySettingsDao(db: AppDatabase) =
+        db.securitySettingsDao()
 
     @Provides fun provideWalletDao(db: AppDatabase) =
         db.walletDao()

@@ -1,7 +1,8 @@
 package com.example.centinel.repository.local
 
+import com.example.centinel.dao.SecuritySettingsDao
 import com.example.centinel.dao.UserAccountDao
-import com.example.centinel.dao.UserSettingsDao
+import com.example.centinel.dao.UserPreferenceDao
 import com.example.centinel.model.entity.SecuritySettings
 import com.example.centinel.model.entity.UserAccount
 import com.example.centinel.model.entity.UserPreference
@@ -10,7 +11,8 @@ import javax.inject.Inject
 
 class UserRepositoryImpl @Inject constructor(
     private val userAccountDao: UserAccountDao,
-    private val userSettingsDao: UserSettingsDao
+    private val userPreferenceDao: UserPreferenceDao,
+    private val securitySettingsDao: SecuritySettingsDao
 ) : UserRepository {
     override suspend fun upsertUser(user: UserAccount) {
         userAccountDao.upsert(user)
@@ -29,19 +31,19 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun upsertPreferences(prefs: UserPreference) {
-        userSettingsDao.upsertPreferences(prefs)
+        userPreferenceDao.upsertPreferences(prefs)
     }
 
     override suspend fun getPreferences(userId: Long): UserPreference? {
-        return userSettingsDao.getPreferences(userId)
+        return userPreferenceDao.getPreferences(userId)
     }
 
     override suspend fun upsertSecurity(settings: SecuritySettings) {
-        userSettingsDao.upsertSecurity(settings)
+        securitySettingsDao.upsertSecurity(settings)
     }
 
     override suspend fun getSecuritySettings(userId: Long): SecuritySettings? {
-        return userSettingsDao.getSecuritySettings(userId)
+        return securitySettingsDao.getSecuritySettings(userId)
     }
 
 }
