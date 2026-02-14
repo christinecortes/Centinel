@@ -18,6 +18,7 @@ import java.time.LocalDateTime
             t.note,
             t.transferFee,
             t.priceImage,
+            t.categoryId,
 
             w.name AS walletName,
             tw.name AS targetWalletName,
@@ -42,6 +43,7 @@ data class TransactionDetailsView(
     val note: String?,
     val transferFee: BigDecimal?,
     val priceImage: String?,
+    val categoryId: Long?,
     val walletName: String,
     val targetWalletName: String?,
     val categoryName: String?
