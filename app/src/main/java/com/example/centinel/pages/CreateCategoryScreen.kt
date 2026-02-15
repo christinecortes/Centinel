@@ -34,10 +34,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,84 +47,32 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.model.CategoryIcon
+import com.example.centinel.model.TransactionType
+import com.example.centinel.model.categoryIcons
 import com.example.centinel.ui.theme.PlusJakartaSans
-
-data class CategoryIcon(
-    val id: String,
-    val icon: ImageVector,
-    val label: String
-)
-
-val categoryIcons = listOf(
-
-    // Shopping and Food
-    CategoryIcon("cart", Icons.Outlined.ShoppingCart, "Shopping"),
-    CategoryIcon("food", Icons.Outlined.Restaurant, "Food"),
-    CategoryIcon("coffee", Icons.Outlined.Coffee, "Coffee"),
-    CategoryIcon("groceries", Icons.Outlined.LocalGroceryStore, "Groceries"),
-    CategoryIcon("dining", Icons.Outlined.DinnerDining, "Dining Out"),
-
-    // Home and Utilities
-    CategoryIcon("home", Icons.Outlined.Home, "Home"),
-    CategoryIcon("rent", Icons.Outlined.Apartment, "Rent"),
-    CategoryIcon("utilities", Icons.Outlined.Lightbulb, "Utilities"),
-    CategoryIcon("internet", Icons.Outlined.Wifi, "Internet"),
-    CategoryIcon("water", Icons.Outlined.WaterDrop, "Water"),
-    CategoryIcon("insurance", Icons.Outlined.Policy, "Insurance"),
-
-    // Transport
-    CategoryIcon("transport", Icons.Outlined.DirectionsCar, "Transport"),
-    CategoryIcon("fuel", Icons.Outlined.LocalGasStation, "Fuel"),
-    CategoryIcon("commute", Icons.Outlined.Train, "Commute"),
-    CategoryIcon("travel", Icons.Outlined.Flight, "Travel"),
-
-    // Health and Lifestyle
-    CategoryIcon("health", Icons.Outlined.MedicalServices, "Health"),
-    CategoryIcon("fitness", Icons.Outlined.FitnessCenter, "Fitness"),
-    CategoryIcon("beauty", Icons.Outlined.ContentCut, "Personal Care"),
-    CategoryIcon("family", Icons.Outlined.ChildCare, "Family"),
-
-    // Entertainment and Leisure
-    CategoryIcon("entertainment", Icons.Outlined.Movie, "Entertainment"),
-    CategoryIcon("music", Icons.Outlined.MusicNote, "Music"),
-    CategoryIcon("games", Icons.Outlined.SportsEsports, "Games"),
-    CategoryIcon("subscriptions", Icons.Outlined.Subscriptions, "Subscriptions"),
-
-    // Work and Income
-    CategoryIcon("salary", Icons.Outlined.Payments, "Salary"),
-    CategoryIcon("freelance", Icons.Outlined.Work, "Freelance"),
-    CategoryIcon("business", Icons.Outlined.Store, "Business"),
-
-    // Finance and Savings
-    CategoryIcon("savings", Icons.Outlined.Savings, "Savings"),
-    CategoryIcon("investment", Icons.Outlined.TrendingUp, "Investment"),
-    CategoryIcon("bank", Icons.Outlined.AccountBalance, "Bank"),
-    CategoryIcon("creditcard", Icons.Outlined.CreditCard, "Credit Card"),
-    CategoryIcon("loan", Icons.Outlined.RequestQuote, "Loan"),
-
-    // Transfers and Misc
-    CategoryIcon("transfer", Icons.Outlined.SyncAlt, "Transfer"),
-    CategoryIcon("gift", Icons.Outlined.CardGiftcard, "Gift"),
-    CategoryIcon("education", Icons.Outlined.School, "Education"),
-    CategoryIcon("donation", Icons.Outlined.VolunteerActivism, "Donations"),
-    CategoryIcon("other", Icons.Outlined.LocalOffer, "Other")
-)
+import com.example.centinel.util.CategoryIconMapper
+import com.example.centinel.viewmodel.CategoryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateCategoryScreen(
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    viewModel: CategoryViewModel = hiltViewModel()
 ) {
-    var name by rememberSaveable { mutableStateOf("") }
-    var typeIsExpense by rememberSaveable { mutableStateOf(false) }
-    var iconChoice by rememberSaveable { mutableStateOf<String?>(null) }
+    val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+    val state by viewModel.state.collectAsState()
 
-    var isExpense by rememberSaveable { mutableStateOf(true) }
-    var selectedIconId by rememberSaveable { mutableStateOf<String?>(null) }
     var showIconPicker by remember { mutableStateOf(false) }
 
-    val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+    // Navigate back after save
+    LaunchedEffect(state.isSaved) {
+        if (state.isSaved) {
+            viewModel.clearFlags()
+            onBack()
+        }
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -167,12 +116,15 @@ fun CreateCategoryScreen(
 
                     TopBoxLabel(label = "Details")
 
-                    var isExpense by remember { mutableStateOf(true) }
-
+                    // Transaction Type
                     CategoryType(
-                        isExpense = isExpense,
-                        onSelectExpense = { isExpense = true },
-                        onSelectIncome  = { isExpense = false },
+                        isExpense = state.transactionType == TransactionType.EXPENSE,
+                        onSelectExpense = {
+                            viewModel.onTransactionTypeChange(TransactionType.EXPENSE)
+                        },
+                        onSelectIncome = {
+                            viewModel.onTransactionTypeChange(TransactionType.INCOME)
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -184,35 +136,40 @@ fun CreateCategoryScreen(
                         Box(Modifier.weight(1f)) {
                             InputCard(
                                 label = "Name",
-                                value = name,
-                                onValueChange = { name = it },
+                                value = state.name,
+                                onValueChange = viewModel::onNameChange,
                                 placeholder = "My Category",
+                                error = state.nameError
                             )
 
                         }
 
                         InputIconCard(
                             label = "Icon",
-                            selectedIcon = categoryIcons
-                                .find { it.id == selectedIconId }
-                                ?.icon,
+                            selectedIcon = CategoryIconMapper
+                                .fromKey(state.icon),
                             onClick = { showIconPicker = true },
-                            modifier = Modifier.size(70.dp)
+                            modifier = Modifier.size(70.dp),
+                            isError = state.iconError != null
                         )
 
                         if (showIconPicker) {
                             IconPickerDialog(
-                                selectedIconId = selectedIconId,
+                                selectedIconId = state.icon,
                                 onDismiss = { showIconPicker = false },
                                 onIconSelected = {
-                                    selectedIconId = it.id
+                                    viewModel.onIconChange(it.id)
                                     showIconPicker = false
                                 }
                             )
                         }
 
                     }
-                    SaveButton(onClick = onSave)
+                    SaveButton(
+                        onClick = {
+                            viewModel.saveCategory()
+                        }
+                    )
                     Spacer(Modifier.height(32.dp))
                 }
             }
@@ -223,15 +180,23 @@ fun CreateCategoryScreen(
 @Composable
 fun InputIconCard(
     label: String,
-    selectedIcon: ImageVector?,
+    selectedIcon: ImageVector,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isError: Boolean = false
 ) {
+    val borderColor = if (isError)
+        MaterialTheme.colorScheme.error
+    else
+        Color.DarkGray
+
+    val isPlaceholder = selectedIcon == Icons.Outlined.Category
+
     OutlinedCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        border = BorderStroke(1.dp, Color.DarkGray),
+        border = BorderStroke(1.dp, borderColor),
         modifier = modifier
             .fillMaxWidth()
             .height(70.dp)
@@ -251,14 +216,12 @@ fun InputIconCard(
                 )
             )
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = selectedIcon ?: Icons.Outlined.Category,
+                    imageVector = selectedIcon,
                     contentDescription = null,
-                    tint = if (selectedIcon == null)
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                    tint = if (isPlaceholder)
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
                     else
                         MaterialTheme.colorScheme.onSurface
                 )

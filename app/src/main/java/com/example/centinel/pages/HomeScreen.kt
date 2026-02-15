@@ -2,6 +2,13 @@ package com.example.centinel.pages
 
 import android.annotation.SuppressLint
 import android.graphics.Paint
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,7 +58,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import co.yml.charts.axis.AxisData
 import co.yml.charts.common.model.Point
 import co.yml.charts.ui.linechart.LineChart
@@ -66,26 +76,35 @@ import co.yml.charts.ui.linechart.model.SelectionHighlightPopUp
 import co.yml.charts.ui.linechart.model.ShadowUnderLine
 import com.example.centinel.model.TrendPeriod
 import com.example.centinel.ui.theme.DarkBlue
+import com.example.centinel.util.Formatter
+import com.example.centinel.viewmodel.HomeViewModel
+import com.example.centinel.viewmodel.UserViewModel
+import com.example.centinel.viewmodel.WalletViewModel
 import kotlin.math.max
 
 @Composable
 fun HomeScreen(
     onViewAllWallets: () -> Unit = {},
-    onOpenWallet: () -> Unit = {}
+    onOpenWallet: (Long) -> Unit,
+    walletViewModel: WalletViewModel = hiltViewModel(),
+    homeViewModel: HomeViewModel = hiltViewModel(),
+    userViewModel: UserViewModel = hiltViewModel()
 ) {
+    val userState by userViewModel.state.collectAsState()
+
     val chrome = MaterialTheme.colorScheme.surfaceContainer
 
     var showSheet by remember { mutableStateOf(false) }
     var items by remember { mutableStateOf(sampleNotifications()) }
 
-    val wallets = remember {
-        mutableStateListOf(
-            WalletUi(1, "Business", 5_422_088f),
-            WalletUi(2, "GCash", 12_400f),
-            WalletUi(3, "Payroll", 2_300f),
-            WalletUi(4, "Savings", 150_000f),
-            WalletUi(5, "Investments", 1_250_000f)
-        )
+    val walletState by walletViewModel.state.collectAsState()
+
+    val wallets = walletState.wallets
+
+    val homeState by homeViewModel.state.collectAsState()
+
+    LaunchedEffect(Unit) {
+        homeViewModel.refreshHomeTotals()
     }
 
     Scaffold(
@@ -107,7 +126,7 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Good evening, John.",
+                    "${userViewModel.getGreeting()}, ${userState.nickname}.",
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontFamily = PlusJakartaSans,
                         fontWeight = FontWeight.SemiBold
@@ -115,28 +134,29 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = { showSheet = true }) {
-                    Icon(
-                        imageVector = Icons.Outlined.NotificationsNone,
-                        contentDescription = "Notifications",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                // Notifications (pending feature)
+//                IconButton(onClick = { showSheet = true }) {
+//                    Icon(
+//                        imageVector = Icons.Outlined.NotificationsNone,
+//                        contentDescription = "Notifications",
+//                        tint = MaterialTheme.colorScheme.onSurface
+//                    )
+//                }
             }
 
-            NotificationsSheet(
-                visible = showSheet,
-                notifications = items,
-                onDismiss = { showSheet = false },
-                onMarkAllRead = { items = items.map { it.copy(read = true) } },
-                onOpenNotification = { n ->
-                    items = items.map { if (it.id == n.id) it.copy(read = true) else it }
-                    showSheet = false
-                }
-            )
+//            NotificationsSheet(
+//                visible = showSheet,
+//                notifications = items,
+//                onDismiss = { showSheet = false },
+//                onMarkAllRead = { items = items.map { it.copy(read = true) } },
+//                onOpenNotification = { n ->
+//                    items = items.map { if (it.id == n.id) it.copy(read = true) else it }
+//                    showSheet = false
+//                }
+//            )
 
             NetBalanceCard(
-                amount = "₱ 5,436,788",
+                amount = Formatter.formatCurrency(homeState.netBalance, "₱"),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -146,13 +166,13 @@ fun HomeScreen(
             ) {
                 StatMiniCard(
                     label = "Income",
-                    amount = "₱ 8,501,001",
+                    amount = Formatter.formatCurrency(homeState.totalIncome, "₱"),
                     dotColor = GreenIncome,
                     modifier = Modifier.weight(1f)
                 )
                 StatMiniCard(
                     label = "Expenses",
-                    amount = "₱ 3,064,213",
+                    amount = Formatter.formatCurrency(homeState.totalExpenses, "₱"),
                     dotColor = RedExpense,
                     modifier = Modifier.weight(1f)
                 )
@@ -166,9 +186,9 @@ fun HomeScreen(
                     title = "Summary"
                 )
                 OverviewDonutSection(
-                    incomeAmount = 8501001f,
-                    expenseAmount = 3064213f,
-                    streakDays = 81
+                    incomeAmount = homeState.totalIncome.toFloat(),
+                    expenseAmount = homeState.totalExpenses.toFloat(),
+                  //  streakDays = 81 // implement later
                 )
             }
 
@@ -188,18 +208,25 @@ fun HomeScreen(
                 BalancePoint("Dec", 7500000f),
             )
 
-            // Balance Trend line graph
-            SectionContainer(
-                itemSpacing = 10.dp
-            ){
-                SectionHeader(
-                    title = "Balance Trend"
-                )
-                BalanceTrendCard(
-                    data = monthlyBalance,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            // Balance Trend Line Graph (pending feature)
+//            // Balance Trend line graph
+//            SectionContainer(
+//                itemSpacing = 10.dp
+//            ){
+//                SectionHeader(
+//                    title = "Balance Trend"
+//                )
+//                BalanceTrendCard(
+//                    data = monthlyBalance,
+//                    modifier = Modifier.fillMaxWidth()
+//                )
+////                BalanceTrendCard(
+////                    data = homeState.trendPoints,
+////                    selectedPeriod = homeState.trendPeriod,
+////                    onPeriodChange = homeViewModel::onTrendPeriodChange,
+////                    modifier = Modifier.fillMaxWidth()
+////                )
+//            }
 
             // All Wallets section
             SectionContainer(
@@ -215,7 +242,9 @@ fun HomeScreen(
                     WalletCard(
                         name = wallet.name,
                         balance = formatMoney(wallet.balance),
-                        onClick = onOpenWallet
+                        onClick = {
+                            onOpenWallet(wallet.walletId)
+                        }
                     )
                 }
             }
@@ -228,7 +257,7 @@ fun HomeScreen(
 fun OverviewDonutSection(
     incomeAmount: Float,
     expenseAmount: Float,
-    streakDays: Int,
+    //streakDays: Int,
     modifier: Modifier = Modifier,
     chartSize: Dp = 220.dp,
     stroke: Dp = 36.dp
@@ -240,7 +269,7 @@ fun OverviewDonutSection(
     DonutCard(
         incomePercent = incomePercent,
         expensesPercent = expensesPercent,
-        streakDays = streakDays,
+       // streakDays = streakDays,
         chartSize = chartSize,
         stroke = stroke,
         modifier = modifier
@@ -258,7 +287,7 @@ fun DonutCard(
     modifier: Modifier = Modifier,
     incomePercent: Float,
     expensesPercent: Float,
-    streakDays: Int,
+   // streakDays: Int,
     chartSize: Dp = 220.dp,
     stroke: Dp = 36.dp
 ) {
@@ -279,32 +308,33 @@ fun DonutCard(
                 stroke = stroke
             )
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    "Streak",
-                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Filled.LocalFireDepartment,
-                        contentDescription = "Streak",
-                        tint = Orange,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        "$streakDays days",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontFamily = PlusJakartaSans,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = Orange
-                    )
-                }
-            }
+            // Streak (pending feature)
+//            Column(
+//                horizontalAlignment = Alignment.CenterHorizontally
+//            ) {
+//                Text(
+//                    "Streak",
+//                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans),
+//                    color = MaterialTheme.colorScheme.onSurfaceVariant
+//                )
+//                Row(verticalAlignment = Alignment.CenterVertically) {
+//                    Icon(
+//                        imageVector = Icons.Filled.LocalFireDepartment,
+//                        contentDescription = "Streak",
+//                        tint = Orange,
+//                        modifier = Modifier.size(24.dp)
+//                    )
+//                    Spacer(Modifier.width(6.dp))
+//                    Text(
+//                        "$streakDays days",
+//                        style = MaterialTheme.typography.titleLarge.copy(
+//                            fontFamily = PlusJakartaSans,
+//                            fontWeight = FontWeight.Bold
+//                        ),
+//                        color = Orange
+//                    )
+//                }
+//            }
         }
     }
 }
@@ -318,13 +348,30 @@ fun IncomeExpenseDonut(
     val inc = incomePercent.coerceIn(0f, 1f)
     val exp = expensesPercent.coerceIn(0f, 1f)
 
-    DonutChart(
-        slices = listOf(
-            DonutSlice(percent = inc, color = GreenIncome, label = "Income"),
-            DonutSlice(percent = exp, color = RedExpense,  label = "Expenses")
-        ),
-        stroke = stroke
-    )
+    val isEmpty = inc == 0f && exp == 0f
+
+    if (isEmpty) {
+        // Show full gray donut when no data
+        DonutChart(
+            slices = listOf(
+                DonutSlice(
+                    percent = 1f,
+                    color = Color.LightGray.copy(alpha = 0.4f),
+                    label = "Empty"
+                )
+            ),
+            stroke = stroke,
+            minLabelPercent = 101
+        )
+    } else {
+        DonutChart(
+            slices = listOf(
+                DonutSlice(percent = inc, color = GreenIncome, label = "Income"),
+                DonutSlice(percent = exp, color = RedExpense,  label = "Expenses")
+            ),
+            stroke = stroke
+        )
+    }
 }
 
 @Composable
@@ -414,36 +461,101 @@ private fun DrawScope.drawPercentLabelOnRing(
         nc.drawText(label, x, textY, paint)
     }
 }
+
 @Composable
 private fun NetBalanceCard(
     amount: String,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(16.dp)
-    val bg = DarkBlue
+
+    val infiniteTransition = rememberInfiniteTransition(label = "card_anim")
+
+    // Subtle breathing animation
+    val scale by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.015f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2500, easing = EaseInOut),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "breathing"
+    )
+
+    // Shimmer animation
+    val shimmerTranslate by infiniteTransition.animateFloat(
+        initialValue = -1200f,   // far left off screen
+        targetValue = 1200f,     // far right off screen
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = 4000,
+                easing = LinearEasing
+            ),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer_translate"
+    )
+
+    val backgroundGradient = Brush.linearGradient(
+        colors = listOf(
+            Color(0xFF1E2A3A),
+            Color(0xFF2C3E50),
+            Color(0xFF5D7FA3)
+        )
+    )
+
+    val shimmerBrush = Brush.linearGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color.White.copy(alpha = 0.15f),
+            Color.Transparent
+        ),
+        start = Offset(shimmerTranslate, shimmerTranslate),
+        end = Offset(shimmerTranslate + 300f, shimmerTranslate + 300f)
+    )
 
     Surface(
-        modifier = modifier.heightIn(min = 110.dp),
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .heightIn(min = 110.dp)
+            .shadow(
+                elevation = 14.dp,
+                shape = shape,
+                ambientColor = Color(0xFF3A86FF),
+                spotColor = Color(0xFF3A86FF)
+            ),
         shape = shape,
-        color = bg,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, Color.DarkGray)
+        color = Color.Transparent,
+        border = BorderStroke(
+            1.dp,
+            Color.White.copy(alpha = 0.15f)
+        )
     ) {
-        Box(Modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .background(backgroundGradient)
+                .fillMaxWidth()
+        ) {
+
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    "Net Balance",
+                    text = "Net Balance",
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontFamily = PlusJakartaSans
                     ),
-                    color = Color.White
+                    color = Color.White.copy(alpha = 0.9f)
                 )
-                Spacer(modifier = Modifier.height(5.dp))
+
+                Spacer(modifier = Modifier.height(4.dp))
+
                 Text(
-                    amount,
+                    text = amount,
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontFamily = PlusJakartaSans,
                         fontWeight = FontWeight.ExtraBold
@@ -451,6 +563,13 @@ private fun NetBalanceCard(
                     color = Color.White
                 )
             }
+
+            // Shimmer overlay
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(shimmerBrush)
+            )
         }
     }
 }
@@ -511,6 +630,15 @@ fun BalanceTrendCard(
     stepsY: Int = 4,
     lineColor: Color = MaterialTheme.colorScheme.primary,
     currency: String = "₱"
+
+//    data: List<BalancePoint>,
+//    selectedPeriod: TrendPeriod,
+//    onPeriodChange: (TrendPeriod) -> Unit,
+//    modifier: Modifier = Modifier,
+//    height: Dp = 240.dp,
+//    stepsY: Int = 4,
+//    lineColor: Color = MaterialTheme.colorScheme.primary,
+//    currency: String = "₱"
 ) {
     var selectedPeriod by remember { mutableStateOf(TrendPeriod.MONTHLY) }
 
@@ -529,8 +657,16 @@ fun BalanceTrendCard(
     val popupText = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
 
     // Map to points
-    val points = data.mapIndexed { i, bp -> Point(i.toFloat(), bp.balance) }
-    val yMax = (points.maxOfOrNull { it.y } ?: 0f)
+    //val points = data.mapIndexed { i, bp -> Point(i.toFloat(), bp.balance) }
+
+    val points = remember(data) {
+        data.mapIndexed { i, bp -> Point(i.toFloat(), bp.balance) }
+    }
+
+   // val yMax = (points.maxOfOrNull { it.y } ?: 0f)
+
+    val yMax = remember(points) { points.maxOfOrNull { it.y } ?: 0f }
+
     val yMin = (points.minOfOrNull { it.y } ?: 0f)
     val yRange = (yMax - yMin).takeIf { it > 0f } ?: 1f
 
@@ -607,6 +743,29 @@ fun BalanceTrendCard(
             PeriodChip("Weekly", selectedPeriod == TrendPeriod.WEEKLY) { selectedPeriod = TrendPeriod.WEEKLY }
             PeriodChip("Monthly", selectedPeriod == TrendPeriod.MONTHLY) { selectedPeriod = TrendPeriod.MONTHLY }
             PeriodChip("Yearly", selectedPeriod == TrendPeriod.YEARLY) { selectedPeriod = TrendPeriod.YEARLY }
+
+
+//            PeriodChip(
+//                label = "Weekly",
+//                selected = selectedPeriod == TrendPeriod.WEEKLY
+//            ) {
+//                onPeriodChange(TrendPeriod.WEEKLY)
+//            }
+//
+//            PeriodChip(
+//                label = "Monthly",
+//                selected = selectedPeriod == TrendPeriod.MONTHLY
+//            ) {
+//                onPeriodChange(TrendPeriod.MONTHLY)
+//            }
+//
+//            PeriodChip(
+//                label = "Yearly",
+//                selected = selectedPeriod == TrendPeriod.YEARLY
+//            ) {
+//                onPeriodChange(TrendPeriod.YEARLY)
+//            }
+//
         }
 
         Spacer(Modifier.height(8.dp))
@@ -857,6 +1016,7 @@ fun NotificationsSheet(
     }
 }
 
+// Pending feature
 data class AppNotification(
     val id: String,
     val title: String,
@@ -865,6 +1025,7 @@ data class AppNotification(
     val read: Boolean = false
 )
 
+// Pending feature
 private fun sampleNotifications() = listOf(
     AppNotification("1", "Budget nearly reached", "Groceries is at 92% of its limit.", "2h ago", true),
     AppNotification("2", "Recurring reminder", "Don’t forget to log today’s transactions.", "Today 7:00 PM"),

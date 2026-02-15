@@ -50,45 +50,46 @@ import com.example.centinel.ui.theme.PlusJakartaSans
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.outlined.Flight
-import androidx.compose.material.icons.outlined.ShoppingCart
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.max
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.model.view.BudgetDetailsView
 import com.example.centinel.ui.theme.GrayBarBg
 import com.example.centinel.ui.theme.PastelPurpleBar
-
-data class BudgetUi(
-    val id: Int,
-    val icon: ImageVector,
-    val name: String,
-    val spent: Float,
-    val limit: Float,
-    val recurrence: String
-)
+import com.example.centinel.util.CategoryIconMapper
+import com.example.centinel.viewmodel.BudgetViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BudgetsScreen(
-    onCreateBudget: () -> Unit = {},
-    onOpenBudget: () -> Unit = {}
+    onCreateBudget: () -> Unit,
+    onOpenBudget: (Long) -> Unit,
+    viewModel: BudgetViewModel = hiltViewModel()
 ) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
-    val budgets = remember {
-        mutableStateListOf(
-            BudgetUi(1, Icons.Outlined.AttachMoney, "Utilities", 1800f, 2500f, "Monthly"),
-            BudgetUi(2, Icons.Outlined.ShoppingCart, "Groceries", 1200f, 3000f, "Monthly"),
-            BudgetUi(3, Icons.Outlined.Restaurant, "Dining Out", 950f, 2000f, "Monthly"),
-            BudgetUi(4, Icons.Outlined.FitnessCenter, "Health & Fitness", 1600f, 2500f, "Monthly"),
-            BudgetUi(5, Icons.Outlined.Flight, "Travel Fund", 4200f, 10000f, "Yearly")
-        )
+    val state by viewModel.state.collectAsState()
+
+    var budgetToDelete by remember { mutableStateOf<BudgetDetailsView?>(null) }
+    var search by rememberSaveable { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        viewModel.observeCategories()
     }
 
-    var budgetToDelete by remember { mutableStateOf<BudgetUi?>(null) }
+    LaunchedEffect(state.budgets) {
+        viewModel.refreshAllBudgetProgress()
+    }
+
+    // Drafts search filter
+    val budgets = state.budgets.filter {
+        it.budgetName.contains(search, ignoreCase = true)
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -98,7 +99,7 @@ fun BudgetsScreen(
                 title = { Text("", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
 
-                    var search by rememberSaveable { mutableStateOf("") }
+                  //  var search by rememberSaveable { mutableStateOf("") }
 
                     SearchWithExternalFilter(
                         query = search,
@@ -136,25 +137,29 @@ fun BudgetsScreen(
                 ) {
 
                     item {
-
                         Spacer(Modifier.height(24.dp))
                         SectionTitle("All Budgets")
                     }
 
                     items(
                         items = budgets,
-                        key = { it.id }
+                        key = { it.budgetId }
                     ) { budget ->
+
+                        val progress = state.budgetProgress[budget.budgetId]
+
                         SwipeToDeleteCard(
                             onRequestDelete = { budgetToDelete = budget }
                         ) {
                             BudgetItemCard(
-                                icon = budget.icon,
-                                name = budget.name,
-                                recurrence = budget.recurrence,
-                                spent = budget.spent,
-                                limit = budget.limit,
-                                onClick = onOpenBudget
+                                icon = CategoryIconMapper.fromKey(budget.categoryIcon),
+                                name = budget.budgetName,
+                                recurrence = budget.recurrence.name,
+                                spent = progress?.spent?.toFloat() ?: 0f,
+                                limit = budget.amountLimit.toFloat(),
+                                onClick = {
+                                    onOpenBudget(budget.budgetId)
+                                }
                             )
                         }
                     }
@@ -164,6 +169,9 @@ fun BudgetsScreen(
                             label = "Create Budget",
                             onClick = onCreateBudget
                         )
+                    }
+
+                    item {
                         Spacer(Modifier.height(72.dp))
                     }
 
@@ -174,7 +182,7 @@ fun BudgetsScreen(
                         title = "Do you want to delete this budget?",
                         message = "This action cannot be undone. Transactions associated with this budget will not be affected.",
                         onConfirm = {
-                            budgets.remove(budget)
+                            viewModel.deleteBudget(budget.budgetId)
                             budgetToDelete = null
                         },
                         onDismiss = {
@@ -198,7 +206,7 @@ fun BudgetItemCard(
     onClick: () -> Unit = {}
 ) {
     val outline = Color.DarkGray
-    val percent = (spent / limit).coerceIn(0f, 1f)
+    val percent = if (limit > 0f) spent / limit else 0f
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -263,9 +271,13 @@ fun BudgetItemCard(
 
 @Composable
 fun BudgetProgressBar(percent: Float) {
-    val p = percent.coerceIn(0f, 1f)
     val barBg = GrayBarBg
-    val barFill = PastelPurpleBar
+
+    val displayPercent = (percent * 100).toInt()
+    val clamped = percent.coerceIn(0f, 1f)   // for width only
+
+    val isOverspent = percent > 1f
+    val barFill = if (isOverspent) Color.Red else PastelPurpleBar
 
     BoxWithConstraints(
         modifier = Modifier
@@ -275,7 +287,7 @@ fun BudgetProgressBar(percent: Float) {
             .background(barBg)
     ) {
         val minFill = 36.dp
-        val fillWidth = max(minFill, maxWidth * p)
+        val fillWidth = max(minFill, maxWidth * clamped)
 
         // Filled part
         Box(
@@ -287,7 +299,7 @@ fun BudgetProgressBar(percent: Float) {
         ) {
 
             Text(
-                text = "${(p * 100).toInt()}%",
+                text = "$displayPercent%",
                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = PlusJakartaSans),
                 color = Color.White,
                 modifier = Modifier

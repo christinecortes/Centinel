@@ -12,8 +12,9 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -24,42 +25,34 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.centinel.ui.theme.GreenIncome
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.model.entity.Transaction
 import com.example.centinel.ui.theme.GreenIncomeAmount
 import com.example.centinel.ui.theme.PlusJakartaSans
-import com.example.centinel.ui.theme.RedExpense
 import com.example.centinel.ui.theme.RedExpenseAmount
 import com.example.centinel.ui.theme.YellowTransferAmount
+import com.example.centinel.util.Formatter
+import com.example.centinel.viewmodel.WalletViewModel
+import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WalletTransactionsScreen(
+    walletId: Long,
     onBack: () -> Unit,
-    walletName: String = "GCash",
     onUpdateWallet: () -> Unit,
-    onOpenTransaction: () -> Unit = {}
+    onOpenTransaction: (Long) -> Unit,
+    viewModel: WalletViewModel = hiltViewModel()
 ) {
-    val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+    val state by viewModel.state.collectAsState()
 
-    val transactions = remember {
-        mutableStateListOf(
-            TransactionUi(1, RedExpense, "17 September 2025", "Coffee", 105f, TransactionType.EXPENSE),
-            TransactionUi(2, RedExpense, "16 September 2025", "Lunch", 280f, TransactionType.EXPENSE),
-            TransactionUi(3, GreenIncome, "15 September 2025", "Salary", 15000f, TransactionType.INCOME),
-            TransactionUi(4, YellowTransferAmount, "14 September 2025", "Payroll → GCash", 5000f, TransactionType.TRANSFER),
-            TransactionUi(5, RedExpense, "13 September 2025", "Groceries", 1350f, TransactionType.EXPENSE),
-            TransactionUi(6, YellowTransferAmount, "12 September 2025", "GCash → Cash", 2000f, TransactionType.TRANSFER),
-            TransactionUi(7, GreenIncome, "11 September 2025", "Freelance Payment", 8500f, TransactionType.INCOME),
-            TransactionUi(8, RedExpense, "10 September 2025", "Netflix Subscription", 499f, TransactionType.EXPENSE),
-            TransactionUi(9, RedExpense, "09 September 2025", "Jeepney Fare", 40f, TransactionType.EXPENSE),
-            TransactionUi(10, YellowTransferAmount, "08 September 2025", "Savings Deposit", 3000f, TransactionType.TRANSFER),
-            TransactionUi(11, GreenIncome, "07 September 2025", "Side Hustle", 1800f, TransactionType.INCOME),
-            TransactionUi(12, RedExpense, "06 September 2025", "Milk Tea", 120f, TransactionType.EXPENSE),
-            TransactionUi(13, RedExpense, "05 September 2025", "Electric Bill", 2100f, TransactionType.EXPENSE)
-        )
+    LaunchedEffect(walletId) {
+        viewModel.loadWalletWithTransactions(walletId)
     }
 
-    var transactionToDelete by remember { mutableStateOf<TransactionUi?>(null) }
+    val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+
+    var transactionToDelete by remember { mutableStateOf<Transaction?>(null) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -101,12 +94,12 @@ fun WalletTransactionsScreen(
 
                     item {
                         Spacer(Modifier.height(16.dp))
-                        SectionTitle("$walletName History")
+                        SectionTitle("${state.selectedWallet?.name} History")
                     }
 
                     items(
-                        items = transactions,
-                        key = { it.id }
+                        items = state.transactions,
+                        key = { it.transactionId }
                     ) { tx ->
 
                         SwipeToDeleteCard(
@@ -115,12 +108,12 @@ fun WalletTransactionsScreen(
                             }
                         ) {
                             TransactionHistoryCard(
-                                accent = tx.accent,
-                                date = tx.labelTop,
-                                title = tx.title,
+                                accent = Formatter.accent(tx.transactionType),
+                                date = Formatter.fullDate(tx.dateTime),
+                                title = tx.name,
                                 amount = tx.amount,
-                                type = tx.type,
-                                onClick = onOpenTransaction
+                                type = tx.transactionType,
+                                onClick = { onOpenTransaction(tx.transactionId) }
                             )
                         }
                     }
@@ -139,7 +132,7 @@ fun WalletTransactionsScreen(
                         title = "Do you want to delete this transaction?",
                         message = "This action will remove the transaction and cannot be undone.",
                         onConfirm = {
-                            transactions.remove(tx)
+                            viewModel.deleteTransaction(tx)
                             transactionToDelete = null
                         },
                         onDismiss = {
@@ -195,7 +188,7 @@ fun TransactionHistoryCard(
     accent: Color,
     date: String,
     title: String,
-    amount: Float,
+    amount: BigDecimal?,
     type: TransactionType,
     onClick: () -> Unit = {}
 ) {

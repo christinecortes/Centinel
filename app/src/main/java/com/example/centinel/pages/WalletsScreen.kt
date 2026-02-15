@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -44,37 +45,33 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.model.entity.Wallet
+import com.example.centinel.model.view.WalletDetailsView
 import com.example.centinel.ui.theme.Blue
 import com.example.centinel.ui.theme.BlueWallet
 import com.example.centinel.ui.theme.DarkBlue
 import com.example.centinel.ui.theme.PlusJakartaSans
-
-data class WalletUi(
-    val id: Int,
-    val name: String,
-    val balance: Float
-)
+import com.example.centinel.viewmodel.WalletState
+import com.example.centinel.viewmodel.WalletViewModel
+import java.math.BigDecimal
+import java.text.DecimalFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WalletsScreen(
     onBack: () -> Unit,
     onCreateWallet: () -> Unit,
-    onOpenWallet: () -> Unit
+    onOpenWallet: (Long) -> Unit,
+    viewModel: WalletViewModel = hiltViewModel()
 ) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
-    val wallets = remember {
-        mutableStateListOf(
-            WalletUi(1, "Business", 5_422_088f),
-            WalletUi(2, "GCash", 12_400f),
-            WalletUi(3, "Payroll", 2_300f),
-            WalletUi(4, "Savings", 150_000f),
-            WalletUi(5, "Investments", 1_250_000f)
-        )
-    }
+    val state by viewModel.state.collectAsState()
 
-    var walletToDelete by remember { mutableStateOf<WalletUi?>(null) }
+    val wallets = state.wallets
+
+    var walletToDelete by remember { mutableStateOf<WalletDetailsView?>(null) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -129,7 +126,7 @@ fun WalletsScreen(
 
                     items(
                         items = wallets,
-                        key = { it.id }
+                        key = { it.walletId }
                     ) { wallet ->
 
                         SwipeToDeleteCard(
@@ -140,7 +137,9 @@ fun WalletsScreen(
                             WalletCard(
                                 name = wallet.name,
                                 balance = formatMoney(wallet.balance),
-                                onClick = onOpenWallet
+                                onClick = {
+                                    onOpenWallet(wallet.walletId)
+                                }
                             )
                         }
                     }
@@ -157,9 +156,9 @@ fun WalletsScreen(
                 walletToDelete?.let { wallet ->
                     SimpleConfirmDeleteDialog(
                         title = "Do you want to delete this wallet?",
-                        message = "Transactions associated with this wallet will also be removed. This action cannot be undone.",
+                        message = "Transactions and templates associated with this wallet will also be removed. This action cannot be undone.",
                         onConfirm = {
-                            wallets.remove(wallet)
+                            viewModel.deleteWallet(wallet.walletId)
                             walletToDelete = null
                         },
                         onDismiss = {
@@ -172,6 +171,12 @@ fun WalletsScreen(
     }
 }
 
+fun formatMoney(amount: BigDecimal?): String {
+    val safeAmount = amount ?: BigDecimal.ZERO
+    val formatter = DecimalFormat("#,##0.00")
+    return formatter.format(safeAmount)
+}
+
 @Composable
 fun WalletCard(
     name: String,
@@ -180,7 +185,7 @@ fun WalletCard(
     onClick: () -> Unit = {},
     cardHeight: Dp = 64.dp
 ) {
-    val outline = Color.Gray
+    val outline = Color.DarkGray
     val accentBlue = BlueWallet
     val corner = 14.dp
 

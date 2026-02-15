@@ -18,13 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.DirectionsCar
-import androidx.compose.material.icons.outlined.Flight
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LocalMall
-import androidx.compose.material.icons.outlined.LocalOffer
-import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,10 +28,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,41 +40,34 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.model.TransactionType
+import com.example.centinel.model.entity.Category
 import com.example.centinel.ui.theme.PlusJakartaSans
-
-data class CategoryUi(
-    val id: Int,
-    val icon: ImageVector,
-    val name: String,
-    val isExpense: Boolean
-)
+import com.example.centinel.util.CategoryIconMapper
+import com.example.centinel.viewmodel.CategoryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoriesScreen(
     onBack: () -> Unit,
     onCreateCategory: () -> Unit,
-    onOpenCategory: (String) -> Unit = {}
+    onOpenCategory: (Long) -> Unit,
+    viewModel: CategoryViewModel = hiltViewModel()
 ) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
-    //mock data for now
-    val categories = remember {
-        mutableStateListOf(
-            CategoryUi(1, Icons.Outlined.LocalMall, "Clothes", true),
-            CategoryUi(2, Icons.Outlined.Restaurant, "Food", true),
-            CategoryUi(3, Icons.Outlined.Category, "Groceries", true),
-            CategoryUi(4, Icons.Outlined.Home, "Rent", true),
-            CategoryUi(5, Icons.Outlined.Flight, "Travel", true),
-            CategoryUi(6, Icons.Outlined.LocalOffer, "Wants", true),
-            CategoryUi(7, Icons.Outlined.Category, "Salary", false),
-            CategoryUi(8, Icons.Outlined.DirectionsCar, "Side Hustle", false)
-        )
-    }
+    val state by viewModel.state.collectAsState()
 
     var isExpense by remember { mutableStateOf(true) }
+    var categoryToDelete by remember { mutableStateOf<Category?>(null) }
 
-    var categoryToDelete by remember { mutableStateOf<CategoryUi?>(null) }
+    val filteredCategories = state.categories.filter {
+        if (isExpense)
+            it.transactionType == TransactionType.EXPENSE
+        else
+            it.transactionType == TransactionType.INCOME
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -145,8 +131,8 @@ fun CategoriesScreen(
                     }
 
                     items(
-                        items = categories.filter { it.isExpense == isExpense },
-                        key = { it.id }
+                        items = filteredCategories,
+                        key = { it.categoryId }
                     ) { category ->
 
                         SwipeToDeleteCard(
@@ -155,10 +141,10 @@ fun CategoriesScreen(
                             }
                         ) {
                             CategoryCard(
-                                icon = category.icon,
+                                icon = CategoryIconMapper.fromKey(category.icon),
                                 name = category.name
                             ) {
-                                onOpenCategory(category.name)
+                                onOpenCategory(category.categoryId)
                             }
                         }
                     }
@@ -175,9 +161,9 @@ fun CategoriesScreen(
                 categoryToDelete?.let { category ->
                     SimpleConfirmDeleteDialog(
                         title = "Do you want to delete this category?",
-                        message = "This action cannot be undone. Transactions using this category will be moved to 'Other'.",
+                        message = viewModel.getDeleteMessage(category.transactionType),
                         onConfirm = {
-                            categories.remove(category)
+                            viewModel.deleteCategory(category.categoryId)
                             categoryToDelete = null
                         },
                         onDismiss = {

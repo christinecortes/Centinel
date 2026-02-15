@@ -26,7 +26,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.CenterFocusWeak
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -55,6 +54,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -69,8 +69,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.model.CategorySelectUi
+import com.example.centinel.model.DropdownOption
 import com.example.centinel.ui.theme.Blue
 import com.example.centinel.ui.theme.PlusJakartaSans
+import com.example.centinel.viewmodel.TransactionViewModel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -81,25 +85,31 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun CreateTransactionScreen(
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    viewModel: TransactionViewModel = hiltViewModel()
 ) {
-
-    var template by rememberSaveable { mutableStateOf<String?>(null) }
-    var date by rememberSaveable { mutableStateOf(LocalDate.now()) }
-    var time by rememberSaveable { mutableStateOf(LocalTime.now()) }
-    var name by rememberSaveable { mutableStateOf("") }
-    var category by rememberSaveable { mutableStateOf<String?>(null) }
-    var wallet by rememberSaveable { mutableStateOf<String?>(null) }
-    var amount by rememberSaveable { mutableStateOf("") }
-    var note by rememberSaveable { mutableStateOf("") }
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
-    //if transfer is the transactiontype
-    var transactionType by rememberSaveable { mutableStateOf(TransactionType.EXPENSE) }
-    var fromWallet by rememberSaveable { mutableStateOf<String?>(null) }
-    var toWallet by rememberSaveable { mutableStateOf<String?>(null) }
-    var transferFee by rememberSaveable { mutableStateOf("") }
+    val state by viewModel.state.collectAsState()
+
+    var showCategorySheet by rememberSaveable { mutableStateOf(false) }
+
+    // Navigation effect after save
+    LaunchedEffect(state.isSaved) {
+        if (state.isSaved) {
+            viewModel.clearFlags()
+            onBack()
+        }
+    }
+
+    // Load dropdown data
+    LaunchedEffect(Unit) {
+        viewModel.observeWallets()
+        viewModel.observeCategories()
+        viewModel.observeTemplates()
+    }
+
+    var selectedTemplateId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -137,30 +147,39 @@ fun CreateTransactionScreen(
                 Spacer(Modifier.height(16.dp))
 
                 TopBoxLabel(label = "Apply template")
+
                 InputDropdownCard(
                     label = "Template",
-                    selected = template,
-                    onSelectedChange = { template = it },
-                    options = listOf("Biweekly Salary", "Taho", "Spotify"),
+                    selectedId = selectedTemplateId,
+                    options = state.templates.map {
+                        DropdownOption(it.templateId, it.templateName)
+                    },
+                    onSelectedChange = { id ->
+                        selectedTemplateId = id
+                        viewModel.applyTemplate(id)
+                    },
                     placeholder = "Choose a template"
                 )
 
                 TopBoxLabel(label = "Details")
 
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Box(Modifier.weight(1f)) {
                         InputDateCard(
                             label = "Date",
-                            value = date,
-                            onValueChange = { date = it },
+                            value = state.date,
+                            onValueChange = viewModel::onDateChange,
                             placeholder = "Select a date"
                         )
                     }
                     Box(Modifier.weight(1f)) {
                         InputTimeCard(
                             label = "Time",
-                            value = time,
-                            onValueChange = { time = it },
+                            value = state.time,
+                            onValueChange = viewModel::onTimeChange,
                             placeholder = "Select a time",
                             is24Hour = false
                         )
@@ -169,74 +188,90 @@ fun CreateTransactionScreen(
 
                 InputCard(
                     label = "Name",
-                    value = name,
-                    onValueChange = { name = it },
-                    placeholder = "My Transaction"
+                    value = state.name,
+                    onValueChange = viewModel::onNameChange,
+                    placeholder = "My Transaction",
+                    error = state.nameError
                 )
 
-                var showCategorySheet by remember { mutableStateOf(false) }
+                // Category
+                val categoryLabel =
+                    if (state.transactionType == TransactionType.TRANSFER) {
+                        "Transfer"
+                    } else {
+                        state.categories
+                            .firstOrNull { it.id == state.categoryId }
+                            ?.name ?: "Select category"
+                    }
 
                 CategoryInputCard(
-                    name = category ?: "Select category",
+                    name = categoryLabel,
+                    error = state.categoryError,
                     onClick = { showCategorySheet = true }
                 )
 
                 if (showCategorySheet) {
                     CategoryPickerBottomSheet(
+                        categories = state.categories,
                         expenseOnly = false,
-                        onDismiss = {
+                        onDismiss = { showCategorySheet = false },
+                        onCategorySelected = { categoryId ->
+                            viewModel.onCategorySelected(categoryId)
                             showCategorySheet = false
                         },
-                        onCategorySelected = { categoryName ->
-                            category = categoryName
-                            transactionType = when (categoryName) {
-                                "Transfer" -> TransactionType.TRANSFER
-                                "Income"   -> TransactionType.INCOME
-                                else       -> TransactionType.EXPENSE
-                            }
+                        onTransferSelected = {
+                            viewModel.onTransferSelected()
                             showCategorySheet = false
                         }
                     )
                 }
 
-                if (transactionType == TransactionType.TRANSFER) {
+                if (state.transactionType == TransactionType.TRANSFER) {
 
                     InputDropdownCard(
                         label = "From Wallet",
-                        selected = fromWallet,
-                        onSelectedChange = { fromWallet = it },
-                        options = listOf("GCash", "Payroll", "Cash", "Business"),
-                        placeholder = "Select source wallet"
+                        selectedId = state.walletId,
+                        options = state.wallets.map {
+                            DropdownOption(it.id, it.name)
+                        },
+                        onSelectedChange = viewModel::onWalletChange,
+                        placeholder = "Select source wallet",
+                        error = state.walletError
                     )
 
                     InputDropdownCard(
                         label = "To Wallet",
-                        selected = toWallet,
-                        onSelectedChange = { toWallet = it },
-                        options = listOf("GCash", "Payroll", "Cash", "Business"),
-                        placeholder = "Select destination wallet"
+                        selectedId = state.targetWalletId,
+                        options = state.wallets.map {
+                            DropdownOption(it.id, it.name)
+                        },
+                        onSelectedChange = viewModel::onTargetWalletChange,
+                        placeholder = "Select destination wallet",
+                        error = state.targetWalletError
                     )
 
                     InputNumberCard(
                         label = "Amount",
-                        value = amount,
-                        onValueChange = { amount = it },
-                        placeholder = "₱0.00"
+                        value = state.amountInput,
+                        onValueChange = viewModel::onAmountChange,
+                        placeholder = "₱0.00",
+                        error = state.amountError
                     )
 
                     TopBoxLabel(label = "Optional")
 
                     InputNumberCard(
                         label = "Transfer Fee",
-                        value = transferFee,
-                        onValueChange = { transferFee = it },
-                        placeholder = "₱0.00"
+                        value = state.transferFeeInput,
+                        onValueChange = viewModel::onTransferFeeChange,
+                        placeholder = "₱0.00",
+                        error = state.transferFeeError
                     )
 
                     InputCard(
                         label = "Note",
-                        value = note,
-                        onValueChange = { note = it },
+                        value = state.note,
+                        onValueChange = viewModel::onNoteChange,
                         placeholder = "Write additional note"
                     )
 
@@ -244,30 +279,38 @@ fun CreateTransactionScreen(
 
                     InputDropdownCard(
                         label = "Wallet",
-                        selected = wallet,
-                        onSelectedChange = { wallet = it },
-                        options = listOf("GCash", "Payroll", "Cash", "Business"),
-                        placeholder = "Select a wallet"
+                        selectedId = state.walletId,
+                        options = state.wallets.map {
+                            DropdownOption(it.id, it.name)
+                        },
+                        onSelectedChange = viewModel::onWalletChange,
+                        placeholder = "Select a wallet",
+                        error = state.walletError
                     )
 
                     InputNumberCard(
                         label = "Amount",
-                        value = amount,
-                        onValueChange = { amount = it },
-                        placeholder = "₱0.00"
+                        value = state.amountInput,
+                        onValueChange = viewModel::onAmountChange,
+                        placeholder = "₱0.00",
+                        error = state.amountError
                     )
 
                     TopBoxLabel(label = "Optional")
 
                     InputCard(
                         label = "Note",
-                        value = note,
-                        onValueChange = { note = it },
+                        value = state.note,
+                        onValueChange = viewModel::onNoteChange,
                         placeholder = "Write additional note"
                     )
-
                 }
-                SaveButton(onClick = onSave)
+
+                SaveButton(
+                    onClick = {
+                        viewModel.saveTransaction()
+                    }
+                )
                 Spacer(Modifier.height(32.dp))
             }
         }
@@ -278,55 +321,66 @@ fun CreateTransactionScreen(
 fun CategoryInputCard(
     name: String,
     placeholder: String = "Select category",
+    error: String? = null,
     onClick: () -> Unit
 ) {
     val isPlaceholder = name == placeholder
 
-    OutlinedCard(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = BorderStroke(1.dp, Color.DarkGray),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(70.dp)
-            .clickable { onClick() }
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .padding(18.dp, 12.dp)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = "Category",
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
-                )
-            )
 
-            Text(
-                text = name,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isPlaceholder)
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
-                    else
-                        MaterialTheme.colorScheme.onSurface
+        OutlinedCard(
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            border = BorderStroke(1.dp, Color.DarkGray),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(70.dp)
+                .clickable { onClick() }
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(18.dp, 12.dp)
+                    .fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Category",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 )
-            )
+
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isPlaceholder)
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                        else
+                            MaterialTheme.colorScheme.onSurface
+                    )
+                )
+            }
         }
+
+        InputErrorText(error = error)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryPickerBottomSheet(
+    categories: List<CategorySelectUi>,
     expenseOnly: Boolean = false,
     onDismiss: () -> Unit,
-    onCategorySelected: (String) -> Unit
+    onCategorySelected: (Long) -> Unit,
+    onTransferSelected: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
@@ -344,9 +398,14 @@ fun CategoryPickerBottomSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             CategoryPickerContent(
+                categories = categories,
                 expenseOnly = expenseOnly,
-                onCategorySelected = {
-                    onCategorySelected(it)
+                onTransferSelected = {
+                    onTransferSelected()
+                    onDismiss()
+                },
+                onCategorySelected = { categoryId ->
+                    onCategorySelected(categoryId)
                     onDismiss()
                 }
             )
@@ -388,9 +447,11 @@ fun TransferType(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryPickerContent(
-    modifier: Modifier = Modifier,
+    categories: List<CategorySelectUi>,
     expenseOnly: Boolean = false,
-    onCategorySelected: (String) -> Unit
+    onCategorySelected: (Long) -> Unit,
+    onTransferSelected: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var isExpense by remember { mutableStateOf(true) }
     var isTransfer by remember { mutableStateOf(false) }
@@ -402,27 +463,13 @@ fun CategoryPickerContent(
         }
     }
 
-    val categories = remember {
-        listOf(
-            CategoryUi(1, Icons.Outlined.LocalMall, "Clothes", true),
-            CategoryUi(2, Icons.Outlined.Restaurant, "Food", true),
-            CategoryUi(3, Icons.Outlined.Category, "Groceries", true),
-            CategoryUi(4, Icons.Outlined.Home, "Rent", true),
-            CategoryUi(5, Icons.Outlined.Flight, "Travel", true),
-            CategoryUi(6, Icons.Outlined.LocalOffer, "Wants", true),
-            CategoryUi(7, Icons.Outlined.Category, "Salary", false),
-            CategoryUi(8, Icons.Outlined.DirectionsCar, "Side Hustle", false),
-            CategoryUi(9, Icons.Outlined.LocalCafe, "Coffee", true),
-            CategoryUi(10, Icons.Outlined.DirectionsBus, "Transportation", true),
-            CategoryUi(11, Icons.Outlined.FitnessCenter, "Health & Fitness", true),
-            CategoryUi(12, Icons.Outlined.MedicalServices, "Medical", true),
-            CategoryUi(13, Icons.Outlined.School, "Education", true),
-            CategoryUi(14, Icons.Outlined.Subscriptions, "Subscriptions", true),
-            CategoryUi(15, Icons.Outlined.PhoneAndroid, "Mobile Load", true),
-            CategoryUi(16, Icons.Outlined.AttachMoney, "Allowance", false),
-            CategoryUi(17, Icons.Outlined.WorkOutline, "Freelance", false),
-            CategoryUi(18, Icons.Outlined.TrendingUp, "Investments", false)
-        )
+    val filteredCategories = remember(categories, isExpense) {
+        categories.filter {
+            it.transactionType == if (isExpense)
+                TransactionType.EXPENSE
+            else
+                TransactionType.INCOME
+        }
     }
 
     LazyColumn(
@@ -434,7 +481,7 @@ fun CategoryPickerContent(
 
         item {
             SectionTitle("Select a category")
-            Spacer(Modifier.height(1.dp))
+            Spacer(Modifier.height(4.dp))
         }
 
         item {
@@ -462,7 +509,7 @@ fun CategoryPickerContent(
                         selected = isTransfer,
                         onClick = {
                             isTransfer = true
-                            onCategorySelected("Transfer")
+                            onTransferSelected()
                         },
                         modifier = Modifier.width(96.dp)
                     )
@@ -471,14 +518,15 @@ fun CategoryPickerContent(
         }
 
         items(
-            items = categories.filter { it.isExpense == isExpense },
+            items = filteredCategories,
             key = { it.id }
         ) { category ->
             CategoryCard(
                 icon = category.icon,
                 name = category.name
             ) {
-                onCategorySelected(category.name)
+                isTransfer = false
+                onCategorySelected(category.id)
             }
         }
 
@@ -674,170 +722,22 @@ fun InputCard(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
-    placeholder: String
-) {
-    OutlinedCard(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, Color.DarkGray),
-        modifier = Modifier.fillMaxWidth().height(70.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(18.dp, 12.dp).fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.SemiBold)
-            )
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                ),
-                modifier = Modifier.fillMaxWidth(),
-                decorationBox = { inner ->
-                    if (value.isEmpty()) {
-                        Text(
-                            placeholder,
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                            )
-                        )
-                    }
-                    inner()
-                }
-            )
-        }
-    }
-}
-
-@Composable
-fun InputDropdownCard(
-    label: String,
-    selected: String?,
-    onSelectedChange: (String) -> Unit,
-    options: List<String>,
     placeholder: String,
-    modifier: Modifier = Modifier
+    error: String? = null
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    val isError = error != null
 
-    Box(modifier) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
         OutlinedCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(70.dp)
-                .clickable { expanded = true },
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
-            border = BorderStroke(1.dp, Color.DarkGray)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontFamily = PlusJakartaSans,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    )
-
-                    Text(
-                        text = selected ?: placeholder,
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontFamily = PlusJakartaSans,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = if (selected == null)
-                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
-                        else
-                            MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1
-                    )
-                }
-
-                Icon(
-                    imageVector = Icons.Outlined.ExpandMore,
-                    contentDescription = "Expand",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.rotate(if (expanded) 180f else 0f)
-                )
-            }
-        }
-
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            shape = RoundedCornerShape(14.dp)
-        ) {
-            options.forEach { option ->
-                val isSelected = option == selected
-
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            option,
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontFamily = PlusJakartaSans,
-                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-                            )
-                        )
-                    },
-                    onClick = {
-                        onSelectedChange(option)
-                        expanded = false
-                    },
-                    trailingIcon = {
-                        if (isSelected) {
-                            Icon(
-                                imageVector = Icons.Outlined.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun InputNumberCard(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    onScanClick: () -> Unit = {}
-) {
-    OutlinedCard(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, Color.DarkGray),
-        modifier = Modifier.fillMaxWidth().height(70.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize().padding(18.dp, 12.dp, 6.dp, 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, Color.DarkGray),
+            modifier = Modifier.fillMaxWidth().height(70.dp)
         ) {
             Column(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier.padding(18.dp, 12.dp).fillMaxSize(),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
@@ -846,12 +746,8 @@ fun InputNumberCard(
                 )
                 BasicTextField(
                     value = value,
-                    onValueChange = { new ->
-                        val filtered = new.filter { it.isDigit() || it == '.' }
-                        if (filtered.count { it == '.' } <= 1) onValueChange(filtered)
-                    },
+                    onValueChange = onValueChange,
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -871,9 +767,321 @@ fun InputNumberCard(
                     }
                 )
             }
-            IconButton(onClick = onScanClick) {
-                Icon(imageVector = Icons.Outlined.CenterFocusWeak, contentDescription = "Scan", tint = MaterialTheme.colorScheme.onSurface)
+        }
+        InputErrorText(error = error)
+    }
+}
+
+@Composable
+fun InputErrorText(
+    error: String?,
+    modifier: Modifier = Modifier
+) {
+    if (error.isNullOrBlank()) return
+
+    Text(
+        text = error,
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodySmall.copy(
+            fontFamily = PlusJakartaSans
+        ),
+        modifier = modifier.padding(start = 8.dp)
+    )
+}
+
+@Composable
+fun InputDropdownCard(
+    label: String,
+    selected: String?,
+    onSelectedChange: (String) -> Unit,
+    options: List<String>,
+    placeholder: String,
+    error: String? = null,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Box(modifier) {
+            OutlinedCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(70.dp)
+                    .clickable { expanded = true },
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                border = BorderStroke(1.dp, Color.DarkGray)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        verticalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+
+                        Text(
+                            text = selected ?: placeholder,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color = if (selected == null)
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                            else
+                                MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1
+                        )
+                    }
+
+                    Icon(
+                        imageVector = Icons.Outlined.ExpandMore,
+                        contentDescription = "Expand",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.rotate(if (expanded) 180f else 0f)
+                    )
+                }
+            }
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                options.forEach { option ->
+                    val isSelected = option == selected
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                option,
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontFamily = PlusJakartaSans,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                                )
+                            )
+                        },
+                        onClick = {
+                            onSelectedChange(option)
+                            expanded = false
+                        },
+                        trailingIcon = {
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    )
+                }
             }
         }
+        // Reusable error text
+        InputErrorText(error = error)
+    }
+
+}
+
+// ID based input dropdown card (overloaded for now)
+@Composable
+fun InputDropdownCard(
+    label: String,
+    selectedId: Long?,
+    options: List<DropdownOption>,
+    onSelectedChange: (Long) -> Unit,
+    placeholder: String,
+    error: String? = null,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    val selectedLabel = options.firstOrNull { it.id == selectedId }?.label
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Box {
+            OutlinedCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(70.dp)
+                    .clickable { expanded = true },
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                border = BorderStroke(1.dp, Color.DarkGray)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+
+                        Text(
+                            text = selectedLabel ?: placeholder,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color =
+                                if (selectedLabel == null)
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                                else
+                                    MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1
+                        )
+                    }
+
+                    Icon(
+                        imageVector = Icons.Outlined.ExpandMore,
+                        contentDescription = "Expand",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.rotate(if (expanded) 180f else 0f)
+                    )
+                }
+            }
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                options.forEach { option ->
+                    val isSelected = option.id == selectedId
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                option.label,
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontFamily = PlusJakartaSans,
+                                    fontWeight =
+                                        if (isSelected) FontWeight.SemiBold
+                                        else FontWeight.Normal
+                                )
+                            )
+                        },
+                        onClick = {
+                            onSelectedChange(option.id)
+                            expanded = false
+                        },
+                        trailingIcon = {
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    )
+                }
+            }
+        }
+        InputErrorText(error = error)
+    }
+}
+
+@Composable
+fun InputNumberCard(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    error: String? = null,
+    onScanClick: () -> Unit = {}
+) {
+    val isError = error != null
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        OutlinedCard(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, Color.DarkGray),
+            modifier = Modifier.fillMaxWidth().height(70.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxSize().padding(18.dp, 12.dp, 6.dp, 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge.copy(fontFamily = PlusJakartaSans, fontWeight = FontWeight.SemiBold)
+                    )
+                    BasicTextField(
+                        value = value,
+                        onValueChange = { new ->
+                            val filtered = new.filter { it.isDigit() || it == '.' }
+                            if (filtered.count { it == '.' } <= 1) onValueChange(filtered)
+                        },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                        decorationBox = { inner ->
+                            if (value.isEmpty()) {
+                                Text(
+                                    placeholder,
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                                    )
+                                )
+                            }
+                            inner()
+                        }
+                    )
+                }
+                // Camera scanner (pending feature)
+//                IconButton(onClick = onScanClick) {
+//                    Icon(imageVector = Icons.Outlined.CenterFocusWeak, contentDescription = "Scan", tint = MaterialTheme.colorScheme.onSurface)
+//                }
+            }
+        }
+        // Reusable error text
+        InputErrorText(error = error)
     }
 }

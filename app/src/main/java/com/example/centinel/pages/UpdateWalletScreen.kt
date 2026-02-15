@@ -28,8 +28,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -39,20 +40,39 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.centinel.ui.theme.PlusJakartaSans
+import com.example.centinel.viewmodel.WalletViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateWalletScreen(
+    walletId: Long,
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    onDeleted: () -> Unit,
+    viewModel: WalletViewModel = hiltViewModel()
 ) {
-    var wallet by rememberSaveable { mutableStateOf("GCash") }
-    var currency by rememberSaveable { mutableStateOf("PHP") }
-
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+    var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
 
-    var showConfirm by remember { mutableStateOf(false) }
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(walletId) {
+        viewModel.loadWallet(walletId)
+    }
+
+    LaunchedEffect(state.isSaved, state.isDeleted) {
+        when {
+            state.isSaved -> {
+                viewModel.clearSavedFlag()
+                onBack()
+            }
+            state.isDeleted -> {
+                viewModel.clearSavedFlag()
+                onDeleted()
+            }
+        }
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -98,41 +118,46 @@ fun UpdateWalletScreen(
 
                     InputCard(
                         label = "Name",
-                        value = wallet,
-                        onValueChange = { wallet = it },
-                        placeholder = "My Wallet"
+                        value = state.name,
+                        onValueChange = viewModel::onNameChange,
+                        placeholder = "My Wallet",
+                        error = state.nameError
                     )
 
                     InputDropdownCard(
                         label = "Currency",
-                        selected = currency,
-                        onSelectedChange = { currency = it },
-                        options = listOf("PHP", "USD", "EUR", "JPY"),
-                        placeholder = "Select currency"
+                        selected = state.currency,
+                        onSelectedChange = viewModel::onCurrencyChange,
+                        options = listOf("PHP"), // Philippine Peso is only the option for now
+                        placeholder = "Select currency",
+                        error = state.currencyError
                     )
 
                     DeleteCTAButton(
                         text = "Delete Wallet",
-                        onClick = { showConfirm = true }
+                        onClick = { showDeleteConfirm = true }
                     )
 
                     ConfirmDeleteDialog(
-                        visible = showConfirm,
+                        visible = showDeleteConfirm,
                         title = "Do you want to delete this wallet?",
-                        message = "Transactions associated with this wallet will also be removed. This action cannot be undone.",
+                        message = "Transactions and templates associated with this wallet will also be removed. This action cannot be undone.",
                         onConfirm = {
-                            showConfirm = false
+                            showDeleteConfirm = false
+                            viewModel.deleteWallet(walletId)
                         },
-                        onDismiss = { showConfirm = false }
+                        onDismiss = { showDeleteConfirm = false }
                     )
 
-                    SaveButton(onClick = onSave)
+                    SaveButton(
+                        onClick = {
+                            viewModel.updateWallet(walletId)
+                        }
+                    )
 
                     Spacer(Modifier.height(32.dp))
-
                 }
             }
-
         }
     }
 }

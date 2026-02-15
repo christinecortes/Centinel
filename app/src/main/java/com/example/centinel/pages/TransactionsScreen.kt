@@ -1,6 +1,5 @@
 package com.example.centinel.pages
 
-import android.R.attr.type
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,66 +38,54 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.centinel.model.TransactionType
-import com.example.centinel.ui.theme.GreenIncome
+import com.example.centinel.model.view.TransactionDetailsView
 import com.example.centinel.ui.theme.GreenIncomeAmount
 import com.example.centinel.ui.theme.PlusJakartaSans
-import com.example.centinel.ui.theme.RedExpense
 import com.example.centinel.ui.theme.RedExpenseAmount
-import com.example.centinel.ui.theme.YellowTransfer
 import com.example.centinel.ui.theme.YellowTransferAmount
-
-data class TransactionUi(
-    val id: Int,
-    val accent: Color,
-    val labelTop: String,
-    val title: String,
-    val amount: Float,
-    val type: TransactionType
-)
-
+import com.example.centinel.util.Formatter
+import com.example.centinel.viewmodel.TEMP_USER_ID
+import com.example.centinel.viewmodel.TransactionViewModel
+import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionsScreen(
-    onOpenTransaction: () -> Unit = {}
+    onOpenTransaction: (Long) -> Unit,
+    viewModel: TransactionViewModel = hiltViewModel()
 ) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
-    var showConfirm by remember { mutableStateOf(false) }
+    val state by viewModel.state.collectAsState()
 
-    val transactions = remember {
-        mutableStateListOf(
-            TransactionUi(1, RedExpense, "GCash", "Coffee", 105f, TransactionType.EXPENSE),
-            TransactionUi(2, GreenIncome, "Salary", "Allowance", 5000f, TransactionType.INCOME),
-            TransactionUi(3, YellowTransfer, "Transfer", "Payroll to GCash", 10000f, TransactionType.TRANSFER),
-            TransactionUi(4, YellowTransfer, "Transfer", "GCash to Cash", 2000f, TransactionType.TRANSFER),
-            TransactionUi(5, RedExpense, "GCash", "Lunch", 280f, TransactionType.EXPENSE),
-            TransactionUi(6, RedExpense, "Cash", "Jeepney Fare", 40f, TransactionType.EXPENSE),
-            TransactionUi(7, RedExpense, "GCash", "Spotify Subscription", 149f, TransactionType.EXPENSE),
-            TransactionUi(8, GreenIncome, "Freelance", "Website Project", 8500f, TransactionType.INCOME),
-            TransactionUi(9, RedExpense, "Card", "Groceries", 1350f, TransactionType.EXPENSE),
-            TransactionUi(10, YellowTransfer, "Transfer", "Savings Deposit", 3000f, TransactionType.TRANSFER),
-            TransactionUi(11, RedExpense, "GCash", "Milk Tea", 120f, TransactionType.EXPENSE),
-            TransactionUi(12, GreenIncome, "Side Hustle", "Photo Editing", 1800f, TransactionType.INCOME),
-            TransactionUi(13, RedExpense, "Card", "Electric Bill", 2100f, TransactionType.EXPENSE),
-            TransactionUi(14, YellowTransfer, "Transfer", "GCash to Bank", 5000f, TransactionType.TRANSFER)
-        )
+    var transactionToDelete by remember { mutableStateOf<TransactionDetailsView?>(null) }
+
+    // Load transactions once
+    LaunchedEffect(Unit) {
+        viewModel.observeAllTransactions(TEMP_USER_ID)
     }
 
-    var transactionToDelete by remember { mutableStateOf<TransactionUi?>(null) }
-
+    // Group transactions by date
+    val groupedTransactions = remember(state.transactions) {
+        state.transactions.groupBy {
+            it.dateTime.toLocalDate()
+        }
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -134,7 +121,7 @@ fun TransactionsScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = 8.dp), // gap below the app bar
+                    .padding(top = 8.dp),
                 shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 8.dp
@@ -150,35 +137,60 @@ fun TransactionsScreen(
                         Spacer(Modifier.height(24.dp))
                         SectionTitle("All Transactions")
                     }
-                    items(
-                        items = transactions,
-                        key = { it.id }
-                    ) { transaction ->
 
-                        SwipeToDeleteCard(
-                            onRequestDelete = {
-                                transactionToDelete = transaction
+                    groupedTransactions
+                        .toSortedMap(compareByDescending { it })
+                        .forEach { (date, transactions) ->
+
+                            // Divider between days
+                            item {
+                                Divider(
+                                    color = MaterialTheme.colorScheme.outline.copy(alpha = .25f)
+                                )
                             }
-                        ) {
-                            TransactionCard(
-                                accent = transaction.accent,
-                                labelTop = transaction.labelTop,
-                                title = transaction.title,
-                                amount = transaction.amount,
-                                type = transaction.type,
-                                onClick = onOpenTransaction
-                            )
+
+                            // Day header
+                            item {
+                                DayHeader(
+                                    title = Formatter.dayName(date),
+                                    date = Formatter.fullDate(date)
+                                )
+                            }
+
+                            // Transactions for that day
+                            items(
+                                items = transactions,
+                                key = { it.transactionId }
+                            ) { tx ->
+
+                                SwipeToDeleteCard(
+                                    onRequestDelete = {
+                                        transactionToDelete = tx
+                                    }
+                                ) {
+                                    TransactionCard(
+                                        accent = Formatter.accent(tx.transactionType),
+                                        labelTop = tx.walletName,
+                                        title = tx.transactionName,
+                                        amount = tx.amount,
+                                        type = tx.transactionType,
+                                        onClick = {
+                                            onOpenTransaction(tx.transactionId)
+                                        }
+                                    )
+                                }
+                            }
                         }
-                    }
+
                     item {
                         Spacer(Modifier.height(72.dp))
                     }
                 }
 
-                transactionToDelete?.let { transaction ->
+                transactionToDelete?.let { tx ->
                         SimpleConfirmDeleteDialog(
                             onConfirm = {
-                                transactions.remove(transaction)
+                                viewModel.deleteTransaction(tx.transactionId)
                                 transactionToDelete = null
                             },
                             onDismiss = {
@@ -186,31 +198,6 @@ fun TransactionsScreen(
                             }
                         )
                     }
-                //divider, dayheader, transactioncard flow sample (pending feature)
-////                    Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
-////
-////                    DayHeader(title = "Saturday", date = "13 September 2025")
-////
-////                    TransactionCard(
-////                        accent = GreenIncome,
-////                        labelTop = "Savings",
-////                        title = "Interest Earned",
-////                        amountText = "+ ₱145",
-////                        isPositive = true,
-////                        onClick = onOpenTransaction
-////                    )
-////                    TransactionCard(
-////                        accent = RedExpense,
-////                        labelTop = "Business",
-////                        title = "Office Supplies",
-////                        amountText = "- ₱980",
-////                        isPositive = false,
-////                        onClick = onOpenTransaction
-////                    )
-////
-////                    Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
-////
-////                    DayHeader(title = "Friday", date = "12 September 2025")
             }
         }
     }
@@ -263,7 +250,7 @@ fun TransactionCard(
     accent: Color,
     labelTop: String,
     title: String,
-    amount: Float,
+    amount: BigDecimal?,
     type: TransactionType,
     onClick: () -> Unit = {}
 ) {

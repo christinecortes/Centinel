@@ -26,32 +26,45 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.model.TransactionType
+import com.example.centinel.util.CategoryIconMapper
+import com.example.centinel.viewmodel.CategoryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateCategoryScreen(
+    categoryId: Long,
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    viewModel: CategoryViewModel = hiltViewModel()
 ) {
-    var isExpense by rememberSaveable { mutableStateOf(false) }
-    var name by rememberSaveable { mutableStateOf("Sales") }
-    var iconChoice by rememberSaveable { mutableStateOf("$") }
-
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+    val state by viewModel.state.collectAsState()
 
     var showConfirm by remember { mutableStateOf(false) }
-
-    var selectedIconId by rememberSaveable { mutableStateOf<String?>(null) }
     var showIconPicker by remember { mutableStateOf(false) }
 
+    // Load category once
+    LaunchedEffect(categoryId) {
+        viewModel.loadCategory(categoryId)
+    }
+
+    // Handle Save / Delete navigation
+    LaunchedEffect(state.isSaved, state.isDeleted) {
+        if (state.isSaved || state.isDeleted) {
+            viewModel.clearFlags()
+            onBack()
+        }
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -95,10 +108,15 @@ fun UpdateCategoryScreen(
 
                     TopBoxLabel(label = "Details")
 
+                    // Transaction Type
                     CategoryType(
-                        isExpense = isExpense,
-                        onSelectExpense = { isExpense = true },
-                        onSelectIncome = { isExpense = false },
+                        isExpense = state.transactionType == TransactionType.EXPENSE,
+                        onSelectExpense = {
+                            viewModel.onTransactionTypeChange(TransactionType.EXPENSE)
+                        },
+                        onSelectIncome = {
+                            viewModel.onTransactionTypeChange(TransactionType.INCOME)
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -110,28 +128,28 @@ fun UpdateCategoryScreen(
                         Box(Modifier.weight(1f)) {
                             InputCard(
                                 label = "Name",
-                                value = name,
-                                onValueChange = { name = it },
+                                value = state.name,
+                                onValueChange = viewModel::onNameChange,
                                 placeholder = "My Category",
+                                error = state.nameError
                             )
 
                         }
 
                         InputIconCard(
                             label = "Icon",
-                            selectedIcon = categoryIcons
-                                .find { it.id == selectedIconId }
-                                ?.icon,
+                            selectedIcon = CategoryIconMapper
+                                .fromKey(state.icon),
                             onClick = { showIconPicker = true },
                             modifier = Modifier.size(70.dp)
                         )
 
                         if (showIconPicker) {
                             IconPickerDialog(
-                                selectedIconId = selectedIconId,
+                                selectedIconId = state.icon,
                                 onDismiss = { showIconPicker = false },
                                 onIconSelected = {
-                                    selectedIconId = it.id
+                                    viewModel.onIconChange(it.id)
                                     showIconPicker = false
                                 }
                             )
@@ -147,15 +165,21 @@ fun UpdateCategoryScreen(
                     ConfirmDeleteDialog(
                         visible = showConfirm,
                         title = "Do you want to delete this category?",
-                        message = "This action cannot be undone. Transactions linked to this category will not be affected.",
+                        message = viewModel.getDeleteMessage(state.transactionType),//"This action cannot be undone. Transactions linked to this category will not be affected.",
                         onConfirm = {
                             showConfirm = false
-                            // TODO: perform delete
+                            viewModel.deleteCategory(categoryId)
                         },
                         onDismiss = { showConfirm = false }
                     )
 
-                    SaveButton(onClick = onSave)
+                    // Save Button
+                    SaveButton(
+                        onClick = {
+                            viewModel.updateCategory(categoryId)
+                        }
+                    )
+
                     Spacer(Modifier.height(32.dp))
                 }
             }

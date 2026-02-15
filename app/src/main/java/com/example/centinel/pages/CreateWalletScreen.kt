@@ -23,31 +23,43 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.centinel.viewmodel.WalletViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateWalletScreen(
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    viewModel: WalletViewModel = hiltViewModel()
 ) {
-    var wallet by rememberSaveable { mutableStateOf("") }
-    var currency by rememberSaveable { mutableStateOf<String?>(null) }
-    var amount by rememberSaveable { mutableStateOf("") }
+    val state by viewModel.state.collectAsState()
+
+    // Navigate back once saved
+    LaunchedEffect(state.isSaved) {
+        if (state.isSaved) {
+            viewModel.clearSavedFlag()
+            onBack()
+        }
+    }
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
     Scaffold(
-        contentWindowInsets = WindowInsets(0,0,0,0),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = chromeColor,
         topBar = {
             TopAppBar(
-                title = { Text("Create Wallet", style = MaterialTheme.typography.headlineLarge) },
+                title = {
+                    Text(
+                        "Create Wallet",
+                        style = MaterialTheme.typography.headlineLarge
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
@@ -86,34 +98,37 @@ fun CreateWalletScreen(
 
                     InputCard(
                         label = "Name",
-                        value = wallet,
-                        onValueChange = { wallet = it },
-                        placeholder = "My Wallet"
+                        value = state.name,
+                        onValueChange = viewModel::onNameChange,
+                        placeholder = "My Wallet",
+                        error = state.nameError
                     )
 
                     InputDropdownCard(
                         label = "Currency",
-                        selected = currency,
-                        onSelectedChange = { currency = it },
-                        options = listOf("PHP", "USD", "EUR", "JPY"),
-                        placeholder = "Choose a currency"
+                        selected = state.currency,
+                        onSelectedChange = viewModel::onCurrencyChange,
+                        options = listOf("PHP"),
+                        placeholder = "Choose a currency",
+                        error = state.currencyError
                     )
 
                     InputNumberCard(
                         label = "Amount",
-                        value = amount,
-                        onValueChange = { amount = it },
+                        value = state.balanceInput,
+                        onValueChange = viewModel::onBalanceChange,
                         placeholder = "₱0.00",
-                        onScanClick = { /* open scanner */ }
+                        error = state.balanceError,
                     )
 
-                    SaveButton(onClick = onSave)
+                    SaveButton(
+                        onClick = viewModel::saveWallet,
+                        enabled = !state.isSaving
+                    )
 
                     Spacer(Modifier.height(32.dp))
-
                 }
             }
-
         }
     }
 }

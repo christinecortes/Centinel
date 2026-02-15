@@ -31,9 +31,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -44,46 +44,30 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.model.view.TemplateDetailsView
 import com.example.centinel.ui.theme.Blue
-import com.example.centinel.ui.theme.GreenIncome
 import com.example.centinel.ui.theme.GreenIncomeAmount
 import com.example.centinel.ui.theme.PlusJakartaSans
-import com.example.centinel.ui.theme.RedExpense
 import com.example.centinel.ui.theme.RedExpenseAmount
-import com.example.centinel.ui.theme.YellowTransfer
 import com.example.centinel.ui.theme.YellowTransferAmount
-
-data class TemplateUi(
-    val id: Int,
-    val accent: Color,
-    val name: String,
-    val wallet: String,
-    val category: String,
-    val amount: Float,
-    val type: TransactionType
-)
+import com.example.centinel.util.Formatter
+import com.example.centinel.viewmodel.TemplateViewModel
+import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TemplatesScreen(
     onBack: () -> Unit,
     onCreateTemplate: () -> Unit,
-    onOpenTemplate: () -> Unit
+    onOpenTemplate: (Long) -> Unit,
+    viewModel: TemplateViewModel = hiltViewModel()
 ) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
-    val templates = remember {
-        mutableStateListOf(
-            TemplateUi(1, RedExpense, "Monthly Rent", "Payroll", "Rent", 6000f, TransactionType.EXPENSE),
-            TemplateUi(2, RedExpense, "Netflix Subscription", "GCash", "Wants", 500f, TransactionType.EXPENSE),
-            TemplateUi(3, GreenIncome, "Semi-monthly Pay", "Payroll", "Salary", 15000f, TransactionType.INCOME),
-            TemplateUi(4, RedExpense, "Taho", "GCash", "Food", 50f, TransactionType.EXPENSE),
-            TemplateUi(5, YellowTransfer, "Payroll to GCash", "Payroll", "Transfer", 12000f, TransactionType.TRANSFER),
-            TemplateUi(6, YellowTransfer, "GCash to Cash", "GCash", "Transfer", 2000f, TransactionType.TRANSFER),
-        )
-    }
+    val state by viewModel.state.collectAsState()
 
-    var templateToDelete by remember { mutableStateOf<TemplateUi?>(null) }
+    var templateToDelete by remember { mutableStateOf<TemplateDetailsView?>(null) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -138,8 +122,8 @@ fun TemplatesScreen(
                     }
 
                     items(
-                        items = templates,
-                        key = { it.id }
+                        items = state.templates,
+                        key = { it.templateId }
                     ) { template ->
 
                         SwipeToDeleteCard(
@@ -148,13 +132,19 @@ fun TemplatesScreen(
                             }
                         ) {
                             TemplateCard(
-                                accent = template.accent,
-                                name = template.name,
-                                wallet = template.wallet,
-                                category = template.category,
+                                accent = Formatter.accent(template.transactionType),
+                                name = template.templateName,
+                                wallet = template.walletName,
+                                category = when (template.transactionType) {
+                                    TransactionType.TRANSFER -> "Transfer"
+                                    else -> template.categoryName ?: "Uncategorized"
+                                },
+
                                 amount = template.amount,
-                                type = template.type,
-                                onClick = onOpenTemplate
+                                type = template.transactionType,
+                                onClick = {
+                                    onOpenTemplate(template.templateId)
+                                }
                             )
                         }
                     }
@@ -173,7 +163,7 @@ fun TemplatesScreen(
                         title = "Do you want to delete this template?",
                         message = "This action cannot be undone. Deleting this template will not affect past transactions.",
                         onConfirm = {
-                            templates.remove(template)
+                            viewModel.deleteTemplate(template.templateId)
                             templateToDelete = null
                         },
                         onDismiss = {
@@ -192,7 +182,7 @@ fun TemplateCard(
     name: String,
     wallet: String,
     category: String,
-    amount: Float,
+    amount: BigDecimal,
     type: TransactionType,
     onClick: () -> Unit = {},
     corner: Dp = 14.dp

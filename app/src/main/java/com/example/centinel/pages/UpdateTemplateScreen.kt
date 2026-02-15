@@ -23,6 +23,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -30,28 +32,49 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.model.DropdownOption
+import com.example.centinel.viewmodel.TemplateViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateTemplateScreen(
+    templateId: Long,
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    onDeleted: () -> Unit,
+    viewModel: TemplateViewModel = hiltViewModel()
 ) {
-    var templateName by rememberSaveable { mutableStateOf("Semi-monthly Pay") }
-    var transactionName by rememberSaveable { mutableStateOf("Salary") }
-    var category by rememberSaveable { mutableStateOf("Salary") }
-    var wallet by rememberSaveable { mutableStateOf("Payroll") }
-    var amount by rememberSaveable { mutableStateOf("15000") }
-    var note by rememberSaveable { mutableStateOf("") }
 
-    var showConfirm by remember { mutableStateOf(false) }
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+    val state by viewModel.state.collectAsState()
 
-    //if transfer is the transactiontype
-    var transactionType by rememberSaveable { mutableStateOf(TransactionType.EXPENSE) }
-    var fromWallet by rememberSaveable { mutableStateOf<String?>(null) }
-    var toWallet by rememberSaveable { mutableStateOf<String?>(null) }
-    var transferFee by rememberSaveable { mutableStateOf("") }
+    var showConfirmDelete by rememberSaveable { mutableStateOf(false) }
+    var showCategorySheet by rememberSaveable { mutableStateOf(false) }
+
+    // Load template once
+    LaunchedEffect(templateId) {
+        viewModel.loadTemplate(templateId)
+    }
+
+    // Navigation effects
+    LaunchedEffect(state.isSaved, state.isDeleted) {
+        when {
+            state.isSaved -> {
+                viewModel.clearFlags()
+                onBack()
+            }
+            state.isDeleted -> {
+                viewModel.clearFlags()
+                onDeleted()
+            }
+        }
+    }
+
+    // Observe wallets & categories like Transaction screen
+    LaunchedEffect(templateId) {
+        viewModel.observeWallets()
+        viewModel.observeCategories()
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -93,81 +116,98 @@ fun UpdateTemplateScreen(
 
                 InputCard(
                     label = "Template Name",
-                    value = templateName,
-                    onValueChange = { templateName = it },
-                    placeholder = "My Template"
+                    value = state.templateName,
+                    onValueChange = viewModel::onTemplateNameChange,
+                    placeholder = "My Template",
+                    error = state.templateNameError
                 )
 
                 InputCard(
                     label = "Transaction Name",
-                    value = transactionName,
-                    onValueChange = { transactionName = it },
-                    placeholder = "My Transaction"
+                    value = state.transactionName,
+                    onValueChange = viewModel::onTransactionNameChange,
+                    placeholder = "My Transaction",
+                    error = state.transactionNameError
                 )
 
-                var showCategorySheet by remember { mutableStateOf(false) }
+                // Category
+                val categoryLabel =
+                    if (state.transactionType == TransactionType.TRANSFER) {
+                        "Transfer"
+                    } else {
+                        state.categories
+                            .firstOrNull { it.id == state.categoryId }
+                            ?.name ?: "Select category"
+                    }
 
                 CategoryInputCard(
-                    name = category ?: "Select category",
+                    name = categoryLabel,
+                    error = state.categoryError,
                     onClick = { showCategorySheet = true }
                 )
 
                 if (showCategorySheet) {
                     CategoryPickerBottomSheet(
+                        categories = state.categories,
                         expenseOnly = false,
-                        onDismiss = {
+                        onDismiss = { showCategorySheet = false },
+                        onCategorySelected = { categoryId ->
+                            viewModel.onCategorySelected(categoryId)
                             showCategorySheet = false
                         },
-                        onCategorySelected = { categoryName ->
-                            category = categoryName
-                            transactionType = when (categoryName) {
-                                "Transfer" -> TransactionType.TRANSFER
-                                "Income"   -> TransactionType.INCOME
-                                else       -> TransactionType.EXPENSE
-                            }
+                        onTransferSelected = {
+                            viewModel.onTransferSelected()
                             showCategorySheet = false
                         }
                     )
                 }
 
-                if (transactionType == TransactionType.TRANSFER) {
+                if (state.transactionType == TransactionType.TRANSFER) {
 
                     InputDropdownCard(
                         label = "From Wallet",
-                        selected = fromWallet,
-                        onSelectedChange = { fromWallet = it },
-                        options = listOf("GCash", "Payroll", "Cash", "Business"),
-                        placeholder = "Select source wallet"
+                        selectedId = state.walletId,
+                        options = state.wallets.map {
+                            DropdownOption(it.id, it.name)
+                        },
+                        onSelectedChange = viewModel::onWalletChange,
+                        placeholder = "Select source wallet",
+                        error = state.walletError
                     )
 
                     InputDropdownCard(
                         label = "To Wallet",
-                        selected = toWallet,
-                        onSelectedChange = { toWallet = it },
-                        options = listOf("GCash", "Payroll", "Cash", "Business"),
-                        placeholder = "Select destination wallet"
+                        selectedId = state.targetWalletId,
+                        options = state.wallets.map {
+                            DropdownOption(it.id, it.name)
+                        },
+                        onSelectedChange = viewModel::onTargetWalletChange,
+                        placeholder = "Select destination wallet",
+                        error = state.targetWalletError
                     )
 
                     InputNumberCard(
                         label = "Amount",
-                        value = amount,
-                        onValueChange = { amount = it },
-                        placeholder = "₱0.00"
+                        value = state.amountInput,
+                        onValueChange = viewModel::onAmountChange,
+                        placeholder = "₱0.00",
+                        error = state.amountError
                     )
 
                     TopBoxLabel(label = "Optional")
 
                     InputNumberCard(
                         label = "Transfer Fee",
-                        value = transferFee,
-                        onValueChange = { transferFee = it },
-                        placeholder = "₱0.00"
+                        value = state.transferFeeInput,
+                        onValueChange = viewModel::onTransferFeeChange,
+                        placeholder = "₱0.00",
+                        error = state.transferFeeError
                     )
 
                     InputCard(
                         label = "Note",
-                        value = note,
-                        onValueChange = { note = it },
+                        value = state.note,
+                        onValueChange = viewModel::onNoteChange,
                         placeholder = "Write additional note"
                     )
 
@@ -175,47 +215,54 @@ fun UpdateTemplateScreen(
 
                     InputDropdownCard(
                         label = "Wallet",
-                        selected = wallet,
-                        onSelectedChange = { wallet = it },
-                        options = listOf("GCash", "Payroll", "Cash", "Business"),
-                        placeholder = "Select a wallet"
+                        selectedId = state.walletId,
+                        options = state.wallets.map {
+                            DropdownOption(it.id, it.name)
+                        },
+                        onSelectedChange = viewModel::onWalletChange,
+                        placeholder = "Select a wallet",
+                        error = state.walletError
                     )
 
                     InputNumberCard(
                         label = "Amount",
-                        value = amount,
-                        onValueChange = { amount = it },
-                        placeholder = "₱0.00"
+                        value = state.amountInput,
+                        onValueChange = viewModel::onAmountChange,
+                        placeholder = "₱0.00",
+                        error = state.amountError
                     )
 
                     TopBoxLabel(label = "Optional")
 
                     InputCard(
                         label = "Note",
-                        value = note,
-                        onValueChange = { note = it },
+                        value = state.note,
+                        onValueChange = viewModel::onNoteChange,
                         placeholder = "Write additional note"
                     )
-
                 }
 
                 DeleteCTAButton(
                     text = "Delete Template",
-                    onClick = { showConfirm = true }
+                    onClick = { showConfirmDelete = true }
                 )
 
                 ConfirmDeleteDialog(
-                    visible = showConfirm,
+                    visible = showConfirmDelete,
                     title = "Do you want to delete this template?",
                     message = "This action cannot be undone. Deleting this template will not affect past transactions.",
                     onConfirm = {
-                        showConfirm = false
-                        // TODO: delete then navigate back
+                        showConfirmDelete  = false
+                        viewModel.deleteTemplate(templateId)
                     },
-                    onDismiss = { showConfirm = false }
+                    onDismiss = { showConfirmDelete = false }
                 )
 
-                SaveButton(onClick = onSave)
+                SaveButton(
+                    onClick = {
+                        viewModel.updateTemplate(templateId)
+                    }
+                )
                 Spacer(Modifier.height(32.dp))
             }
         }

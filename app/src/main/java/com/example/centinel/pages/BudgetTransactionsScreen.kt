@@ -8,39 +8,38 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.centinel.model.TransactionType
-import com.example.centinel.ui.theme.RedExpense
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.model.view.TransactionDetailsView
+import com.example.centinel.util.Formatter
+import com.example.centinel.viewmodel.BudgetViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BudgetTransactionsScreen(
+    budgetId: Long,
     onBack: () -> Unit,
-    budgetName: String = "Monthly Groceries",
     onUpdateBudget: () -> Unit,
-    onOpenTransaction: () -> Unit = {}
+    onOpenTransaction: (Long) -> Unit,
+    viewModel: BudgetViewModel = hiltViewModel()
 ) {
+
+    val state by viewModel.state.collectAsState()
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
-    val transactions = remember {
-        mutableStateListOf(
-            TransactionUi(1, RedExpense, "17 September 2025", "Coffee", 105f, TransactionType.EXPENSE),
-            TransactionUi(2, RedExpense, "16 September 2025", "Stuff’d", 275f, TransactionType.EXPENSE),
-            TransactionUi(4, RedExpense, "15 September 2025", "Groceries", 1240f, TransactionType.EXPENSE),
-            TransactionUi(5, RedExpense, "14 September 2025", "Grab Ride", 320f, TransactionType.EXPENSE),
-            TransactionUi(6, RedExpense, "13 September 2025", "Lunch", 180f, TransactionType.EXPENSE),
-            TransactionUi(7, RedExpense, "12 September 2025", "Netflix Subscription", 499f, TransactionType.EXPENSE),
-            TransactionUi(8, RedExpense, "11 September 2025", "Milk Tea", 165f, TransactionType.EXPENSE),
-        )
-    }
+    var transactionToDelete by remember { mutableStateOf<TransactionDetailsView?>(null) }
 
-    var transactionToDelete by remember { mutableStateOf<TransactionUi?>(null) }
+    LaunchedEffect(budgetId) {
+        viewModel.loadBudget(budgetId)
+        viewModel.loadTransactionsForBudget(budgetId)
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -82,12 +81,12 @@ fun BudgetTransactionsScreen(
 
                     item {
                         Spacer(Modifier.height(16.dp))
-                        SectionTitle("$budgetName History")
+                        SectionTitle("${state.selectedBudget?.name} History")
                     }
 
                     items(
-                        items = transactions,
-                        key = { it.id }
+                        items = state.transactions,
+                        key = { it.transactionId }
                     ) { tx ->
 
                         SwipeToDeleteCard(
@@ -96,12 +95,14 @@ fun BudgetTransactionsScreen(
                             }
                         ) {
                             TransactionHistoryCard(
-                                accent = tx.accent,
-                                date = tx.labelTop,
-                                title = tx.title,
+                                accent = Formatter.accent(tx.transactionType),
+                                date = Formatter.fullDate(tx.dateTime),
+                                title = tx.transactionName,
                                 amount = tx.amount,
-                                type = tx.type,
-                                onClick = onOpenTransaction
+                                type = tx.transactionType,
+                                onClick = {
+                                    onOpenTransaction(tx.transactionId)
+                                }
                             )
                         }
                     }
@@ -120,7 +121,7 @@ fun BudgetTransactionsScreen(
                         title = "Do you want to delete this transaction?",
                         message = "This action will remove the transaction and cannot be undone.",
                         onConfirm = {
-                            transactions.remove(tx)
+                            viewModel.deleteTransaction(tx.transactionId)
                             transactionToDelete = null
                         },
                         onDismiss = {

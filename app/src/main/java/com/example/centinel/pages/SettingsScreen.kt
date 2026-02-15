@@ -55,6 +55,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -66,9 +67,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.centinel.ui.theme.GreenToggle
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedDelete
+import com.example.centinel.viewmodel.UserViewModel
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -78,8 +81,11 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun SettingsScreen(
     onManageCategories: () -> Unit = {},
-    onManageTemplates: () -> Unit = {}
+    onManageTemplates: () -> Unit = {},
+    userViewModel: UserViewModel = hiltViewModel()
 ) {
+    val userState by userViewModel.state.collectAsState()
+
     var defaultWallet by rememberSaveable { mutableStateOf("GCash") }
     var mainCurrency by rememberSaveable { mutableStateOf("PHP") }
 
@@ -87,7 +93,7 @@ fun SettingsScreen(
     var showCurrencySheet by remember { mutableStateOf(false) }
 
 
-    var nickname by rememberSaveable { mutableStateOf("John") }
+    //var nickname by rememberSaveable { mutableStateOf("John") }
     var showNickDialog by rememberSaveable { mutableStateOf(false) }
 
     var showConfirm by remember { mutableStateOf(false) }
@@ -145,56 +151,57 @@ fun SettingsScreen(
                 ) {
                     Spacer(Modifier.height(16.dp))
 
-                    // Change Theme
-                    TopBoxLabel(label = "Change Theme")
-                    SettingToggleCard(
-                        label = "Dark Mode",
-                        icon = Icons.Outlined.ModeNight
-                    )
-
-                    // Use Screen Lock
-                    TopBoxLabel(label = "Use Screen Lock")
-                    SettingToggleCard(
-                        label = "Passcode",
-                        icon = Icons.Outlined.Lock
-                    )
-
-                    // Set Reminder
-                    TopBoxLabel(label = "Set Reminder")
-                    SettingNavCard(
-                        label = alarmLabel,
-                        icon = Icons.Outlined.NotificationsActive,
-                        onClick = { showAlarmDialog = true }
-                    )
-
-                    AlarmDialog(
-                        visible = showAlarmDialog,
-                        enabled = alarmEnabled,
-                        time = alarmTime,
-                        days = alarmDays,
-                        onEnabledChange = { alarmEnabled = it },
-                        onTimeChange = { alarmTime = it },
-                        onToggleDay = { d -> alarmDays = if (d in alarmDays) alarmDays - d else alarmDays + d },
-                        onSave = {
-                            showAlarmDialog = false
-                        },
-                        onDismiss = { showAlarmDialog = false }
-                    )
+                    // Pending features
+//                    // Change Theme
+//                    TopBoxLabel(label = "Change Theme")
+//                    SettingToggleCard(
+//                        label = "Dark Mode",
+//                        icon = Icons.Outlined.ModeNight
+//                    )
+//
+//                    // Use Screen Lock
+//                    TopBoxLabel(label = "Use Screen Lock")
+//                    SettingToggleCard(
+//                        label = "Passcode",
+//                        icon = Icons.Outlined.Lock
+//                    )
+//
+//                    // Set Reminder
+//                    TopBoxLabel(label = "Set Reminder")
+//                    SettingNavCard(
+//                        label = alarmLabel,
+//                        icon = Icons.Outlined.NotificationsActive,
+//                        onClick = { showAlarmDialog = true }
+//                    )
+//
+//                    AlarmDialog(
+//                        visible = showAlarmDialog,
+//                        enabled = alarmEnabled,
+//                        time = alarmTime,
+//                        days = alarmDays,
+//                        onEnabledChange = { alarmEnabled = it },
+//                        onTimeChange = { alarmTime = it },
+//                        onToggleDay = { d -> alarmDays = if (d in alarmDays) alarmDays - d else alarmDays + d },
+//                        onSave = {
+//                            showAlarmDialog = false
+//                        },
+//                        onDismiss = { showAlarmDialog = false }
+//                    )
 
                     // Change Nickname
                     TopBoxLabel(label = "Change Nickname")
                     SettingNavCard(
-                        label = nickname,
+                        label = userState.nickname,
                         icon = Icons.Outlined.AccountCircle,
                         onClick = { showNickDialog = true }
                     )
 
                     NicknameDialog(
                         visible = showNickDialog,
-                        currentName = nickname,
+                        currentName = userState.nickname,
                         onDismiss = { showNickDialog = false },
                         onSave = { newName ->
-                            nickname = newName
+                            userViewModel.updateNickname(newName)
                             showNickDialog = false
                         }
                     )

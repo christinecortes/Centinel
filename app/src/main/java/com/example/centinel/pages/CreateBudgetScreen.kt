@@ -25,29 +25,43 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.model.DropdownOption
+import com.example.centinel.model.Recurrence
+import com.example.centinel.viewmodel.BudgetViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateBudgetScreen(
     onBack: () -> Unit,
-    onSave: () -> Unit = { /* TODO */ }
+    viewModel: BudgetViewModel = hiltViewModel()
 ) {
-    var name by rememberSaveable { mutableStateOf("") }
-    var category by rememberSaveable { mutableStateOf<String?>(null) }
-    var startDate by rememberSaveable { mutableStateOf<LocalDate?>(null) }
-    var recurrence by rememberSaveable { mutableStateOf<String?>(null) }
-    var amount by rememberSaveable { mutableStateOf("") }
-    var note by rememberSaveable { mutableStateOf("") }
 
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
+    val state by viewModel.state.collectAsState()
+
+    var showCategorySheet by rememberSaveable { mutableStateOf(false) }
+
+    // Load dropdown data
+    LaunchedEffect(Unit) {
+        viewModel.observeCategories()
+    }
+
+    // Navigate back after save
+    LaunchedEffect(state.isSaved) {
+        if (state.isSaved) {
+            viewModel.clearFlags()
+            onBack()
+        }
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -95,26 +109,34 @@ fun CreateBudgetScreen(
                     // Name
                     InputCard(
                         label = "Name",
-                        value = name,
-                        onValueChange = { name = it },
-                        placeholder = "My Budget"
+                        value = state.name,
+                        onValueChange = viewModel::onNameChange,
+                        placeholder = "My Budget",
+                        error = state.nameError
                     )
 
                     // Category
-                    var showCategorySheet by remember { mutableStateOf(false) }
+                    val categoryLabel =
+                        state.categories
+                            .firstOrNull { it.id == state.categoryId }
+                            ?.name ?: "Select category"
 
                     CategoryInputCard(
-                        name = category ?: "Select category",
+                        name = categoryLabel,
+                        error = state.categoryError,
                         onClick = { showCategorySheet = true }
                     )
 
                     if (showCategorySheet) {
                         CategoryPickerBottomSheet(
+                            categories = state.categories,
                             expenseOnly = true,
                             onDismiss = { showCategorySheet = false },
-                            onCategorySelected = { categoryName ->
-                                category = categoryName
-                            }
+                            onCategorySelected = { id ->
+                                viewModel.onCategorySelected(id)
+                                showCategorySheet = false
+                            },
+                            onTransferSelected = {}
                         )
                     }
 
@@ -126,18 +148,27 @@ fun CreateBudgetScreen(
                         Box(Modifier.weight(1f)) {
                             InputDateCard(
                                 label = "Starting Date",
-                                value = startDate,
-                                onValueChange = { startDate = it },
+                                value = state.startDate,
+                                onValueChange = viewModel::onStartDateChange,
                                 placeholder = "Select a date"
                             )
                         }
                         Box(Modifier.weight(1f)) {
                             InputDropdownCard(
                                 label = "Recurrence",
-                                selected = recurrence,
-                                onSelectedChange = { recurrence = it },
-                                options = listOf("Daily", "Weekly", "Monthly", "Quarterly", "Yearly"),
-                                placeholder = "Select recurrence"
+                                selectedId = state.recurrence.ordinal.toLong(),
+                                options = state.recurrenceOptions.map {
+                                    DropdownOption(
+                                        id = it.value.ordinal.toLong(),
+                                        label = it.label
+                                    )
+                                },
+                                onSelectedChange = { id ->
+                                    val recurrence = Recurrence.entries[id.toInt()]
+                                    viewModel.onRecurrenceChange(recurrence)
+                                },
+                                placeholder = "Select recurrence",
+                                error = state.recurrenceError
                             )
                         }
                     }
@@ -145,9 +176,10 @@ fun CreateBudgetScreen(
                     // Amount
                     InputNumberCard(
                         label = "Amount",
-                        value = amount,
-                        onValueChange = { amount = it },
+                        value = state.amountInput,
+                        onValueChange = viewModel::onAmountChange,
                         placeholder = "₱0.00",
+                        error = state.amountError,
                         onScanClick = { /* optional scanner */ }
                     )
 
@@ -156,12 +188,16 @@ fun CreateBudgetScreen(
                     // Note
                     InputCard(
                         label = "Note",
-                        value = note,
-                        onValueChange = { note = it },
+                        value = state.note,
+                        onValueChange = viewModel::onNoteChange,
                         placeholder = "Write additional note"
                     )
 
-                    SaveButton(onClick = onSave)
+                    SaveButton(
+                        onClick = {
+                            viewModel.saveBudget()
+                        }
+                    )
                     Spacer(Modifier.height(32.dp))
                 }
             }
