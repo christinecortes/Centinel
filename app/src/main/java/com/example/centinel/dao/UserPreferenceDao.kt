@@ -4,14 +4,21 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
 import com.example.centinel.model.entity.UserPreference
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UserPreferenceDao {
 
     @Upsert
-    suspend fun upsertPreferences(prefs: UserPreference)
+    suspend fun upsert(prefs: UserPreference)
 
     @Query("SELECT * FROM user_preferences WHERE userId = :userId")
-    suspend fun getPreferences(userId: Long): UserPreference?
+    fun getPreferences(userId: Long): Flow<UserPreference?>
 
+    @Query("""
+        SELECT nickname 
+        FROM user_preferences 
+        WHERE userId = :userId
+    """)
+    fun getNickname(userId: Long): Flow<String?>
 }

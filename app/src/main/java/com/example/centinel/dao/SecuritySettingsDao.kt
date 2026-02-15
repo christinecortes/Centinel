@@ -5,14 +5,14 @@ import androidx.room.Query
 import androidx.room.Upsert
 import com.example.centinel.model.entity.SecuritySettings
 import com.example.centinel.model.entity.UserPreference
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SecuritySettingsDao {
 
     @Upsert
-    suspend fun upsertSecurity(settings: SecuritySettings)
+    suspend fun upsert(settings: SecuritySettings)
 
     @Query("SELECT * FROM security_settings WHERE userId = :userId")
-    suspend fun getSecuritySettings(userId: Long): SecuritySettings?
-
+    fun getSecuritySettings(userId: Long): Flow<SecuritySettings?>
 }

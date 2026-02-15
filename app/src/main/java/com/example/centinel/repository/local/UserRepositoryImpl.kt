@@ -7,6 +7,7 @@ import com.example.centinel.model.entity.SecuritySettings
 import com.example.centinel.model.entity.UserAccount
 import com.example.centinel.model.entity.UserPreference
 import com.example.centinel.repository.interfaces.UserRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class UserRepositoryImpl @Inject constructor(
@@ -14,36 +15,47 @@ class UserRepositoryImpl @Inject constructor(
     private val userPreferenceDao: UserPreferenceDao,
     private val securitySettingsDao: SecuritySettingsDao
 ) : UserRepository {
+
+    // User Account
+
     override suspend fun upsertUser(user: UserAccount) {
         userAccountDao.upsert(user)
-    }
-
-    override suspend fun getUserById(userId: Long): UserAccount? {
-        return userAccountDao.getById(userId)
-    }
-
-    override suspend fun getUserByEmail(email: String): UserAccount? {
-        return userAccountDao.getByEmail(email)
     }
 
     override suspend fun deleteUser(user: UserAccount) {
         userAccountDao.delete(user)
     }
 
-    override suspend fun upsertPreferences(prefs: UserPreference) {
-        userPreferenceDao.upsertPreferences(prefs)
+    override fun getUserById(userId: Long): Flow<UserAccount?> {
+        return userAccountDao.getUserById(userId)
     }
 
-    override suspend fun getPreferences(userId: Long): UserPreference? {
+    override suspend fun getUserByEmail(email: String): UserAccount? {
+        return userAccountDao.getUserByEmail(email)
+    }
+
+    // User Preferences
+
+    override suspend fun upsertPreferences(prefs: UserPreference) {
+        userPreferenceDao.upsert(prefs)
+    }
+
+    override fun getPreferences(userId: Long): Flow<UserPreference?> {
         return userPreferenceDao.getPreferences(userId)
     }
 
+    override fun getNickname(userId: Long): Flow<String?> {
+        return userPreferenceDao.getNickname(userId)
+    }
+
+    // Security Settings
+
     override suspend fun upsertSecurity(settings: SecuritySettings) {
-        securitySettingsDao.upsertSecurity(settings)
+        securitySettingsDao.upsert(settings)
     }
 
-    override suspend fun getSecuritySettings(userId: Long): SecuritySettings? {
+    override fun getSecuritySettings(userId: Long): Flow<SecuritySettings?> {
         return securitySettingsDao.getSecuritySettings(userId)
-    }
 
+    }
 }

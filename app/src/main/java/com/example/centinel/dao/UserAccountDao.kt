@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Query
 import androidx.room.Upsert
 import com.example.centinel.model.entity.UserAccount
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UserAccountDao {
@@ -16,8 +17,8 @@ interface UserAccountDao {
     suspend fun delete(user: UserAccount)
 
     @Query("SELECT * FROM user_accounts WHERE userId = :userId")
-    suspend fun getById(userId: Long): UserAccount?
+    fun getUserById(userId: Long): Flow<UserAccount?>
 
     @Query("SELECT * FROM user_accounts WHERE email = :email")
-    suspend fun getByEmail(email: String): UserAccount?
+    suspend fun getUserByEmail(email: String): UserAccount?
 }
