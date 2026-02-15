@@ -1,0 +1,350 @@
+package com.example.centinel.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.centinel.model.CategorySelectUi
+import com.example.centinel.model.TransactionType
+import com.example.centinel.model.WalletSelectUi
+import com.example.centinel.model.entity.Transaction
+import com.example.centinel.model.view.TemplateDetailsView
+import com.example.centinel.model.view.TransactionDetailsView
+import com.example.centinel.repository.interfaces.CategoryRepository
+import com.example.centinel.repository.interfaces.TemplateRepository
+import com.example.centinel.repository.interfaces.TransactionRepository
+import com.example.centinel.repository.interfaces.WalletRepository
+import com.example.centinel.util.CategoryIconMapper
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import javax.inject.Inject
+
+data class TransactionState(
+
+    // Form state
+    val date: LocalDate = LocalDate.now(),
+    val time: LocalTime = LocalTime.now(),
+    val name: String = "",
+    val nameError: String? = null,
+    val transactionType: TransactionType = TransactionType.EXPENSE,
+    val walletId: Long? = null,
+    val walletError: String? = null,
+    val targetWalletId: Long? = null,
+    val targetWalletError: String? = null,
+    val categoryId: Long? = null,
+    val categoryError: String? = null,
+    val amountInput: String = "",
+    val amountError: String? = null,
+    val transferFeeInput: String = "",
+    val transferFeeError: String? = null,
+    val note: String = "",
+
+    // Content state
+    val transactions: List<TransactionDetailsView> = emptyList(),
+    val selectedTransaction: Transaction? = null,
+    val categories: List<CategorySelectUi> = emptyList(),
+    val wallets: List<WalletSelectUi> = emptyList(),
+    val templates: List<TemplateDetailsView> = emptyList(),
+
+    // Process state
+    val isSaving: Boolean = false,
+    val isSaved: Boolean = false,
+    val isDeleted: Boolean = false
+)
+
+val TransactionState.isTransfer: Boolean
+    get() = transactionType == TransactionType.TRANSFER
+
+@HiltViewModel
+class TransactionViewModel @Inject constructor(
+    private val transactionRepository: TransactionRepository,
+    private val categoryRepository: CategoryRepository,
+    private val walletRepository: WalletRepository,
+    private val templateRepository: TemplateRepository
+) : ViewModel() {
+
+    private val userId = TEMP_USER_ID
+
+    private val _state = MutableStateFlow(TransactionState())
+    val state: StateFlow<TransactionState> = _state.asStateFlow()
+
+    private var hasLoadedTransaction = false
+
+    //helper
+    private inline fun update(block: TransactionState.() -> TransactionState) {
+        _state.update { it.block() }
+    }
+
+    fun observeTemplates() {
+        viewModelScope.launch {
+            templateRepository.getTemplates(userId)
+                .collect { list ->
+                    update { copy(templates = list) }
+                }
+        }
+    }
+
+    fun applyTemplate(templateId: Long) {
+        viewModelScope.launch {
+            val template = templateRepository.getTemplateById(templateId)
+                ?: return@launch
+
+            update {
+                copy(
+                    name = template.transactionName,
+                    transactionType = template.transactionType,
+                    walletId = template.walletId,
+                    targetWalletId = template.targetWalletId,
+                    categoryId = template.categoryId,
+                    amountInput = template.amount.toPlainString(),
+                    transferFeeInput = template.transferFee?.toPlainString() ?: "",
+                    note = template.note.orEmpty(),
+
+                    // Clear errors
+                    nameError = null,
+                    walletError = null,
+                    targetWalletError = null,
+                    categoryError = null,
+                    amountError = null,
+                    transferFeeError = null
+                )
+            }
+        }
+    }
+
+    // Observe lists
+    fun observeAllTransactions(userId: Long) {
+        viewModelScope.launch {
+            transactionRepository
+                .getAllTransactionDetails(userId)
+                .collect { list ->
+                    _state.update { it.copy(transactions = list) }
+                }
+        }
+    }
+
+    fun observeCategories() {
+        viewModelScope.launch {
+            categoryRepository.getCategoriesByUser(userId).collect { list ->
+                _state.update {
+                    it.copy(
+                        categories = list.map { category ->
+                            CategorySelectUi(
+                                id = category.categoryId,
+                                name = category.name,
+                                transactionType = category.transactionType,
+                                icon = CategoryIconMapper.fromKey(category.icon)
+                            )
+                        }
+                    )
+                }
+            }
+        }
+    }
+    fun observeWallets() {
+        viewModelScope.launch {
+            walletRepository.getWalletsByUser(userId).collect { list ->
+                update {
+                    copy(
+                        wallets = list.map {
+                            WalletSelectUi(
+                                id = it.walletId,
+                                name = it.name
+                            )
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    fun loadTransaction(transactionId: Long) {
+        if (hasLoadedTransaction) return
+
+        viewModelScope.launch {
+            val tx = transactionRepository.getTransactionById(transactionId) ?: return@launch
+
+            _state.update {
+                it.copy(
+                    selectedTransaction = tx,
+                    date = tx.dateTime.toLocalDate(),
+                    time = tx.dateTime.toLocalTime(),
+                    name = tx.name,
+                    transactionType = tx.transactionType,
+                    walletId = tx.walletId,
+                    targetWalletId = tx.targetWalletId,
+                    categoryId = tx.categoryId,
+                    amountInput = tx.amount.toPlainString(),
+                    transferFeeInput = tx.transferFee?.toPlainString() ?: "",
+                    note = tx.note.orEmpty()
+                )
+            }
+
+            hasLoadedTransaction = true
+        }
+    }
+
+
+    // Form updates
+    fun onNameChange(value: String) = update { copy(name = value, nameError = null) }
+    fun onDateChange(value: LocalDate) = update { copy(date = value) }
+    fun onTimeChange(value: LocalTime) = update { copy(time = value) }
+    fun onAmountChange(value: String) = update { copy(amountInput = value, amountError = null) }
+    fun onTransferFeeChange(value: String) =
+        update { copy(transferFeeInput = value, transferFeeError = null) }
+    fun onNoteChange(value: String) = update { copy(note = value) }
+    fun onWalletChange(walletId: Long?) =
+        update { copy(walletId = walletId, walletError = null, targetWalletError = null) }
+    fun onTargetWalletChange(walletId: Long?) =
+        update { copy(targetWalletId = walletId, targetWalletError = null, walletError = null) }
+    fun onCategorySelected(categoryId: Long) {
+        val category = _state.value.categories.firstOrNull { it.id == categoryId }
+            ?: return
+
+        _state.update {
+            it.copy(
+                categoryId = categoryId,
+                transactionType = category.transactionType,
+                categoryError = null
+            )
+        }
+    }
+    fun onTransferSelected() {
+        update {
+            copy(
+                transactionType = TransactionType.TRANSFER,
+                categoryId = null,
+                categoryError = null
+            )
+        }
+    }
+
+    // Validation
+    private fun validate(): Boolean {
+        val s = _state.value
+        var valid = true
+
+        fun fail(block: TransactionState.() -> TransactionState) {
+            valid = false
+            update(block)
+        }
+
+        if (s.name.isBlank())
+            fail { copy(nameError = "Transaction name is required") }
+
+        if (s.walletId == null)
+            fail { copy(walletError = "Wallet is required") }
+
+        // Category (required for non-transfer)
+        if (
+            s.transactionType != TransactionType.TRANSFER &&
+            s.categoryId == null
+        ) {
+            fail { copy(categoryError = "Category is required") }
+        }
+
+        if (s.isTransfer) {
+            if (s.walletId == null)
+                fail { copy(walletError = "Source wallet is required") }
+
+            if (s.targetWalletId == null)
+                fail { copy(targetWalletError = "Destination wallet is required") }
+
+            if (
+                s.walletId != null &&
+                s.targetWalletId != null &&
+                s.walletId == s.targetWalletId
+                )
+                fail {
+                    copy(
+                        walletError = "Wallets must be different",
+                        targetWalletError = "Wallets must be different"
+                    )
+                }
+        }
+
+        if (parseAmount() == null)
+            fail { copy(amountError = "Invalid amount") }
+
+        return valid
+    }
+
+    // Create and Update
+    fun saveTransaction() {
+        if (!validate()) return
+        persistTransaction(transactionId = 0)
+    }
+
+    fun updateTransaction(transactionId: Long) {
+        if (!validate()) return
+        persistTransaction(transactionId)
+    }
+
+    private fun persistTransaction(transactionId: Long) {
+        val s = _state.value
+
+        viewModelScope.launch {
+            update { copy(isSaving = true) }
+
+            transactionRepository.upsertTransaction(
+                s.toEntity(transactionId)
+            )
+
+            hasLoadedTransaction = false
+            update { copy(isSaving = false, isSaved = true) }
+        }
+    }
+
+    // Delete
+    fun deleteTransaction(transactionId: Long) {
+        viewModelScope.launch {
+            val transaction = transactionRepository.getTransactionById(transactionId)
+                ?: return@launch
+
+            transactionRepository.deleteTransaction(transaction)
+
+            _state.update {
+                it.copy(isDeleted = true)
+            }
+        }
+    }
+
+    // Utils
+    private fun parseAmount(): BigDecimal? =
+        _state.value.amountInput.cleanMoney()
+
+    private fun parseTransferFee(): BigDecimal? =
+        _state.value.transferFeeInput.cleanMoney()
+
+    fun clearFlags() {
+        update { copy(isSaved = false, isDeleted = false) }
+    }
+
+    private fun TransactionState.toEntity(transactionId: Long) = Transaction(
+        transactionId = transactionId,
+        userId = userId,
+        walletId = walletId!!,
+        targetWalletId = if (isTransfer) targetWalletId else null,
+        dateTime = LocalDateTime.of(date, time),
+        name = name,
+        amount = parseAmount()!!,
+        transactionType = transactionType,
+        note = note.ifBlank { null },
+        categoryId = if (isTransfer) null else categoryId,
+        transferFee = if (isTransfer) parseTransferFee() else null,
+        priceImage = null
+    )
+
+}
+
+fun String.cleanMoney(): BigDecimal? =
+    replace(",", "")
+        .replace("₱", "")
+        .trim()
+        .toBigDecimalOrNull()

@@ -1,0 +1,195 @@
+package com.example.centinel.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.centinel.model.TransactionType
+import com.example.centinel.model.entity.Category
+import com.example.centinel.repository.interfaces.CategoryRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class CategoryState(
+
+    // Form state
+    val name: String = "",
+    val nameError: String? = null,
+    val transactionType: TransactionType = TransactionType.EXPENSE,
+    val icon: String? = null,
+    val iconError: String? = null,
+
+    // Content state
+    val categories: List<Category> = emptyList(),
+    val selectedCategory: Category? = null,
+
+    // Process state
+    val isSaving: Boolean = false,
+    val isSaved: Boolean = false,
+    val isDeleted: Boolean = false
+)
+
+@HiltViewModel
+class CategoryViewModel @Inject constructor(
+    private val categoryRepository: CategoryRepository
+) : ViewModel() {
+
+    private val userId = TEMP_USER_ID
+    private val _state = MutableStateFlow(CategoryState())
+    val state: StateFlow<CategoryState> = _state.asStateFlow()
+
+    private var hasLoadedCategory = false
+
+    init {
+        observeCategories()
+    }
+
+    // Observe lists
+
+    private fun observeCategories() {
+        viewModelScope.launch {
+            categoryRepository
+                .getCategoriesByUser(userId)
+                .collect { list ->
+                    _state.update { it.copy(categories = list) }
+                }
+        }
+    }
+
+    // Load
+
+    fun loadCategory(categoryId: Long) {
+        if (hasLoadedCategory) return
+
+        viewModelScope.launch {
+            val category = categoryRepository.getCategoryById(categoryId)
+                ?: return@launch
+
+            _state.update {
+                it.copy(
+                    selectedCategory = category,
+                    name = category.name,
+                    transactionType = category.transactionType,
+                    icon = category.icon
+                )
+            }
+
+            hasLoadedCategory = true
+        }
+    }
+
+    // Form updates
+
+    fun onNameChange(value: String) =
+        _state.update { it.copy(name = value, nameError = null) }
+
+    fun onTransactionTypeChange(type: TransactionType) =
+        _state.update { it.copy(transactionType = type) }
+
+    fun onIconChange(icon: String?) =
+        _state.update { it.copy(icon = icon, iconError = null) }
+
+    // Validation
+
+    private fun validate(): Boolean {
+        val s = _state.value
+        var valid = true
+
+        fun fail(block: CategoryState.() -> CategoryState) {
+            valid = false
+            _state.update(block)
+        }
+
+        if (s.name.isBlank())
+            fail { copy(nameError = "Category name is required") }
+
+        if (s.icon.isNullOrBlank())
+            fail { copy(iconError = "Please select an icon") }
+
+        return valid
+    }
+
+    // Create and Update
+
+    fun saveCategory() {
+        if (!validate()) return
+        persistCategory(categoryId = 0)
+    }
+
+    fun updateCategory(categoryId: Long) {
+        if (!validate()) return
+        persistCategory(categoryId)
+    }
+
+    private fun persistCategory(categoryId: Long) {
+        val s = _state.value
+
+        viewModelScope.launch {
+            _state.update { it.copy(isSaving = true) }
+
+            categoryRepository.upsertCategory(
+                Category(
+                    categoryId = categoryId,
+                    userId = userId,
+                    name = s.name.trim(),
+                    transactionType = s.transactionType,
+                    icon = s.icon,
+                    isDefault = false
+                )
+            )
+
+            hasLoadedCategory = false
+
+            _state.update {
+                it.copy(
+                    isSaving = false,
+                    isSaved = true
+                )
+            }
+        }
+    }
+
+    // Delete
+
+    fun deleteCategory(categoryId: Long) {
+        viewModelScope.launch {
+            val category = _state.value.categories
+                .firstOrNull { it.categoryId == categoryId }
+                ?: return@launch
+
+            categoryRepository.deleteCategory(category)
+
+            _state.update {
+                it.copy(isDeleted = true)
+            }
+        }
+    }
+
+    fun getDeleteMessage(type: TransactionType): String =
+        when (type) {
+            TransactionType.EXPENSE ->
+                "Budgets using this category will be deleted. " +
+                        "Linked transactions and templates will become uncategorized, " +
+                        "but their transaction type will be preserved."
+
+            TransactionType.INCOME ->
+                "Transactions and templates using this category will become uncategorized, " +
+                        "but their transaction type will be preserved."
+
+            else -> ""
+        }
+
+    // Helpers
+
+    fun clearFlags() {
+        _state.update {
+            it.copy(
+                isSaved = false,
+                isDeleted = false
+            )
+        }
+    }
+}

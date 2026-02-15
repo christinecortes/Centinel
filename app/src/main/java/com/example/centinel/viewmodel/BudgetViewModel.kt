@@ -1,0 +1,430 @@
+package com.example.centinel.viewmodel
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.centinel.model.BudgetProgressUi
+import com.example.centinel.model.CategorySelectUi
+import com.example.centinel.model.Recurrence
+import com.example.centinel.model.RecurrenceSelectUi
+import com.example.centinel.model.entity.Budget
+import com.example.centinel.model.view.BudgetDetailsView
+import com.example.centinel.model.view.TransactionDetailsView
+import com.example.centinel.repository.interfaces.BudgetRepository
+import com.example.centinel.repository.interfaces.CategoryRepository
+import com.example.centinel.repository.interfaces.TransactionRepository
+import com.example.centinel.util.CategoryIconMapper
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.time.LocalDate
+import javax.inject.Inject
+
+data class BudgetState(
+
+    // Form state
+    val name: String = "",
+    val nameError: String? = null,
+    val categoryId: Long? = null,
+    val categoryError: String? = null,
+    val amountInput: String = "",
+    val amountError: String? = null,
+    val startDate: LocalDate = LocalDate.now(),
+    val endDate: LocalDate? = null,
+    val recurrence: Recurrence = Recurrence.ONCE,
+    val recurrenceError: String? = null,
+    val note: String = "",
+
+    // Content state
+    val budgets: List<BudgetDetailsView> = emptyList(),
+    val selectedBudget: Budget? = null,
+    val categories: List<CategorySelectUi> = emptyList(),
+    val transactions: List<TransactionDetailsView> = emptyList(),
+    val recurrenceOptions: List<RecurrenceSelectUi> = emptyList(),
+
+    val spent: BigDecimal = BigDecimal.ZERO,
+    val percentage: BigDecimal = BigDecimal.ZERO,
+    val isOverspent: Boolean = false,
+    val windowStart: LocalDate? = null,
+    val windowEnd: LocalDate? = null,
+    val budgetProgress: Map<Long, BudgetProgressUi> = emptyMap(),
+
+    // Process state
+    val isSaving: Boolean = false,
+    val isSaved: Boolean = false,
+    val isDeleted: Boolean = false
+)
+
+@HiltViewModel
+class BudgetViewModel @Inject constructor(
+    private val budgetRepository: BudgetRepository,
+    private val categoryRepository: CategoryRepository,
+    private val transactionRepository: TransactionRepository
+) : ViewModel() {
+
+    private val userId = TEMP_USER_ID
+    private val _state = MutableStateFlow(BudgetState())
+    val state: StateFlow<BudgetState> = _state.asStateFlow()
+    private var hasLoadedBudget = false
+
+    private inline fun update(block: BudgetState.() -> BudgetState) {
+        _state.update { it.block() }
+    }
+
+    init {
+        observeBudgets()
+        loadRecurrenceOptions()
+    }
+
+    private fun observeBudgets() {
+        viewModelScope.launch {
+            budgetRepository.getBudgetDetails(userId)
+                .collect { list ->
+                    update { copy(budgets = list) }
+                }
+        }
+    }
+
+    fun observeCategories() {
+        viewModelScope.launch {
+            categoryRepository.getCategoriesByUser(userId)
+                .collect { list ->
+                    update {
+                        copy(
+                            categories = list.map {
+                                CategorySelectUi(
+                                    id = it.categoryId,
+                                    name = it.name,
+                                    transactionType = it.transactionType,
+                                    icon = CategoryIconMapper.fromKey(it.icon)
+                                )
+                            }
+                        )
+                    }
+                }
+        }
+    }
+
+    // Load
+
+    fun loadBudget(budgetId: Long) {
+        if (hasLoadedBudget) return
+
+        viewModelScope.launch {
+            val budget = budgetRepository.getBudgetById(budgetId)
+                ?: return@launch
+
+            update {
+                copy(
+                    selectedBudget = budget,
+                    name = budget.name,
+                    categoryId = budget.categoryId,
+                    amountInput = budget.amountLimit.toPlainString(),
+                    startDate = budget.startDate,
+                    endDate = budget.endDate,
+                    recurrence = budget.recurrence,
+                    note = budget.note.orEmpty()
+                )
+            }
+
+            hasLoadedBudget = true
+        }
+    }
+
+    private data class BudgetWindow(
+        val start: LocalDate,
+        val end: LocalDate
+    )
+
+    private fun getCurrentWindow(
+        startDate: LocalDate,
+        recurrence: Recurrence
+    ): BudgetWindow {
+
+        val today = LocalDate.now()
+
+        if (recurrence == Recurrence.ONCE) {
+            return BudgetWindow(startDate, startDate)
+        }
+
+        if (today.isBefore(startDate)) {
+            return BudgetWindow(
+                start = startDate,
+                end = calculateEnd(startDate, recurrence)
+            )
+        }
+
+        val periodsPassed = when (recurrence) {
+            Recurrence.WEEKLY ->
+                java.time.temporal.ChronoUnit.WEEKS.between(startDate, today)
+
+            Recurrence.MONTHLY ->
+                java.time.temporal.ChronoUnit.MONTHS.between(startDate, today)
+
+            Recurrence.YEARLY ->
+                java.time.temporal.ChronoUnit.YEARS.between(startDate, today)
+
+            else -> 0
+        }
+
+        val periodStart = when (recurrence) {
+            Recurrence.WEEKLY -> startDate.plusWeeks(periodsPassed)
+            Recurrence.MONTHLY -> startDate.plusMonths(periodsPassed)
+            Recurrence.YEARLY -> startDate.plusYears(periodsPassed)
+            else -> startDate
+        }
+
+        return BudgetWindow(
+            start = periodStart,
+            end = calculateEnd(periodStart, recurrence)
+        )
+    }
+
+    private fun calculateEnd(
+        start: LocalDate,
+        recurrence: Recurrence
+    ): LocalDate =
+        when (recurrence) {
+            Recurrence.WEEKLY -> start.plusWeeks(1).minusDays(1)
+            Recurrence.MONTHLY -> start.plusMonths(1).minusDays(1)
+            Recurrence.YEARLY -> start.plusYears(1).minusDays(1)
+            else -> start
+        }
+
+    fun refreshAllBudgetProgress() {
+        viewModelScope.launch(Dispatchers.IO) {
+
+            val budgets = state.value.budgets
+            val progressMap = mutableMapOf<Long, BudgetProgressUi>()
+
+            budgets.forEach { budget ->
+
+                val categoryId = budget.categoryId ?: return@forEach
+
+                val window = getCurrentWindow(
+                    startDate = budget.startDate,
+                    recurrence = budget.recurrence
+                )
+
+                val spent = transactionRepository.getBudgetSpent(
+                    categoryId = categoryId,
+                    startDate = window.start,
+                    endDate = window.end
+                )
+
+                val percent =
+                    if (budget.amountLimit > BigDecimal.ZERO)
+                        spent.divide(budget.amountLimit, 4, RoundingMode.HALF_UP)
+                            .toFloat()
+                    else 0f
+
+                progressMap[budget.budgetId] = BudgetProgressUi(
+                    spent = spent,
+                    percent = percent,
+                    isOverspent = percent > 1f
+                )
+            }
+
+            withContext(Dispatchers.Main) {
+                update { copy(budgetProgress = progressMap) }
+            }
+        }
+    }
+
+    fun loadTransactionsForBudget(budgetId: Long) {
+
+        viewModelScope.launch(Dispatchers.IO) {
+
+            val budget = budgetRepository.getBudgetById(budgetId)
+                ?: return@launch
+
+            val categoryId = budget.categoryId ?: return@launch
+
+            val window = getCurrentWindow(
+                startDate = budget.startDate,
+                recurrence = budget.recurrence
+            )
+
+            transactionRepository
+                .getBudgetTransactions(
+                    categoryId = categoryId,
+                    startDate = window.start,
+                    endDate = window.end
+                )
+                .collect { list ->
+
+                    val spent = list.fold(BigDecimal.ZERO) { acc, tx ->
+                        acc + tx.amount
+                    }
+
+                    val percent =
+                        if (budget.amountLimit > BigDecimal.ZERO)
+                            spent.divide(budget.amountLimit, 4, RoundingMode.HALF_UP)
+                        else BigDecimal.ZERO
+
+                    withContext(Dispatchers.Main) {
+                        update {
+                            copy(
+                                transactions = list,
+                                spent = spent,
+                                percentage = percent,
+                                isOverspent = percent > BigDecimal.ONE,
+                                windowStart = window.start,
+                                windowEnd = window.end
+                            )
+                        }
+                    }
+                }
+        }
+    }
+
+    private fun loadRecurrenceOptions() {
+        val options = Recurrence.entries.map {
+            RecurrenceSelectUi(
+                value = it,
+                label = it.name.lowercase()
+                    .replaceFirstChar { c -> c.uppercase() }
+            )
+        }
+
+        update { copy(recurrenceOptions = options) }
+    }
+
+    // Form updates
+
+    fun onNameChange(value: String) =
+        update { copy(name = value, nameError = null) }
+
+    fun onCategoryChange(id: Long?) =
+        update { copy(categoryId = id, categoryError = null) }
+
+    fun onAmountChange(value: String) =
+        update { copy(amountInput = value, amountError = null) }
+
+    fun onStartDateChange(value: LocalDate) =
+        update { copy(startDate = value) }
+
+    fun onEndDateChange(value: LocalDate?) =
+        update { copy(endDate = value) }
+
+    fun onRecurrenceChange(value: Recurrence) {
+        update {
+            copy(
+                recurrence = value,
+                recurrenceError = null
+            )
+        }
+    }
+
+    fun onNoteChange(value: String) =
+        update { copy(note = value) }
+
+    fun onCategorySelected(categoryId: Long) {
+        update {
+            copy(
+                categoryId = categoryId,
+                categoryError = null
+            )
+        }
+    }
+
+    // Validation
+
+    private fun validate(): Boolean {
+        val s = _state.value
+        var valid = true
+
+        fun fail(block: BudgetState.() -> BudgetState) {
+            valid = false
+            update(block)
+        }
+
+        if (s.name.isBlank())
+            fail { copy(nameError = "Budget name is required") }
+
+        if (s.categoryId == null)
+            fail { copy(categoryError = "Category is required") }
+
+        if (parseAmount() == null)
+            fail { copy(amountError = "Invalid amount") }
+
+        return valid
+    }
+
+    // Create and Update
+    fun saveBudget() {
+        if (!validate()) return
+        persistBudget(0)
+    }
+
+    fun updateBudget(budgetId: Long) {
+        if (!validate()) return
+        persistBudget(budgetId)
+    }
+
+    private fun persistBudget(budgetId: Long) {
+        val s = _state.value
+
+        viewModelScope.launch {
+            update { copy(isSaving = true) }
+
+            Log.d("BudgetDebug", "Saving budget with userId = $userId")
+
+            budgetRepository.upsertBudget(
+                s.toEntity(budgetId)
+            )
+
+            hasLoadedBudget = false
+            update { copy(isSaving = false, isSaved = true) }
+        }
+    }
+
+    // Delete
+
+    fun deleteBudget(budgetId: Long) {
+        viewModelScope.launch {
+            val budget = budgetRepository.getBudgetById(budgetId)
+                ?: return@launch
+
+            budgetRepository.deleteBudget(budget)
+
+            update { copy(isDeleted = true) }
+        }
+    }
+
+    fun deleteTransaction(transactionId: Long) {
+        viewModelScope.launch {
+
+            val transaction = transactionRepository
+                .getTransactionById(transactionId)
+                ?: return@launch
+
+            transactionRepository.deleteTransaction(transaction)
+        }
+    }
+
+    // Helpers
+
+    private fun parseAmount(): BigDecimal? =
+        _state.value.amountInput.cleanMoney()
+
+    fun clearFlags() {
+        update { copy(isSaved = false, isDeleted = false) }
+    }
+
+    private fun BudgetState.toEntity(budgetId: Long) = Budget(
+        budgetId = budgetId,
+        userId = userId,
+        categoryId = categoryId,
+        name = name,
+        amountLimit = parseAmount()!!,
+        note = note.ifBlank { null },
+        startDate = startDate,
+        endDate = endDate,
+        recurrence = recurrence
+    )
+}
