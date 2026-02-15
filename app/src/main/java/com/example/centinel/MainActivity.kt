@@ -30,12 +30,27 @@ import androidx.navigation.toRoute
 import com.example.centinel.components.NavigationItem
 import com.example.centinel.model.WalletEditOrigin
 import com.example.centinel.pages.*
+import com.example.centinel.repository.interfaces.*
 import com.example.centinel.ui.theme.*
+import com.example.centinel.util.DatabaseSeeder
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 //Root Activity
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var userRepository: UserRepository
+    @Inject lateinit var walletRepository: WalletRepository
+    @Inject lateinit var categoryRepository: CategoryRepository
+    @Inject lateinit var transactionRepository: TransactionRepository
+    @Inject lateinit var budgetRepository: BudgetRepository
+    @Inject lateinit var templateRepository: TemplateRepository
+    @Inject lateinit var reminderRepository: ReminderRepository
+    @Inject lateinit var notificationRepository: NotificationRepository
+    @Inject lateinit var streakRepository: StreakRepository
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,6 +73,18 @@ class MainActivity : ComponentActivity() {
             // This is what makes light mode stop forcing a white background
             window.isNavigationBarContrastEnforced = false
         }
+
+//        DatabaseSeeder.seedAll(
+//            userRepository,
+//            walletRepository,
+//            categoryRepository,
+//            transactionRepository,
+//            budgetRepository,
+//            templateRepository,
+//            reminderRepository,
+//            notificationRepository,
+//            streakRepository
+//        )
 
         setContent {
             CentinelTheme {
