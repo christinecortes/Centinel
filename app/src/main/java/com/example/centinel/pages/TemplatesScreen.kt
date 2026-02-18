@@ -80,8 +80,6 @@ fun TemplatesScreen(
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
 
-                   // var search by rememberSaveable { mutableStateOf("") }
-
                     SearchWithExternalFilter(
                         query = state.searchQuery,
                         onQueryChange = { viewModel.updateSearchQuery(it) },

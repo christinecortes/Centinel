@@ -95,8 +95,6 @@ fun TransactionsScreen(
                 title = { Text("", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
 
-                  //  var search by rememberSaveable { mutableStateOf("") }
-
                     SearchWithExternalFilter(
                         query = state.searchQuery,
                         onQueryChange = { viewModel.updateSearchQuery(it) },

@@ -86,11 +86,6 @@ fun BudgetsScreen(
         viewModel.refreshAllBudgetProgress()
     }
 
-//    // Drafts search filter
-//    val budgets = state.budgets.filter {
-//        it.budgetName.contains(search, ignoreCase = true)
-//    }
-
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = chromeColor,
@@ -98,8 +93,6 @@ fun BudgetsScreen(
             TopAppBar(
                 title = { Text("", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
-
-                  //  var search by rememberSaveable { mutableStateOf("") }
 
                     SearchWithExternalFilter(
                         query = state.searchQuery,
