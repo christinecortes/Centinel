@@ -311,15 +311,15 @@ class TransactionViewModel @Inject constructor(
     private fun persistTransaction(transactionId: Long) {
         val s = _state.value
 
-        viewModelScope.launch {
-            update { copy(isSaving = true) }
+        _state.update { it.copy(isSaving = true) }
 
+        viewModelScope.launch {
             transactionRepository.upsertTransaction(
                 s.toEntity(transactionId)
             )
 
             hasLoadedTransaction = false
-            update { copy(isSaving = false, isSaved = true) }
+            _state.update { it.copy(isSaved = true) }
         }
     }
 

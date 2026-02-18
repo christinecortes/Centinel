@@ -393,8 +393,9 @@ class BudgetViewModel @Inject constructor(
     private fun persistBudget(budgetId: Long) {
         val s = _state.value
 
+        _state.update { it.copy(isSaving = true) }
+
         viewModelScope.launch {
-            update { copy(isSaving = true) }
 
             Log.d("BudgetDebug", "Saving budget with userId = $userId")
 
@@ -403,7 +404,7 @@ class BudgetViewModel @Inject constructor(
             )
 
             hasLoadedBudget = false
-            update { copy(isSaving = false, isSaved = true) }
+            _state.update { it.copy(isSaved = true) }
         }
     }
 

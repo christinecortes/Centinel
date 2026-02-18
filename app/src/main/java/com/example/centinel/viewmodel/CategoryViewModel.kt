@@ -146,8 +146,9 @@ class CategoryViewModel @Inject constructor(
     private fun persistCategory(categoryId: Long) {
         val s = _state.value
 
+        _state.update { it.copy(isSaving = true) }
+
         viewModelScope.launch {
-            _state.update { it.copy(isSaving = true) }
 
             categoryRepository.upsertCategory(
                 Category(
@@ -162,12 +163,7 @@ class CategoryViewModel @Inject constructor(
 
             hasLoadedCategory = false
 
-            _state.update {
-                it.copy(
-                    isSaving = false,
-                    isSaved = true
-                )
-            }
+            _state.update { it.copy(isSaved = true) }
         }
     }
 

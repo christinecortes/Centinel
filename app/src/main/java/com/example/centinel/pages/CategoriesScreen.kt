@@ -76,9 +76,7 @@ fun CategoriesScreen(
             TopAppBar(
                 title = { Text("", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                    SafeBackButton(onBack = onBack)
 
                     SearchWithExternalFilter(
                         query = state.searchQuery,

@@ -48,9 +48,9 @@ fun BudgetTransactionsScreen(
             TopAppBar(
                 title = { Text("Budget Transactions", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                    SafeBackButton(
+                        onBack = onBack
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = chromeColor,

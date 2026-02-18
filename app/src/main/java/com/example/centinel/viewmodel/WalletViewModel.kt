@@ -156,9 +156,9 @@ class WalletViewModel @Inject constructor(
     private fun persistWallet(walletId: Long) {
         val s = _state.value
 
-        viewModelScope.launch {
-            _state.update { it.copy(isSaving = true) }
+        _state.update { it.copy(isSaving = true) }
 
+        viewModelScope.launch {
             walletRepository.upsertWallet(
                 Wallet(
                     walletId = walletId,
@@ -169,7 +169,7 @@ class WalletViewModel @Inject constructor(
                     createdAt = LocalDateTime.now()
                 )
             )
-            _state.update { it.copy(isSaving = false, isSaved = true) }
+            _state.update { it.copy(isSaved = true) }
         }
     }
 

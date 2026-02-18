@@ -123,7 +123,10 @@ fun CreateTransactionScreen(
             TopAppBar(
                 title = { Text("Create Transaction", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    SafeBackButton(
+                        onBack = onBack,
+                        disabled = state.isSaving
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = chromeColor,
@@ -312,9 +315,8 @@ fun CreateTransactionScreen(
                 }
 
                 SaveButton(
-                    onClick = {
-                        viewModel.saveTransaction()
-                    }
+                    onClick = viewModel::saveTransaction,
+                    enabled = !state.isSaving
                 )
                 Spacer(Modifier.height(32.dp))
             }
@@ -1144,5 +1146,32 @@ fun InputNumberCard(
         }
         // Reusable error text
         InputErrorText(error = error)
+    }
+}
+
+@Composable
+fun SafeBackButton(
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit,
+    disabled: Boolean = false
+) {
+    var navigating by remember { mutableStateOf(false) }
+
+    val blockClick = navigating || disabled
+
+    IconButton(
+        onClick = {
+            if (!blockClick) {
+                navigating = true
+                onBack()
+            }
+        },
+        enabled = true, // 👈 always visually enabled
+        modifier = modifier
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = "Back"
+        )
     }
 }

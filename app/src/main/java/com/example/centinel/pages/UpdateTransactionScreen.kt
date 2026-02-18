@@ -83,9 +83,10 @@ fun UpdateTransactionScreen(
             TopAppBar(
                 title = { Text("Update Transaction", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                    SafeBackButton(
+                        onBack = onBack,
+                        disabled = state.isSaving
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = chromeColor,
@@ -278,7 +279,8 @@ fun UpdateTransactionScreen(
                     SaveButton(
                         onClick = {
                             viewModel.updateTransaction(transactionId)
-                        }
+                        },
+                        enabled = !state.isSaving
                     )
                     Spacer(Modifier.height(32.dp))
                 }

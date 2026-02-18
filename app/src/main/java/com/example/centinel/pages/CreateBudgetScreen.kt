@@ -70,9 +70,10 @@ fun CreateBudgetScreen(
             TopAppBar(
                 title = { Text("Create Budget", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                    SafeBackButton(
+                        onBack = onBack,
+                        disabled = state.isSaving
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = chromeColor,
@@ -194,9 +195,8 @@ fun CreateBudgetScreen(
                     )
 
                     SaveButton(
-                        onClick = {
-                            viewModel.saveBudget()
-                        }
+                        onClick = viewModel::saveBudget,
+                        enabled = !state.isSaving
                     )
                     Spacer(Modifier.height(32.dp))
                 }

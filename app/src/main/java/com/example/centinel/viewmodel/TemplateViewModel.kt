@@ -278,15 +278,14 @@ class TemplateViewModel @Inject constructor(
     private fun persistTemplate(templateId: Long) {
         val s = _state.value
 
-        viewModelScope.launch {
-            update { copy(isSaving = true) }
+        _state.update { it.copy(isSaving = true) }
 
+        viewModelScope.launch {
             templateRepository.upsertTemplate(
                 s.toEntity(templateId)
             )
 
-            //hasLoadedTemplate = false
-            update { copy(isSaving = false, isSaved = true) }
+            _state.update { it.copy(isSaved = true) }
         }
     }
 

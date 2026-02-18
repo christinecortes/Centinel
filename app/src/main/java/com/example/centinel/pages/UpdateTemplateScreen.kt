@@ -83,9 +83,10 @@ fun UpdateTemplateScreen(
             TopAppBar(
                 title = { Text("Update Template", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                    SafeBackButton(
+                        onBack = onBack,
+                        disabled = state.isSaving
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = chromeColor,
@@ -261,7 +262,8 @@ fun UpdateTemplateScreen(
                 SaveButton(
                     onClick = {
                         viewModel.updateTemplate(templateId)
-                    }
+                    },
+                    enabled = !state.isSaving
                 )
                 Spacer(Modifier.height(32.dp))
             }

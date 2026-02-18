@@ -81,9 +81,10 @@ fun UpdateWalletScreen(
             TopAppBar(
                 title = { Text("Update Wallet", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                    SafeBackButton(
+                        onBack = onBack,
+                        disabled = state.isSaving
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = chromeColor,
@@ -152,7 +153,8 @@ fun UpdateWalletScreen(
                     SaveButton(
                         onClick = {
                             viewModel.updateWallet(walletId)
-                        }
+                        },
+                        enabled = !state.isSaving
                     )
 
                     Spacer(Modifier.height(32.dp))

@@ -73,9 +73,10 @@ fun UpdateCategoryScreen(
             TopAppBar(
                 title = { Text("Update Category", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                    SafeBackButton(
+                        onBack = onBack,
+                        disabled = state.isSaving
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = chromeColor,
@@ -177,7 +178,8 @@ fun UpdateCategoryScreen(
                     SaveButton(
                         onClick = {
                             viewModel.updateCategory(categoryId)
-                        }
+                        },
+                        enabled = !state.isSaving
                     )
 
                     Spacer(Modifier.height(32.dp))
