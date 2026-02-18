@@ -376,9 +376,10 @@ fun SearchWithExternalFilter(
             modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(10.dp))
-        IconButton(onClick = onFilterClick) {
-            Icon(Icons.Outlined.Tune, contentDescription = "Filter")
-        }
+        // Filter function (pending feature)
+//        IconButton(onClick = onFilterClick) {
+//            Icon(Icons.Outlined.Tune, contentDescription = "Filter")
+//        }
     }
 }
 
