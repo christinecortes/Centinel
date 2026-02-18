@@ -79,6 +79,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -650,10 +651,17 @@ fun InputDateCard(
     placeholder: String = "Select a date",
 ) {
     var show by remember { mutableStateOf(false) }
-    val state = rememberDatePickerState(
-        initialSelectedDateMillis = value?.atStartOfDay(ZoneId.systemDefault())
-            ?.toInstant()?.toEpochMilli()
-    )
+
+    val state = rememberDatePickerState()
+
+    LaunchedEffect(value) {
+        value?.let {
+            state.selectedDateMillis = it
+                .atStartOfDay(ZoneOffset.UTC)
+                .toInstant()
+                .toEpochMilli()
+        }
+    }
 
     if (show) {
         DatePickerDialog(
@@ -661,9 +669,12 @@ fun InputDateCard(
             confirmButton = {
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { millis ->
-                        val date = Instant.ofEpochMilli(millis)
-                            .atZone(ZoneId.systemDefault()).toLocalDate()
-                        onValueChange(date)
+                        state.selectedDateMillis?.let { millis ->
+                            val date = Instant.ofEpochMilli(millis)
+                                .atZone(ZoneOffset.UTC)
+                                .toLocalDate()
+                            onValueChange(date)
+                        }
                     }
                     show = false
                 }) { Text("OK") }
