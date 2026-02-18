@@ -476,7 +476,7 @@ private fun NetBalanceCard(
         initialValue = 1f,
         targetValue = 1.015f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2500, easing = EaseInOut),
+            animation = tween(3500, easing = EaseInOut),
             repeatMode = RepeatMode.Reverse
         ),
         label = "breathing"
@@ -485,7 +485,7 @@ private fun NetBalanceCard(
     // Shimmer animation
     val shimmerTranslate by infiniteTransition.animateFloat(
         initialValue = -1200f,   // far left off screen
-        targetValue = 1200f,     // far right off screen
+        targetValue = 2000f,     // far right off screen
         animationSpec = infiniteRepeatable(
             animation = tween(
                 durationMillis = 4000,
