@@ -15,4 +15,9 @@ interface BudgetRepository {
 
     suspend fun getBudgetById(budgetId: Long): Budget?
 
+    fun searchByBudgetName(
+        userId: Long,
+        query: String
+    ): Flow<List<BudgetDetailsView>>
+
 }

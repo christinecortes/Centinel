@@ -32,10 +32,11 @@ class TransactionRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getBudgetSpent(
+        userId: Long,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate
-    ) = transactionDao.getBudgetSpent(categoryId, startDate, endDate)
+    ) = transactionDao.getBudgetSpent(userId, categoryId, startDate, endDate)
 
     override fun getBudgetTransactions(
         categoryId: Long,
@@ -48,4 +49,10 @@ class TransactionRepositoryImpl @Inject constructor(
 
     override suspend fun getTotalExpenses(userId: Long) =
         transactionDao.getTotalExpenses(userId)
+
+    override fun searchByTransactionName(
+        userId: Long,
+        query: String
+    ) = transactionDao.searchByTransactionName(userId, query)
+
 }

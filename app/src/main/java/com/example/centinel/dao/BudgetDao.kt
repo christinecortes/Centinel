@@ -32,4 +32,14 @@ interface BudgetDao {
     """)
     suspend fun getBudgetById(budgetId: Long): Budget?
 
+    @Query("""
+        SELECT * FROM budget_details_view
+        WHERE userId = :userId
+        AND budgetName LIKE '%' || :query || '%'
+        ORDER BY budgetName ASC
+    """)
+    fun searchByBudgetName(
+        userId: Long,
+        query: String
+    ): Flow<List<BudgetDetailsView>>
 }

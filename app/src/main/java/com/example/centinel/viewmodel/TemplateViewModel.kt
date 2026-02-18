@@ -12,6 +12,7 @@ import com.example.centinel.repository.interfaces.TemplateRepository
 import com.example.centinel.repository.interfaces.WalletRepository
 import com.example.centinel.util.CategoryIconMapper
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -39,6 +40,7 @@ data class TemplateState(
 
     // Content state
     val templates: List<TemplateDetailsView> = emptyList(),
+    val searchQuery: String = "",
     val selectedTemplate: Template? = null,
     val wallets: List<WalletSelectUi> = emptyList(),
     val categories: List<CategorySelectUi> = emptyList(),
@@ -67,6 +69,8 @@ class TemplateViewModel @Inject constructor(
 
     private var hasLoadedTemplate = false
 
+    private val searchFlow = MutableStateFlow("")
+
     private inline fun update(block: TemplateState.() -> TemplateState) {
         _state.update { it.block() }
     }
@@ -75,11 +79,26 @@ class TemplateViewModel @Inject constructor(
         observeTemplates()
     }
 
+    // Search
+
+    fun updateSearchQuery(query: String) {
+        update { copy(searchQuery = query) }
+        searchFlow.value = query
+    }
+
     // Observe lists
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeTemplates() {
         viewModelScope.launch {
-            templateRepository.getTemplates(userId)
+            searchFlow
+                .flatMapLatest { query ->
+                    if (query.isBlank()) {
+                        templateRepository.getTemplates(userId)
+                    } else {
+                        templateRepository.searchByTemplateName(userId, query)
+                    }
+                }
                 .collect { list ->
                     update { copy(templates = list) }
                 }

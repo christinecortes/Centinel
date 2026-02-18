@@ -28,4 +28,16 @@ interface TemplateDao {
         WHERE templateId = :templateId
     """)
     suspend fun getTemplateById(templateId: Long): Template?
+
+    @Query("""
+        SELECT * FROM template_details_view
+        WHERE userId = :userId
+        AND templateName LIKE '%' || :query || '%'
+        ORDER BY templateName ASC
+    """)
+    fun searchByTemplateName(
+        userId: Long,
+        query: String
+    ): Flow<List<TemplateDetailsView>>
+
 }

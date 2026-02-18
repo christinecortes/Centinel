@@ -80,11 +80,11 @@ fun CategoriesScreen(
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
 
-                    var search by rememberSaveable { mutableStateOf("") }
+                   // var search by rememberSaveable { mutableStateOf("") }
 
                     SearchWithExternalFilter(
-                        query = search,
-                        onQueryChange = { search = it },
+                        query = state.searchQuery,
+                        onQueryChange = { viewModel.updateSearchQuery(it) },
                         onFilterClick = { /* TODO: open filter bottom sheet / dialog */ },
                         modifier = Modifier,
                         startPadding = 58.dp

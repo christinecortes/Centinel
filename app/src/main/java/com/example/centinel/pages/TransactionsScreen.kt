@@ -77,7 +77,7 @@ fun TransactionsScreen(
 
     // Load transactions once
     LaunchedEffect(Unit) {
-        viewModel.observeAllTransactions(TEMP_USER_ID)
+        viewModel.observeAllTransactions()
     }
 
     // Group transactions by date
@@ -95,11 +95,11 @@ fun TransactionsScreen(
                 title = { Text("", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
 
-                    var search by rememberSaveable { mutableStateOf("") }
+                  //  var search by rememberSaveable { mutableStateOf("") }
 
                     SearchWithExternalFilter(
-                        query = search,
-                        onQueryChange = { search = it },
+                        query = state.searchQuery,
+                        onQueryChange = { viewModel.updateSearchQuery(it) },
                         onFilterClick = { /* TODO: open filter bottom sheet / dialog */ },
                         modifier = Modifier
                     )

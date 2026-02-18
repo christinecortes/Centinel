@@ -34,4 +34,10 @@ class WalletRepositoryImpl @Inject constructor(
     override suspend fun getTotalNetBalance(userId: Long): BigDecimal {
         return walletDao.getTotalNetBalance(userId)
     }
+
+    override fun searchByWalletName(
+        userId: Long,
+        query: String
+    ) = walletDao.searchByWalletName(userId, query)
+
 }

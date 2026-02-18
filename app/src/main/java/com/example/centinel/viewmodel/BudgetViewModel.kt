@@ -16,6 +16,8 @@ import com.example.centinel.repository.interfaces.TransactionRepository
 import com.example.centinel.util.CategoryIconMapper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,6 +43,7 @@ data class BudgetState(
 
     // Content state
     val budgets: List<BudgetDetailsView> = emptyList(),
+    val searchQuery: String = "",
     val selectedBudget: Budget? = null,
     val categories: List<CategorySelectUi> = emptyList(),
     val transactions: List<TransactionDetailsView> = emptyList(),
@@ -71,6 +74,8 @@ class BudgetViewModel @Inject constructor(
     val state: StateFlow<BudgetState> = _state.asStateFlow()
     private var hasLoadedBudget = false
 
+    private val searchFlow = MutableStateFlow("")
+
     private inline fun update(block: BudgetState.() -> BudgetState) {
         _state.update { it.block() }
     }
@@ -80,9 +85,26 @@ class BudgetViewModel @Inject constructor(
         loadRecurrenceOptions()
     }
 
+    // Search
+
+    fun updateSearchQuery(query: String) {
+        update { copy(searchQuery = query) }
+        searchFlow.value = query
+    }
+
+    // Observe lists
+
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeBudgets() {
         viewModelScope.launch {
-            budgetRepository.getBudgetDetails(userId)
+            searchFlow
+                .flatMapLatest { query ->
+                    if (query.isBlank()) {
+                        budgetRepository.getBudgetDetails(userId)
+                    } else {
+                        budgetRepository.searchByBudgetName(userId, query)
+                    }
+                }
                 .collect { list ->
                     update { copy(budgets = list) }
                 }
@@ -211,6 +233,7 @@ class BudgetViewModel @Inject constructor(
                 )
 
                 val spent = transactionRepository.getBudgetSpent(
+                    userId = userId,
                     categoryId = categoryId,
                     startDate = window.start,
                     endDate = window.end

@@ -17,6 +17,8 @@ import com.example.centinel.model.view.WalletDetailsView
 import com.example.centinel.pages.formatMoney
 import com.example.centinel.repository.interfaces.TransactionRepository
 import com.example.centinel.repository.interfaces.WalletRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
 
 data class WalletState(
 
@@ -30,6 +32,7 @@ data class WalletState(
 
     // Content state
     val wallets: List<WalletDetailsView> = emptyList(),
+    val searchQuery: String = "",
     val selectedWallet: Wallet? = null,
     val transactions: List<Transaction> = emptyList(),
 
@@ -50,15 +53,31 @@ class WalletViewModel @Inject constructor(
     private val _state = MutableStateFlow(WalletState())
     val state: StateFlow<WalletState> = _state.asStateFlow()
 
+    private val searchFlow = MutableStateFlow("")
+
     init {
         observeWallets()
     }
 
-    // Wallet List
+    // Search
+
+    fun updateSearchQuery(query: String) {
+        _state.update { it.copy(searchQuery = query) }
+        searchFlow.value = query
+    }
+
+    // Wallet lists
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeWallets() {
         viewModelScope.launch {
-            walletRepository
-                .getWalletDetails(userId)
+            searchFlow
+                .flatMapLatest { query ->
+                    if (query.isBlank()) {
+                        walletRepository.getWalletDetails(userId)
+                    } else {
+                        walletRepository.searchByWalletName(userId, query)
+                    }
+                }
                 .collect { wallets ->
                     _state.update { it.copy(wallets = wallets) }
                 }

@@ -33,4 +33,16 @@ interface WalletDao {
         WHERE userId = :userId
     """)
     suspend fun getTotalNetBalance(userId: Long): BigDecimal
+
+    @Query("""
+        SELECT * FROM wallet_details_view
+        WHERE userId = :userId
+        AND name LIKE '%' || :query || '%'
+        ORDER BY balance DESC
+    """)
+    fun searchByWalletName(
+        userId: Long,
+        query: String
+    ): Flow<List<WalletDetailsView>>
+
 }

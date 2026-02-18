@@ -86,10 +86,10 @@ fun BudgetsScreen(
         viewModel.refreshAllBudgetProgress()
     }
 
-    // Drafts search filter
-    val budgets = state.budgets.filter {
-        it.budgetName.contains(search, ignoreCase = true)
-    }
+//    // Drafts search filter
+//    val budgets = state.budgets.filter {
+//        it.budgetName.contains(search, ignoreCase = true)
+//    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -102,8 +102,8 @@ fun BudgetsScreen(
                   //  var search by rememberSaveable { mutableStateOf("") }
 
                     SearchWithExternalFilter(
-                        query = search,
-                        onQueryChange = { search = it },
+                        query = state.searchQuery,
+                        onQueryChange = { viewModel.updateSearchQuery(it) },
                         onFilterClick = { /* TODO: open filter bottom sheet / dialog */ },
                         modifier = Modifier
                     )
@@ -142,7 +142,7 @@ fun BudgetsScreen(
                     }
 
                     items(
-                        items = budgets,
+                        items = state.budgets,
                         key = { it.budgetId }
                     ) { budget ->
 

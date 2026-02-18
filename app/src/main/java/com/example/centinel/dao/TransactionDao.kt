@@ -51,11 +51,13 @@ interface TransactionDao {
     @Query("""
         SELECT COALESCE(SUM(amount), 0)
         FROM transactions
-        WHERE transactionType = 'EXPENSE'
+        WHERE userId = :userId
+        AND transactionType = 'EXPENSE'
         AND categoryId = :categoryId
         AND date(dateTime) BETWEEN :startDate AND :endDate
     """)
     suspend fun getBudgetSpent(
+        userId: Long,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate
@@ -99,5 +101,16 @@ interface TransactionDao {
         WHERE userId = :userId
     """)
     suspend fun getTotalExpenses(userId: Long): BigDecimal
+
+    @Query("""
+        SELECT * FROM transaction_details_view
+        WHERE userId = :userId
+        AND transactionName LIKE '%' || :query || '%'
+        ORDER BY dateTime DESC
+    """)
+    fun searchByTransactionName(
+        userId: Long,
+        query: String
+    ): Flow<List<TransactionDetailsView>>
 
 }

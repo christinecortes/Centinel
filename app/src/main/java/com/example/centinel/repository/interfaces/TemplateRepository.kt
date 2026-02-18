@@ -13,4 +13,9 @@ interface TemplateRepository {
     fun getTemplates(userId: Long): Flow<List<TemplateDetailsView>>
 
     suspend fun getTemplateById(templateId: Long): Template?
+
+    fun searchByTemplateName(
+        userId: Long,
+        query: String
+    ): Flow<List<TemplateDetailsView>>
 }

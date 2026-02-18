@@ -14,9 +14,11 @@ import com.example.centinel.repository.interfaces.TransactionRepository
 import com.example.centinel.repository.interfaces.WalletRepository
 import com.example.centinel.util.CategoryIconMapper
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -47,6 +49,7 @@ data class TransactionState(
 
     // Content state
     val transactions: List<TransactionDetailsView> = emptyList(),
+    val searchQuery: String = "",
     val selectedTransaction: Transaction? = null,
     val categories: List<CategorySelectUi> = emptyList(),
     val wallets: List<WalletSelectUi> = emptyList(),
@@ -76,9 +79,37 @@ class TransactionViewModel @Inject constructor(
 
     private var hasLoadedTransaction = false
 
+    private val searchFlow = MutableStateFlow("")
+
     //helper
     private inline fun update(block: TransactionState.() -> TransactionState) {
         _state.update { it.block() }
+    }
+
+    // Search
+
+    fun updateSearchQuery(query: String) {
+        update { copy(searchQuery = query) }
+        searchFlow.value = query
+    }
+
+    // Observe lists
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeAllTransactions() {
+        viewModelScope.launch {
+            searchFlow
+                .flatMapLatest { query ->
+                    if (query.isBlank()) {
+                        transactionRepository.getAllTransactionDetails(userId)
+                    } else {
+                        transactionRepository.searchByTransactionName(userId, query)
+                    }
+                }
+                .collect { list ->
+                    update { copy(transactions = list) }
+                }
+        }
     }
 
     fun observeTemplates() {
@@ -86,45 +117,6 @@ class TransactionViewModel @Inject constructor(
             templateRepository.getTemplates(userId)
                 .collect { list ->
                     update { copy(templates = list) }
-                }
-        }
-    }
-
-    fun applyTemplate(templateId: Long) {
-        viewModelScope.launch {
-            val template = templateRepository.getTemplateById(templateId)
-                ?: return@launch
-
-            update {
-                copy(
-                    name = template.transactionName,
-                    transactionType = template.transactionType,
-                    walletId = template.walletId,
-                    targetWalletId = template.targetWalletId,
-                    categoryId = template.categoryId,
-                    amountInput = template.amount.toPlainString(),
-                    transferFeeInput = template.transferFee?.toPlainString() ?: "",
-                    note = template.note.orEmpty(),
-
-                    // Clear errors
-                    nameError = null,
-                    walletError = null,
-                    targetWalletError = null,
-                    categoryError = null,
-                    amountError = null,
-                    transferFeeError = null
-                )
-            }
-        }
-    }
-
-    // Observe lists
-    fun observeAllTransactions(userId: Long) {
-        viewModelScope.launch {
-            transactionRepository
-                .getAllTransactionDetails(userId)
-                .collect { list ->
-                    _state.update { it.copy(transactions = list) }
                 }
         }
     }
@@ -163,6 +155,8 @@ class TransactionViewModel @Inject constructor(
             }
         }
     }
+
+    // Load
 
     fun loadTransaction(transactionId: Long) {
         if (hasLoadedTransaction) return
@@ -222,6 +216,34 @@ class TransactionViewModel @Inject constructor(
                 categoryId = null,
                 categoryError = null
             )
+        }
+    }
+
+    fun applyTemplate(templateId: Long) {
+        viewModelScope.launch {
+            val template = templateRepository.getTemplateById(templateId)
+                ?: return@launch
+
+            update {
+                copy(
+                    name = template.transactionName,
+                    transactionType = template.transactionType,
+                    walletId = template.walletId,
+                    targetWalletId = template.targetWalletId,
+                    categoryId = template.categoryId,
+                    amountInput = template.amount.toPlainString(),
+                    transferFeeInput = template.transferFee?.toPlainString() ?: "",
+                    note = template.note.orEmpty(),
+
+                    // Clear errors
+                    nameError = null,
+                    walletError = null,
+                    targetWalletError = null,
+                    categoryError = null,
+                    amountError = null,
+                    transferFeeError = null
+                )
+            }
         }
     }
 

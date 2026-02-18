@@ -6,9 +6,11 @@ import com.example.centinel.model.TransactionType
 import com.example.centinel.model.entity.Category
 import com.example.centinel.repository.interfaces.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -24,6 +26,7 @@ data class CategoryState(
 
     // Content state
     val categories: List<Category> = emptyList(),
+    val searchQuery: String = "",
     val selectedCategory: Category? = null,
 
     // Process state
@@ -43,16 +46,32 @@ class CategoryViewModel @Inject constructor(
 
     private var hasLoadedCategory = false
 
+    private val searchFlow = MutableStateFlow("")
+
     init {
         observeCategories()
     }
 
+    // Search
+
+    fun updateSearchQuery(query: String) {
+        _state.update { it.copy(searchQuery = query) }
+        searchFlow.value = query
+    }
+
     // Observe lists
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeCategories() {
         viewModelScope.launch {
-            categoryRepository
-                .getCategoriesByUser(userId)
+            searchFlow
+                .flatMapLatest { query ->
+                    if (query.isBlank()) {
+                        categoryRepository.getCategoriesByUser(userId)
+                    } else {
+                        categoryRepository.searchByCategoryName(userId, query)
+                    }
+                }
                 .collect { list ->
                     _state.update { it.copy(categories = list) }
                 }

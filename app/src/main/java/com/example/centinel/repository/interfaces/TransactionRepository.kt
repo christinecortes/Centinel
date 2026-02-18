@@ -21,6 +21,7 @@ interface TransactionRepository {
     fun getTransactionsByWallet(walletId: Long): Flow<List<Transaction>>
 
     suspend fun getBudgetSpent(
+        userId: Long,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate
@@ -36,4 +37,8 @@ interface TransactionRepository {
 
     suspend fun getTotalExpenses(userId: Long): BigDecimal
 
+    fun searchByTransactionName(
+        userId: Long,
+        query: String
+    ): Flow<List<TransactionDetailsView>>
 }
