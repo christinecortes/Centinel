@@ -18,8 +18,10 @@ class TemplateRepositoryImpl @Inject constructor(
     override fun getTemplates(userId: Long) =
         templateDao.getTemplates(userId)
 
-    override suspend fun getTemplateById(templateId: Long) =
-        templateDao.getTemplateById(templateId)
+    override suspend fun getTemplateById(
+        templateId: Long,
+        userId: Long
+    ) = templateDao.getTemplateById(templateId, userId)
 
     override fun searchByTemplateName(
         userId: Long,

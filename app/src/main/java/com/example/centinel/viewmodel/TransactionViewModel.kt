@@ -162,7 +162,7 @@ class TransactionViewModel @Inject constructor(
         if (hasLoadedTransaction) return
 
         viewModelScope.launch {
-            val tx = transactionRepository.getTransactionById(transactionId) ?: return@launch
+            val tx = transactionRepository.getTransactionById(transactionId, userId) ?: return@launch
 
             _state.update {
                 it.copy(
@@ -221,7 +221,7 @@ class TransactionViewModel @Inject constructor(
 
     fun applyTemplate(templateId: Long) {
         viewModelScope.launch {
-            val template = templateRepository.getTemplateById(templateId)
+            val template = templateRepository.getTemplateById(templateId, userId)
                 ?: return@launch
 
             update {
@@ -326,7 +326,7 @@ class TransactionViewModel @Inject constructor(
     // Delete
     fun deleteTransaction(transactionId: Long) {
         viewModelScope.launch {
-            val transaction = transactionRepository.getTransactionById(transactionId)
+            val transaction = transactionRepository.getTransactionById(transactionId, userId)
                 ?: return@launch
 
             transactionRepository.deleteTransaction(transaction)

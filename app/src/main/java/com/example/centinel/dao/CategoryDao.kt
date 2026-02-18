@@ -19,8 +19,16 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE userId = :userId")
     fun getByUser(userId: Long): Flow<List<Category>>
 
-    @Query("SELECT * FROM categories WHERE categoryId = :categoryId LIMIT 1")
-    suspend fun getById(categoryId: Long): Category?
+    @Query("""
+        SELECT * FROM categories
+        WHERE categoryId = :categoryId
+        AND userId = :userId
+        LIMIT 1
+    """)
+    suspend fun getById(
+        categoryId: Long,
+        userId: Long
+    ): Category?
 
     @Query("""
         SELECT * FROM categories

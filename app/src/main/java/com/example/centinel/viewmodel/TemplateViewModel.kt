@@ -146,7 +146,7 @@ class TemplateViewModel @Inject constructor(
         if (hasLoadedTemplate) return
 
         viewModelScope.launch {
-            val template = templateRepository.getTemplateById(templateId)
+            val template = templateRepository.getTemplateById(templateId, userId)
                 ?: return@launch
 
             update {
@@ -294,7 +294,7 @@ class TemplateViewModel @Inject constructor(
 
     fun deleteTemplate(templateId: Long) {
         viewModelScope.launch {
-            val template = templateRepository.getTemplateById(templateId)
+            val template = templateRepository.getTemplateById(templateId, userId)
                 ?: return@launch
 
             templateRepository.deleteTemplate(template)

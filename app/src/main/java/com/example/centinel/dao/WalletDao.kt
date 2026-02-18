@@ -18,8 +18,15 @@ interface WalletDao {
     @Delete
     suspend fun delete(wallet: Wallet)
 
-    @Query("SELECT * FROM wallets WHERE walletId = :walletId")
-    suspend fun getById(walletId: Long): Wallet?
+    @Query("""
+        SELECT * FROM wallets
+        WHERE walletId = :walletId
+        AND userId = :userId
+    """)
+    suspend fun getById(
+        walletId: Long,
+        userId: Long
+    ): Wallet?
 
     @Query("SELECT * FROM wallets WHERE userId = :userId")
     fun getByUser(userId: Long): Flow<List<Wallet>>

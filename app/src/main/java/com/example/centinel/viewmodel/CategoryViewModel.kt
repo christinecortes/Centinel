@@ -84,7 +84,7 @@ class CategoryViewModel @Inject constructor(
         if (hasLoadedCategory) return
 
         viewModelScope.launch {
-            val category = categoryRepository.getCategoryById(categoryId)
+            val category = categoryRepository.getCategoryById(categoryId, userId)
                 ?: return@launch
 
             _state.update {

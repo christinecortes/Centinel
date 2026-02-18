@@ -18,8 +18,10 @@ class CategoryRepositoryImpl @Inject constructor(
     override fun getCategoriesByUser(userId: Long) =
         categoryDao.getByUser(userId)
 
-    override suspend fun getCategoryById(categoryId: Long) =
-        categoryDao.getById(categoryId)
+    override suspend fun getCategoryById(
+        categoryId: Long,
+        userId: Long
+    ) = categoryDao.getById(categoryId, userId)
 
     override fun searchByCategoryName(
         userId: Long,

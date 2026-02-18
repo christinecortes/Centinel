@@ -18,18 +18,23 @@ class TransactionRepositoryImpl @Inject constructor(
     override suspend fun deleteTransaction(transaction: Transaction) =
         transactionDao.delete(transaction)
 
-    override suspend fun getTransactionById(transactionId: Long) =
-        transactionDao.getById(transactionId)
+    override suspend fun getTransactionById(
+        transactionId: Long,
+        userId: Long
+    ) = transactionDao.getById(transactionId, userId)
 
     override fun getAllTransactionDetails(userId: Long) =
         transactionDao.getAllTransactionDetails(userId)
 
-    override suspend fun getTransactionDetails(transactionId: Long) =
-        transactionDao.getTransactionDetails(transactionId)
+    override suspend fun getTransactionDetails(
+        transactionId: Long,
+        userId: Long
+    ) = transactionDao.getTransactionDetails(transactionId, userId)
 
-    override fun getTransactionsByWallet(walletId: Long): Flow<List<Transaction>> {
-        return transactionDao.getByWallet(walletId)
-    }
+    override fun getTransactionsByWallet(
+        walletId: Long,
+        userId: Long
+    ) = transactionDao.getByWallet(walletId, userId)
 
     override suspend fun getBudgetSpent(
         userId: Long,
@@ -39,10 +44,11 @@ class TransactionRepositoryImpl @Inject constructor(
     ) = transactionDao.getBudgetSpent(userId, categoryId, startDate, endDate)
 
     override fun getBudgetTransactions(
+        userId: Long,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate
-    ) = transactionDao.getBudgetTransactions(categoryId, startDate, endDate)
+    ) = transactionDao.getBudgetTransactions(userId, categoryId, startDate, endDate)
 
     override suspend fun getTotalIncome(userId: Long) =
         transactionDao.getTotalIncome(userId)

@@ -11,7 +11,10 @@ interface WalletRepository {
 
     suspend fun deleteWallet(wallet: Wallet)
 
-    suspend fun getWalletById(walletId: Long): Wallet?
+    suspend fun getWalletById(
+        walletId: Long,
+        userId: Long
+    ): Wallet?
 
     fun getWalletsByUser(userId: Long): Flow<List<Wallet>>
 

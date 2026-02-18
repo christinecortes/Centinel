@@ -19,8 +19,11 @@ class WalletRepositoryImpl @Inject constructor(
         walletDao.delete(wallet)
     }
 
-    override suspend fun getWalletById(walletId: Long): Wallet? {
-        return walletDao.getById(walletId)
+    override suspend fun getWalletById(
+        walletId: Long,
+        userId: Long
+    ): Wallet? {
+        return walletDao.getById(walletId, userId)
     }
 
     override fun getWalletsByUser(userId: Long): Flow<List<Wallet>> {

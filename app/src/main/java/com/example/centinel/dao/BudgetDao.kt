@@ -29,8 +29,12 @@ interface BudgetDao {
     @Query("""
         SELECT * FROM budgets
         WHERE budgetId = :budgetId
+        AND userId = :userId
     """)
-    suspend fun getBudgetById(budgetId: Long): Budget?
+    suspend fun getBudgetById(
+        budgetId: Long,
+        userId: Long
+    ): Budget?
 
     @Query("""
         SELECT * FROM budget_details_view

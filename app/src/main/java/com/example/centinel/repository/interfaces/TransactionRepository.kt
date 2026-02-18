@@ -12,13 +12,22 @@ interface TransactionRepository {
 
     suspend fun deleteTransaction(transaction: Transaction)
 
-    suspend fun getTransactionById(transactionId: Long): Transaction?
+    suspend fun getTransactionById(
+        transactionId: Long,
+        userId: Long
+    ): Transaction?
 
     fun getAllTransactionDetails(userId: Long): Flow<List<TransactionDetailsView>>
 
-    suspend fun getTransactionDetails(transactionId: Long): TransactionDetailsView?
+    suspend fun getTransactionDetails(
+        transactionId: Long,
+        userId: Long
+    ): TransactionDetailsView?
 
-    fun getTransactionsByWallet(walletId: Long): Flow<List<Transaction>>
+    fun getTransactionsByWallet(
+        walletId: Long,
+        userId: Long
+    ): Flow<List<Transaction>>
 
     suspend fun getBudgetSpent(
         userId: Long,
@@ -28,6 +37,7 @@ interface TransactionRepository {
     ): BigDecimal
 
     fun getBudgetTransactions(
+        userId: Long,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate

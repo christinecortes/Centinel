@@ -26,8 +26,12 @@ interface TemplateDao {
     @Query("""
         SELECT * FROM templates
         WHERE templateId = :templateId
+        AND userId = :userId
     """)
-    suspend fun getTemplateById(templateId: Long): Template?
+    suspend fun getTemplateById(
+        templateId: Long,
+        userId: Long
+    ): Template?
 
     @Query("""
         SELECT * FROM template_details_view

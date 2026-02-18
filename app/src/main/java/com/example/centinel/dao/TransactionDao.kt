@@ -23,8 +23,15 @@ interface TransactionDao {
     @Delete
     suspend fun delete(transaction: Transaction)
 
-    @Query("SELECT * FROM transactions WHERE transactionId = :id")
-    suspend fun getById(id: Long): Transaction?
+    @Query("""
+        SELECT * FROM transactions
+        WHERE transactionId = :id
+        AND userId = :userId
+    """)
+    suspend fun getById(
+        id: Long,
+        userId: Long
+    ): Transaction?
 
     @Query("""
         SELECT * FROM transaction_details_view
@@ -36,17 +43,23 @@ interface TransactionDao {
     @Query("""
         SELECT * FROM transaction_details_view
         WHERE transactionId = :transactionId
+        AND userId = :userId
     """)
     suspend fun getTransactionDetails(
-        transactionId: Long
+        transactionId: Long,
+        userId: Long
     ): TransactionDetailsView?
 
     @Query("""
         SELECT * FROM transactions
         WHERE walletId = :walletId
+        AND userId = :userId
         ORDER BY dateTime DESC
     """)
-    fun getByWallet(walletId: Long): Flow<List<Transaction>>
+    fun getByWallet(
+        walletId: Long,
+        userId: Long
+    ): Flow<List<Transaction>>
 
     @Query("""
         SELECT COALESCE(SUM(amount), 0)
@@ -66,12 +79,14 @@ interface TransactionDao {
     @Query("""
         SELECT *
         FROM transaction_details_view
-        WHERE transactionType = 'EXPENSE'
+        WHERE userId = :userId
+        AND transactionType = 'EXPENSE'
         AND categoryId = :categoryId
         AND date(dateTime) BETWEEN :startDate AND :endDate
         ORDER BY dateTime DESC
     """)
     fun getBudgetTransactions(
+        userId: Long,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate

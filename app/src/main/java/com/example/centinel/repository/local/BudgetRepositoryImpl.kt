@@ -18,8 +18,10 @@ class BudgetRepositoryImpl @Inject constructor(
     override fun getBudgetDetails(userId: Long) =
         budgetDao.getBudgetDetails(userId)
 
-    override suspend fun getBudgetById(budgetId: Long) =
-        budgetDao.getBudgetById(budgetId)
+    override suspend fun getBudgetById(
+        budgetId: Long,
+        userId: Long
+    ) = budgetDao.getBudgetById(budgetId, userId)
 
     override fun searchByBudgetName(
         userId: Long,

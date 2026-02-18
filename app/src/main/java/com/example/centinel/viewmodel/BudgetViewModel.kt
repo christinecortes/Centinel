@@ -137,7 +137,7 @@ class BudgetViewModel @Inject constructor(
         if (hasLoadedBudget) return
 
         viewModelScope.launch {
-            val budget = budgetRepository.getBudgetById(budgetId)
+            val budget = budgetRepository.getBudgetById(budgetId, userId)
                 ?: return@launch
 
             update {
@@ -262,7 +262,7 @@ class BudgetViewModel @Inject constructor(
 
         viewModelScope.launch(Dispatchers.IO) {
 
-            val budget = budgetRepository.getBudgetById(budgetId)
+            val budget = budgetRepository.getBudgetById(budgetId, userId)
                 ?: return@launch
 
             val categoryId = budget.categoryId ?: return@launch
@@ -274,6 +274,7 @@ class BudgetViewModel @Inject constructor(
 
             transactionRepository
                 .getBudgetTransactions(
+                    userId = userId,
                     categoryId = categoryId,
                     startDate = window.start,
                     endDate = window.end
@@ -410,7 +411,7 @@ class BudgetViewModel @Inject constructor(
 
     fun deleteBudget(budgetId: Long) {
         viewModelScope.launch {
-            val budget = budgetRepository.getBudgetById(budgetId)
+            val budget = budgetRepository.getBudgetById(budgetId, userId)
                 ?: return@launch
 
             budgetRepository.deleteBudget(budget)
@@ -423,7 +424,7 @@ class BudgetViewModel @Inject constructor(
         viewModelScope.launch {
 
             val transaction = transactionRepository
-                .getTransactionById(transactionId)
+                .getTransactionById(transactionId, userId)
                 ?: return@launch
 
             transactionRepository.deleteTransaction(transaction)

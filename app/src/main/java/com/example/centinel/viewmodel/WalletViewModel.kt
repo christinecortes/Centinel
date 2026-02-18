@@ -87,14 +87,14 @@ class WalletViewModel @Inject constructor(
     // Wallet Selection
     fun loadWalletWithTransactions(walletId: Long) {
         viewModelScope.launch {
-            val wallet = walletRepository.getWalletById(walletId) ?: return@launch
+            val wallet = walletRepository.getWalletById(walletId, userId) ?: return@launch
 
             _state.update {
                 it.copy(selectedWallet = wallet)
             }
 
             transactionRepository
-                .getTransactionsByWallet(walletId)
+                .getTransactionsByWallet(walletId, userId)
                 .collect { txs ->
                     _state.update { it.copy(transactions = txs) }
                 }
@@ -179,7 +179,7 @@ class WalletViewModel @Inject constructor(
         if (hasLoadedWallet) return
 
         viewModelScope.launch {
-            val wallet = walletRepository.getWalletById(walletId) ?: return@launch
+            val wallet = walletRepository.getWalletById(walletId, userId) ?: return@launch
 
             _state.update {
                 it.copy(
@@ -194,7 +194,7 @@ class WalletViewModel @Inject constructor(
 
     fun deleteWallet(walletId: Long) {
         viewModelScope.launch {
-            walletRepository.getWalletById(walletId)?.let {
+            walletRepository.getWalletById(walletId, userId)?.let {
                 walletRepository.deleteWallet(it)
                 _state.update { it.copy(isDeleted = true) }
             }

@@ -11,7 +11,10 @@ interface CategoryRepository {
 
     fun getCategoriesByUser(userId: Long): Flow<List<Category>>
 
-    suspend fun getCategoryById(categoryId: Long): Category?
+    suspend fun getCategoryById(
+        categoryId: Long,
+        userId: Long
+    ): Category?
 
     fun searchByCategoryName(
         userId: Long,
