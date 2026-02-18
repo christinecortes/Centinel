@@ -1,5 +1,7 @@
 package com.example.centinel.pages
 
+import android.annotation.SuppressLint
+import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +48,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -64,6 +67,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -595,19 +599,65 @@ fun InputTimeCard(
         initialMinute = value?.minute ?: 0
     )
 
+    LaunchedEffect(value) {
+        value?.let {
+            tp.hour = it.hour
+            tp.minute = it.minute
+        }
+    }
+
     if (show) {
+
+        val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
         AlertDialog(
             onDismissRequest = { show = false },
             confirmButton = {
-                TextButton(onClick = {
-                    val picked = LocalTime.of(tp.hour, tp.minute)
-                    onValueChange(picked)
-                    show = false
-                }) { Text("OK") }
+                TextButton(
+                    onClick = {
+                        val picked = LocalTime.of(tp.hour, tp.minute)
+                        onValueChange(picked)
+                        show = false
+                    }
+                ) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { show = false }) { Text("Cancel") } },
-            title = { Text("Pick a time") },
-            text  = { TimePicker(state = tp) }
+            dismissButton = {
+                TextButton(onClick = { show = false }) {
+                    Text("Cancel")
+                }
+            },
+            title = {
+                Text(
+                    text = "Pick a time",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
+            },
+            text = {
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                ) {
+
+                    if (isLandscape) {
+                        // horizontal mode
+                        TimeInput(
+                            state = tp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        // vertical mode
+                        TimePicker(
+                            state = tp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
         )
     }
 
