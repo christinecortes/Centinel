@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -33,6 +34,7 @@ import com.example.centinel.pages.*
 import com.example.centinel.repository.interfaces.*
 import com.example.centinel.ui.theme.*
 import com.example.centinel.util.DatabaseSeeder
+import com.example.centinel.viewmodel.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -96,79 +98,31 @@ class MainActivity : ComponentActivity() {
 
 // Graph object to separate main graph and full-screen routes
 object Graph {
+    const val AUTH = "graph_auth"
     const val MAIN = "graph_main"
 }
 
 // Root NavHost
 @Composable
-fun AppRoot() {
+fun AppRoot(
+    authViewModel: AuthViewModel = hiltViewModel()
+) {
     val rootNavController = rememberNavController()
+    val isLoggedIn = authViewModel.isUserLoggedIn()
 
     NavHost(
         navController = rootNavController,
-        startDestination = Graph.MAIN //for easy debugging, lets go straight to home page for now
-        //startDestination = Screen.SignIn.screen
+       // startDestination = Graph.MAIN //for easy debugging, lets go straight to home page for now
+        startDestination = if (isLoggedIn) Graph.MAIN else Graph.AUTH
     ) {
-        // Main graph (with bottom bar and FAB)
+        // Auth scaffold
+        composable(Graph.AUTH) {
+            AuthScaffold(rootNavController = rootNavController)
+        }
+
+        // Main scaffold (with bottom bar and FAB)
         composable(Graph.MAIN) {
             MainScaffold(rootNavController = rootNavController)
-        }
-
-        // Authentication
-        composable<Screen.SignUp> {
-            SignUpScreen(
-                onSignUp = {
-                    rootNavController.navigate(Screen.Wallets) {
-                        popUpTo(0)
-                        launchSingleTop = true
-                    }
-                },
-                onGoogle = { /* TODO */ },
-                onGoToSignIn = {
-                    rootNavController.navigate(Screen.SignIn)
-                }
-            )
-        }
-
-        composable<Screen.SignIn> {
-            SignInScreen(
-                onSignIn = {
-                    rootNavController.navigate(Screen.Lock)
-                },
-                onForgotPassword = {
-                    rootNavController.navigate(Screen.ForgotPassword)
-                },
-                onGoogle = { /* TODO */ },
-                onGoToSignUp = {
-                    rootNavController.navigate(Screen.SignUp)
-                }
-            )
-        }
-
-        composable<Screen.ForgotPassword> {
-            ForgotPasswordScreen(
-                onSendReset = { /* TODO */ },
-                onGoToSignIn = {
-                    rootNavController.navigate(Screen.SignIn)
-                }
-            )
-        }
-
-        composable<Screen.Lock> {
-            LockScreen(
-                onUseBiometric = {
-                    rootNavController.navigate(Screen.Wallets) {
-                        popUpTo(0)
-                        launchSingleTop = true
-                    }
-                },
-                onUsePin = {
-                    rootNavController.navigate(Screen.Wallets) {
-                        popUpTo(0)
-                        launchSingleTop = true
-                    }
-                }
-            )
         }
 
         // Root Screens
@@ -490,6 +444,13 @@ fun MainScaffold(rootNavController: NavHostController) {
             // Settings page
             composable<Screen.Settings> {
                 SettingsScreen(
+                    onSignOut = {
+                        rootNavController.navigate(Graph.AUTH) {
+                            popUpTo(Graph.MAIN) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                       // rootNavController.navigate(Screen.SignIn)
+                    },
                     onManageCategories = {
                         rootNavController.navigate(Screen.Categories)
                     },
@@ -498,6 +459,84 @@ fun MainScaffold(rootNavController: NavHostController) {
                     }
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun AuthScaffold(
+    rootNavController: NavHostController
+) {
+    val authNavController = rememberNavController()
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = MaterialTheme.colorScheme.surface
+    ) { innerPadding ->
+
+        NavHost(
+            navController = authNavController,
+            startDestination = Screen.SignIn,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+
+            composable<Screen.SignIn> {
+                SignInScreen(
+                    onSignIn = {
+                        rootNavController.navigate(Graph.MAIN) {
+                            popUpTo(Graph.AUTH) { inclusive = true }
+                        }
+                    },
+                    onForgotPassword = {
+                        authNavController.navigate(Screen.ForgotPassword)
+                    },
+                    onGoogle = { /* TODO */ },
+                    onGoToSignUp = {
+                        authNavController.navigate(Screen.SignUp)
+                    }
+                )
+            }
+
+            composable<Screen.SignUp> {
+                SignUpScreen(
+                    onSignUp = {
+                        rootNavController.navigate(Graph.MAIN) {
+                            popUpTo(Graph.AUTH) { inclusive = true }
+                        }
+                    },
+                    onGoogle = { /* TODO */ },
+                    onGoToSignIn = {
+                        authNavController.navigate(Screen.SignIn)
+                    }
+                )
+            }
+
+            composable<Screen.ForgotPassword> {
+                ForgotPasswordScreen(
+                    onSendReset = { },
+                    onGoToSignIn = {
+                        authNavController.navigate(Screen.SignIn)
+                    }
+                )
+            }
+
+            // Screen Lock (pending feature)
+//        composable<Screen.Lock> {
+//            LockScreen(
+//                onUseBiometric = {
+//                    rootNavController.navigate(Graph.MAIN) {
+//                        popUpTo(0)
+//                        launchSingleTop = true
+//                    }
+//                },
+//                onUsePin = {
+//                    rootNavController.navigate(Graph.MAIN) {
+//                        popUpTo(0)
+//                        launchSingleTop = true
+//                    }
+//                }
+//            )
+//        }
         }
     }
 }

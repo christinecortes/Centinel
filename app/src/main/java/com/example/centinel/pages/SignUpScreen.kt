@@ -1,5 +1,6 @@
 package com.example.centinel.pages
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -47,22 +48,44 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.centinel.ui.theme.RedDelete
+import com.example.centinel.viewmodel.AuthViewModel
+import kotlin.String
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignUpScreen(
     onSignUp: () -> Unit,
     onGoogle: () -> Unit,
-    onGoToSignIn: () -> Unit
+    onGoToSignIn: () -> Unit,
+    viewModel: AuthViewModel = hiltViewModel()
 ) {
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+
+    LaunchedEffect(state.isSuccess) {
+        if (state.isSuccess) {
+            onSignUp()
+            viewModel.clearSuccessFlag()
+        }
+    }
+
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            viewModel.clearError()
+        }
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -81,38 +104,43 @@ fun SignUpScreen(
                     .padding(horizontal = 24.dp, vertical = 0.dp)
                     .imePadding(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(26.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Spacer(Modifier.height(112.dp))
+                Spacer(Modifier.height(100.dp))
 
                 AppLogo()
 
                 TitleText("Sign up for Centinel")
 
+                Spacer(Modifier.height(8.dp))
+
                 InputEmailCard(
-                    value = email,
-                    onValueChange = { email = it }
+                    value = state.email,
+                    onValueChange = viewModel::onEmailChange,
+                    error = state.emailError
                 )
 
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(0.dp)
-                ) {
-                    InputPasswordCard(
-                        value = password,
-                        onValueChange = { password = it }
-                    )
+                InputPasswordCard(
+                    value = state.password,
+                    onValueChange = viewModel::onPasswordChange,
+                    error = state.passwordError
+                )
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    )
-                }
+                InputPasswordCard(
+                    label = "Confirm password",
+                    placeholder = "Re-enter password",
+                    value = state.confirmPassword,
+                    onValueChange = viewModel::onConfirmPasswordChange,
+                    error = state.confirmPasswordError
+                )
 
-                PrimaryAuthButton(text = "Sign Up") {
-                    onSignUp()
-                }
+                Spacer(Modifier.height(12.dp))
+
+                PrimaryAuthButton(
+                    text = if (state.isLoading) "Signing Up..." else "Sign Up",
+                    onClick = viewModel::signUp,
+                    enabled = !state.isLoading
+                )
 
                 DividerWithOr()
 
@@ -201,111 +229,49 @@ fun InputEmailCard(
     label: String = "Email",
     value: String,
     onValueChange: (String) -> Unit,
-    placeholder: String = "Enter email"
+    placeholder: String = "Enter email",
+    error: String? = null
 ) {
-    OutlinedCard(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, Color.DarkGray),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(70.dp)
+    val isError = error != null
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Column(
+        OutlinedCard(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, Color.DarkGray),
             modifier = Modifier
-                .padding(18.dp, 12.dp)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween
+                .fillMaxWidth()
+                .height(70.dp)
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
-                )
-            )
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next
-                ),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                ),
-                modifier = Modifier.fillMaxWidth(),
-                decorationBox = { inner ->
-                    if (value.isEmpty()) {
-                        Text(
-                            placeholder,
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontFamily = PlusJakartaSans,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                            )
-                        )
-                    }
-                    inner()
-                }
-            )
-        }
-    }
-}
-
-@Composable
-fun InputPasswordCard(
-    label: String = "Password",
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String = "Enter password"
-) {
-    var visible by rememberSaveable { mutableStateOf(false) }
-
-    OutlinedCard(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, Color.DarkGray),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(70.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(18.dp, 12.dp)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
-                )
-            )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier
+                    .padding(18.dp, 12.dp)
+                    .fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
                 BasicTextField(
                     value = value,
                     onValueChange = onValueChange,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
                     ),
-                    visualTransformation = if (visible) VisualTransformation.None
-                    else PasswordVisualTransformation(),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         fontFamily = PlusJakartaSans,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     ),
-                    modifier = Modifier
-                        .weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     decorationBox = { inner ->
                         if (value.isEmpty()) {
                             Text(
@@ -320,34 +286,187 @@ fun InputPasswordCard(
                         inner()
                     }
                 )
-
-                IconButton(onClick = { visible = !visible }) {
-                    Icon(
-                        imageVector = if (visible) Icons.Outlined.Visibility
-                        else Icons.Outlined.VisibilityOff,
-                        contentDescription = if (visible) "Hide password" else "Show password",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
             }
         }
+        InputErrorText(error = error)
     }
 }
 
 @Composable
-fun PrimaryAuthButton(text: String, onClick: () -> Unit) {
+fun InputPasswordCard(
+    label: String = "Password",
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String = "Enter password",
+    error: String? = null
+) {
+    val isError = error != null
+
+    var visible by rememberSaveable { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        OutlinedCard(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, Color.DarkGray),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(70.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(18.dp, 12.dp)
+                    .fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    BasicTextField(
+                        value = value,
+                        onValueChange = onValueChange,
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
+                        visualTransformation = if (visible) VisualTransformation.None
+                        else PasswordVisualTransformation(),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            fontFamily = PlusJakartaSans,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                        modifier = Modifier
+                            .weight(1f),
+                        decorationBox = { inner ->
+                            if (value.isEmpty()) {
+                                Text(
+                                    placeholder,
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontFamily = PlusJakartaSans,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                            alpha = 0.3f
+                                        )
+                                    )
+                                )
+                            }
+                            inner()
+                        }
+                    )
+
+                    IconButton(onClick = { visible = !visible }) {
+                        Icon(
+                            imageVector = if (visible) Icons.Outlined.Visibility
+                            else Icons.Outlined.VisibilityOff,
+                            contentDescription = if (visible) "Hide password" else "Show password",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+        InputErrorText(error = error)
+    }
+}
+
+@Composable
+fun PrimaryAuthButton(
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true
+) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier
             .fillMaxWidth()
             .height(46.dp),
         shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Blue, contentColor = Color.White)
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Blue,
+            contentColor = Color.White,
+            disabledContainerColor = Blue.copy(alpha = 0.5f),
+            disabledContentColor = Color.White.copy(alpha = 0.7f)
+        )
     ) {
         Text(
             text,
             style = MaterialTheme.typography.titleMedium.copy(
-                fontFamily = PlusJakartaSans, fontWeight = FontWeight.ExtraBold
+                fontFamily = PlusJakartaSans,
+                fontWeight = FontWeight.ExtraBold
+            )
+        )
+    }
+}
+
+@Composable
+fun DeleteAccountButton(
+    text: String = "Delete Account",
+    onClick: () -> Unit,
+    enabled: Boolean = true
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(46.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.5.dp, RedDelete),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = RedDelete,
+            disabledContentColor = RedDelete.copy(alpha = 0.5f)
+        )
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = PlusJakartaSans,
+                fontWeight = FontWeight.ExtraBold
+            )
+        )
+    }
+}
+
+@Composable
+fun SignOutButton(
+    text: String = "Sign Out",
+    onClick: () -> Unit,
+    enabled: Boolean = true
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(46.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.5.dp, Blue),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = Blue,
+            disabledContentColor = Blue.copy(alpha = 0.5f)
+        )
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = PlusJakartaSans,
+                fontWeight = FontWeight.ExtraBold
             )
         )
     }

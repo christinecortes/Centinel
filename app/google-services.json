@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "722080774868",
+    "project_id": "centinel-the-wallet-watcher",
+    "storage_bucket": "centinel-the-wallet-watcher.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:722080774868:android:554258a1ab00c65b23d941",
+        "android_client_info": {
+          "package_name": "com.example.centinel"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgl4iJHgXwY6LZwjMfmns4WYuFHQqXq-k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

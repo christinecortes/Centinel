@@ -55,6 +55,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
@@ -71,6 +73,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.centinel.ui.theme.GreenToggle
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedDelete
+import com.example.centinel.viewmodel.AuthViewModel
 import com.example.centinel.viewmodel.UserViewModel
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -80,11 +83,21 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    onSignOut: () -> Unit,
     onManageCategories: () -> Unit = {},
     onManageTemplates: () -> Unit = {},
-    userViewModel: UserViewModel = hiltViewModel()
+    userViewModel: UserViewModel = hiltViewModel(),
+    authViewModel: AuthViewModel = hiltViewModel()
 ) {
     val userState by userViewModel.state.collectAsState()
+    val authState by authViewModel.state.collectAsState()
+
+    LaunchedEffect(authState.isSuccess) {
+        if (authState.isSuccess) {
+            authViewModel.clearSuccessFlag()
+            onSignOut()
+        }
+    }
 
     var defaultWallet by rememberSaveable { mutableStateOf("GCash") }
     var mainCurrency by rememberSaveable { mutableStateOf("PHP") }
@@ -284,23 +297,37 @@ fun SettingsScreen(
 //                        onDismiss = { showExport = false }
 //                    )
 
-                    Spacer(Modifier.height(2.dp))
-
-                    // Delete Account
-                    DeleteCTAButton(
-                        text = "Delete Account",
-                        onClick = { showConfirm = true }
-                    )
-
                     ConfirmDeleteDialog(
                         visible = showConfirm,
                         title = "Do you want to delete your account?",
                         message = "This action will delete all your data and cannot be undone.",
                         onConfirm = {
                             showConfirm = false
+                            authViewModel.deleteAccount()
                         },
                         onDismiss = { showConfirm = false }
                     )
+
+                    TopBoxLabel(label = "Manage Account")
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(Modifier.weight(1f)) {
+                            DeleteAccountButton(
+                                text = if (authState.isLoading) "Processing..." else "Delete Account",
+                                onClick = { showConfirm = true },
+                                enabled = !authState.isLoading
+                            )
+                        }
+                        Box(Modifier.weight(1f)) {
+                            SignOutButton(
+                                text = if (authState.isLoading) "Signing Out..." else "Sign Out",
+                                onClick = authViewModel::signOut,
+                                enabled = !authState.isLoading
+                            )
+                        }
+                    }
 
                     Spacer(Modifier.height(72.dp))
                 }

@@ -1,0 +1,18 @@
+package com.example.centinel.repository.interfaces
+
+interface AuthRepository {
+
+    fun isUserLoggedIn(): Boolean
+
+    suspend fun signUp(email: String, password: String)//: Boolean
+
+    suspend fun signIn(email: String, password: String)
+
+    suspend fun sendPasswordReset(email: String)
+
+    suspend fun signOut()
+
+    suspend fun deleteAccount()
+
+    fun getCurrentUserId(): String?
+}

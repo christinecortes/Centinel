@@ -1,0 +1,53 @@
+package com.example.centinel.repository.remote
+
+import com.example.centinel.repository.interfaces.AuthRepository
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
+
+class AuthRepositoryImpl @Inject constructor(
+    private val firebaseAuth: FirebaseAuth
+) : AuthRepository {
+
+    override fun isUserLoggedIn(): Boolean {
+        return firebaseAuth.currentUser != null
+    }
+
+    override suspend fun signUp(email: String, password: String) {
+        firebaseAuth
+            .createUserWithEmailAndPassword(email, password)
+            .await()
+    }
+
+//    override suspend fun signUp(email: String, password: String): Boolean {
+//        val result = firebaseAuth
+//            .createUserWithEmailAndPassword(email, password)
+//            .await()
+//
+//        return result.additionalUserInfo?.isNewUser == true
+//    }
+
+    override suspend fun signIn(email: String, password: String) {
+        firebaseAuth
+            .signInWithEmailAndPassword(email, password)
+            .await()
+    }
+
+    override suspend fun sendPasswordReset(email: String) {
+        firebaseAuth
+            .sendPasswordResetEmail(email)
+            .await()
+    }
+
+    override suspend fun signOut() {
+        firebaseAuth.signOut()
+    }
+
+    override suspend fun deleteAccount() {
+        firebaseAuth.currentUser?.delete()?.await()
+    }
+
+    override fun getCurrentUserId(): String? {
+        return firebaseAuth.currentUser?.uid
+    }
+}
