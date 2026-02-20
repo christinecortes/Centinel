@@ -34,7 +34,7 @@ class WalletRepositoryImpl @Inject constructor(
         return walletDao.getWalletDetails(userId)
     }
 
-    override suspend fun getTotalNetBalance(userId: Long): BigDecimal {
+    override fun getTotalNetBalance(userId: Long): Flow<BigDecimal> {
         return walletDao.getTotalNetBalance(userId)
     }
 

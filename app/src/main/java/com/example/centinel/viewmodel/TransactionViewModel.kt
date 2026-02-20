@@ -86,6 +86,10 @@ class TransactionViewModel @Inject constructor(
         _state.update { it.block() }
     }
 
+    init {
+        observeAllTransactions()
+    }
+
     // Search
 
     fun updateSearchQuery(query: String) {

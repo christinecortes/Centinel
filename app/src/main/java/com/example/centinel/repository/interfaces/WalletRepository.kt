@@ -20,7 +20,7 @@ interface WalletRepository {
 
     fun getWalletDetails(userId: Long): Flow<List<WalletDetailsView>>
 
-    suspend fun getTotalNetBalance(userId: Long): BigDecimal
+    fun getTotalNetBalance(userId: Long): Flow<BigDecimal>
 
     fun searchByWalletName(
         userId: Long,

@@ -104,10 +104,6 @@ fun HomeScreen(
 
     val homeState by homeViewModel.state.collectAsState()
 
-    LaunchedEffect(Unit) {
-        homeViewModel.refreshHomeTotals()
-    }
-
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
         containerColor = chrome

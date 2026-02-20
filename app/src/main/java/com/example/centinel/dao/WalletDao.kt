@@ -39,7 +39,7 @@ interface WalletDao {
         FROM wallet_details_view
         WHERE userId = :userId
     """)
-    suspend fun getTotalNetBalance(userId: Long): BigDecimal
+    fun getTotalNetBalance(userId: Long): Flow<BigDecimal>
 
     @Query("""
         SELECT * FROM wallet_details_view

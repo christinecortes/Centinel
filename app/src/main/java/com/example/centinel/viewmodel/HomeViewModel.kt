@@ -48,16 +48,18 @@ class HomeViewModel @Inject constructor(
 
     init {
         observeRecentTransactions()
+        observeTotals()
     }
 
-    fun refreshHomeTotals() {
-        viewModelScope.launch(Dispatchers.IO) {
-
-            val income = transactionRepository.getTotalIncome(userId)
-            val expenses = transactionRepository.getTotalExpenses(userId)
-            val net = walletRepository.getTotalNetBalance(userId)
-
-            withContext(Dispatchers.Main) {
+    private fun observeTotals() {
+        viewModelScope.launch {
+            combine(
+                transactionRepository.getTotalIncome(userId),
+                transactionRepository.getTotalExpenses(userId),
+                walletRepository.getTotalNetBalance(userId)
+            ) { income, expenses, net ->
+                Triple(income, expenses, net)
+            }.collect { (income, expenses, net) ->
                 update {
                     copy(
                         totalIncome = income,

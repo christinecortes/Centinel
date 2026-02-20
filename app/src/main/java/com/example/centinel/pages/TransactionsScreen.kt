@@ -73,11 +73,6 @@ fun TransactionsScreen(
 
     var transactionToDelete by remember { mutableStateOf<TransactionDetailsView?>(null) }
 
-    // Load transactions once
-    LaunchedEffect(Unit) {
-        viewModel.observeAllTransactions()
-    }
-
     // Group transactions by date
     val groupedTransactions = remember(state.transactions) {
         state.transactions.groupBy {

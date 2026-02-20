@@ -24,7 +24,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.BorderStroke
@@ -48,7 +47,6 @@ import com.example.centinel.ui.theme.PlusJakartaSans
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.PathEffect
@@ -74,14 +72,6 @@ fun BudgetsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     var budgetToDelete by remember { mutableStateOf<BudgetDetailsView?>(null) }
-
-    LaunchedEffect(Unit) {
-        viewModel.observeCategories()
-    }
-
-    LaunchedEffect(state.budgets) {
-        viewModel.refreshAllBudgetProgress()
-    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),

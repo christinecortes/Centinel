@@ -98,7 +98,7 @@ interface TransactionDao {
         WHERE userId = :userId
         AND transactionType = 'INCOME'
     """)
-    suspend fun getTotalIncome(userId: Long): BigDecimal
+    fun getTotalIncome(userId: Long): Flow<BigDecimal>
 
     @Query("""
         SELECT COALESCE(
@@ -115,7 +115,7 @@ interface TransactionDao {
         FROM transactions
         WHERE userId = :userId
     """)
-    suspend fun getTotalExpenses(userId: Long): BigDecimal
+    fun getTotalExpenses(userId: Long): Flow<BigDecimal>
 
     @Query("""
         SELECT * FROM transaction_details_view

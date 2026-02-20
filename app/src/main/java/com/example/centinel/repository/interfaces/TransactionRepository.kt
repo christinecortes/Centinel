@@ -43,9 +43,9 @@ interface TransactionRepository {
         endDate: LocalDate
     ): Flow<List<TransactionDetailsView>>
 
-    suspend fun getTotalIncome(userId: Long): BigDecimal
+    fun getTotalIncome(userId: Long): Flow<BigDecimal>
 
-    suspend fun getTotalExpenses(userId: Long): BigDecimal
+    fun getTotalExpenses(userId: Long): Flow<BigDecimal>
 
     fun searchByTransactionName(
         userId: Long,

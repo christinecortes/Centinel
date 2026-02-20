@@ -17,7 +17,6 @@ import com.example.centinel.util.CategoryIconMapper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -83,6 +82,7 @@ class BudgetViewModel @Inject constructor(
     init {
         observeBudgets()
         loadRecurrenceOptions()
+        observeCategories()
     }
 
     // Search
@@ -97,7 +97,8 @@ class BudgetViewModel @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeBudgets() {
         viewModelScope.launch {
-            searchFlow
+
+            val budgetsFlow = searchFlow
                 .flatMapLatest { query ->
                     if (query.isBlank()) {
                         budgetRepository.getBudgetDetails(userId)
@@ -105,9 +106,62 @@ class BudgetViewModel @Inject constructor(
                         budgetRepository.searchByBudgetName(userId, query)
                     }
                 }
-                .collect { list ->
-                    update { copy(budgets = list) }
+
+            combine(
+                budgetsFlow,
+                transactionRepository.getAllTransactionDetails(userId)
+            ) { budgets, transactions ->
+
+                val progressMap = budgets.associate { budget ->
+
+                    val categoryId =
+                        budget.categoryId ?: return@associate budget.budgetId to BudgetProgressUi(
+                            spent = BigDecimal.ZERO,
+                            percent = 0f,
+                            isOverspent = false
+                        )
+
+                    val window = getCurrentWindow(
+                        startDate = budget.startDate,
+                        recurrence = budget.recurrence
+                    )
+
+                    val spent = transactions
+                        .filter {
+                            it.transactionType.name == "EXPENSE" &&
+                                    it.categoryId == categoryId &&
+                                    !it.dateTime.toLocalDate().isBefore(window.start) &&
+                                    !it.dateTime.toLocalDate().isAfter(window.end)
+                        }
+                        .fold(BigDecimal.ZERO) { acc, tx ->
+                            acc + tx.amount
+                        }
+
+                    val percent =
+                        if (budget.amountLimit > BigDecimal.ZERO)
+                            spent.divide(
+                                budget.amountLimit,
+                                4,
+                                RoundingMode.HALF_UP
+                            ).toFloat()
+                        else 0f
+
+                    budget.budgetId to BudgetProgressUi(
+                        spent = spent,
+                        percent = percent,
+                        isOverspent = percent > 1f
+                    )
                 }
+
+                budgets to progressMap
+            }.collect { (budgets, progressMap) ->
+                update {
+                    copy(
+                        budgets = budgets,
+                        budgetProgress = progressMap
+                    )
+                }
+            }
         }
     }
 
@@ -216,47 +270,6 @@ class BudgetViewModel @Inject constructor(
             Recurrence.YEARLY -> start.plusYears(1).minusDays(1)
             else -> start
         }
-
-    fun refreshAllBudgetProgress() {
-        viewModelScope.launch(Dispatchers.IO) {
-
-            val budgets = state.value.budgets
-            val progressMap = mutableMapOf<Long, BudgetProgressUi>()
-
-            budgets.forEach { budget ->
-
-                val categoryId = budget.categoryId ?: return@forEach
-
-                val window = getCurrentWindow(
-                    startDate = budget.startDate,
-                    recurrence = budget.recurrence
-                )
-
-                val spent = transactionRepository.getBudgetSpent(
-                    userId = userId,
-                    categoryId = categoryId,
-                    startDate = window.start,
-                    endDate = window.end
-                )
-
-                val percent =
-                    if (budget.amountLimit > BigDecimal.ZERO)
-                        spent.divide(budget.amountLimit, 4, RoundingMode.HALF_UP)
-                            .toFloat()
-                    else 0f
-
-                progressMap[budget.budgetId] = BudgetProgressUi(
-                    spent = spent,
-                    percent = percent,
-                    isOverspent = percent > 1f
-                )
-            }
-
-            withContext(Dispatchers.Main) {
-                update { copy(budgetProgress = progressMap) }
-            }
-        }
-    }
 
     fun loadTransactionsForBudget(budgetId: Long) {
 
