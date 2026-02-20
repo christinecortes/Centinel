@@ -19,7 +19,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,13 +44,13 @@ import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.centinel.model.TransactionType
 import com.example.centinel.model.view.TransactionDetailsView
 import com.example.centinel.ui.theme.GreenIncomeAmount
@@ -59,7 +58,6 @@ import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedExpenseAmount
 import com.example.centinel.ui.theme.YellowTransferAmount
 import com.example.centinel.util.Formatter
-import com.example.centinel.viewmodel.TEMP_USER_ID
 import com.example.centinel.viewmodel.TransactionViewModel
 import java.math.BigDecimal
 
@@ -71,7 +69,7 @@ fun TransactionsScreen(
 ) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
 
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     var transactionToDelete by remember { mutableStateOf<TransactionDetailsView?>(null) }
 
