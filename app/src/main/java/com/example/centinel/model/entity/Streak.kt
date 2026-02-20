@@ -22,7 +22,7 @@ data class Streak(
     @PrimaryKey(autoGenerate = true)
     val streakId: Long = 0,
 
-    val userId: Long,
+    val userId: String,
     val currentStreak: Int,
     val longestStreak: Int,
     val lastLoggedDate: LocalDate?  // nullable if user never logged

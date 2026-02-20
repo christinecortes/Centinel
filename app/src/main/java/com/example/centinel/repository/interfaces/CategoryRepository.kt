@@ -9,15 +9,15 @@ interface CategoryRepository {
 
     suspend fun deleteCategory(category: Category)
 
-    fun getCategoriesByUser(userId: Long): Flow<List<Category>>
+    fun getCategoriesByUser(userId: String): Flow<List<Category>>
 
     suspend fun getCategoryById(
         categoryId: Long,
-        userId: Long
+        userId: String
     ): Category?
 
     fun searchByCategoryName(
-        userId: Long,
+        userId: String,
         query: String
     ): Flow<List<Category>>
 }

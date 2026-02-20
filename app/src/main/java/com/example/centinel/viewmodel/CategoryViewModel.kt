@@ -40,7 +40,7 @@ class CategoryViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository
 ) : ViewModel() {
 
-    private val userId = TEMP_USER_ID
+    private val userId = "CentinelUser"
     private val _state = MutableStateFlow(CategoryState())
     val state: StateFlow<CategoryState> = _state.asStateFlow()
 

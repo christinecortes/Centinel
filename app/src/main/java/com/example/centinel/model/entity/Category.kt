@@ -22,7 +22,7 @@ data class Category(
     @PrimaryKey(autoGenerate = true)
     val categoryId: Long = 0,
 
-    val userId: Long,
+    val userId: String,
     val name: String,
     val transactionType: TransactionType,
     val icon: String?,

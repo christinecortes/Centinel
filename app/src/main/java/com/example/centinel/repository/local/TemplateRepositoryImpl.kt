@@ -15,16 +15,16 @@ class TemplateRepositoryImpl @Inject constructor(
     override suspend fun deleteTemplate(template: Template) =
         templateDao.delete(template)
 
-    override fun getTemplates(userId: Long) =
+    override fun getTemplates(userId: String) =
         templateDao.getTemplates(userId)
 
     override suspend fun getTemplateById(
         templateId: Long,
-        userId: Long
+        userId: String
     ) = templateDao.getTemplateById(templateId, userId)
 
     override fun searchByTemplateName(
-        userId: Long,
+        userId: String,
         query: String
     ) = templateDao.searchByTemplateName(userId, query)
 

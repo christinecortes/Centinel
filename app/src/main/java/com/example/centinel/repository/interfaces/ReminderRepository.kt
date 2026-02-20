@@ -7,5 +7,5 @@ interface ReminderRepository {
 
     suspend fun upsertReminder(reminder: Reminder)
 
-    suspend fun getReminderByUser(userId: Long): Reminder?
+    suspend fun getReminderByUser(userId: String): Reminder?
 }

@@ -13,12 +13,12 @@ interface UserPreferenceDao {
     suspend fun upsert(prefs: UserPreference)
 
     @Query("SELECT * FROM user_preferences WHERE userId = :userId")
-    fun getPreferences(userId: Long): Flow<UserPreference?>
+    fun getPreferences(userId: String): Flow<UserPreference?>
 
     @Query("""
         SELECT nickname 
         FROM user_preferences 
         WHERE userId = :userId
     """)
-    fun getNickname(userId: Long): Flow<String?>
+    fun getNickname(userId: String): Flow<String?>
 }

@@ -14,41 +14,41 @@ interface TransactionRepository {
 
     suspend fun getTransactionById(
         transactionId: Long,
-        userId: Long
+        userId: String
     ): Transaction?
 
-    fun getAllTransactionDetails(userId: Long): Flow<List<TransactionDetailsView>>
+    fun getAllTransactionDetails(userId: String): Flow<List<TransactionDetailsView>>
 
     suspend fun getTransactionDetails(
         transactionId: Long,
-        userId: Long
+        userId: String
     ): TransactionDetailsView?
 
     fun getTransactionsByWallet(
         walletId: Long,
-        userId: Long
+        userId: String
     ): Flow<List<Transaction>>
 
     suspend fun getBudgetSpent(
-        userId: Long,
+        userId: String,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate
     ): BigDecimal
 
     fun getBudgetTransactions(
-        userId: Long,
+        userId: String,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate
     ): Flow<List<TransactionDetailsView>>
 
-    fun getTotalIncome(userId: Long): Flow<BigDecimal>
+    fun getTotalIncome(userId: String): Flow<BigDecimal>
 
-    fun getTotalExpenses(userId: Long): Flow<BigDecimal>
+    fun getTotalExpenses(userId: String): Flow<BigDecimal>
 
     fun searchByTransactionName(
-        userId: Long,
+        userId: String,
         query: String
     ): Flow<List<TransactionDetailsView>>
 }

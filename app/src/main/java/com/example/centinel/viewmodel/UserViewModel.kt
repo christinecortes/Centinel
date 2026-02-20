@@ -31,7 +31,7 @@ class UserViewModel @Inject constructor(
     private val userRepository: UserRepository
 ) : ViewModel() {
 
-    private val userId = TEMP_USER_ID
+    private val userId = "CentinelUser"
 
     private val _state = MutableStateFlow(UserState())
     val state: StateFlow<UserState> = _state.asStateFlow()

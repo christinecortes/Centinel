@@ -35,7 +35,7 @@ import java.time.LocalDateTime
 )
 data class TransactionDetailsView(
     val transactionId: Long,
-    val userId: Long,
+    val userId: String,
     val dateTime: LocalDateTime,
     val transactionName: String,
     val amount: BigDecimal,

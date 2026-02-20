@@ -12,6 +12,6 @@ class ReminderRepositoryImpl @Inject constructor(
     override suspend fun upsertReminder(reminder: Reminder) =
         reminderDao.upsert(reminder)
 
-    override suspend fun getReminderByUser(userId: Long) =
+    override suspend fun getReminderByUser(userId: String) =
         reminderDao.getByUser(userId)
 }

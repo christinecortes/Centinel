@@ -18,44 +18,44 @@ class TransactionRepositoryImpl @Inject constructor(
 
     override suspend fun getTransactionById(
         transactionId: Long,
-        userId: Long
+        userId: String
     ) = transactionDao.getById(transactionId, userId)
 
-    override fun getAllTransactionDetails(userId: Long) =
+    override fun getAllTransactionDetails(userId: String) =
         transactionDao.getAllTransactionDetails(userId)
 
     override suspend fun getTransactionDetails(
         transactionId: Long,
-        userId: Long
+        userId: String
     ) = transactionDao.getTransactionDetails(transactionId, userId)
 
     override fun getTransactionsByWallet(
         walletId: Long,
-        userId: Long
+        userId: String
     ) = transactionDao.getByWallet(walletId, userId)
 
     override suspend fun getBudgetSpent(
-        userId: Long,
+        userId: String,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate
     ) = transactionDao.getBudgetSpent(userId, categoryId, startDate, endDate)
 
     override fun getBudgetTransactions(
-        userId: Long,
+        userId: String,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate
     ) = transactionDao.getBudgetTransactions(userId, categoryId, startDate, endDate)
 
-    override fun getTotalIncome(userId: Long) =
+    override fun getTotalIncome(userId: String) =
         transactionDao.getTotalIncome(userId)
 
-    override fun getTotalExpenses(userId: Long) =
+    override fun getTotalExpenses(userId: String) =
         transactionDao.getTotalExpenses(userId)
 
     override fun searchByTransactionName(
-        userId: Long,
+        userId: String,
         query: String
     ) = transactionDao.searchByTransactionName(userId, query)
 

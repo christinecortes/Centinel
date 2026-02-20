@@ -13,7 +13,7 @@ import java.time.LocalTime
 import com.example.centinel.model.entity.*
 
 object MockDataFactory {
-    private const val USER_ID = 1L
+    private const val USER_ID = "CentinelUser"
 
     fun mockUserAccount() = UserAccount(
         userId = USER_ID,

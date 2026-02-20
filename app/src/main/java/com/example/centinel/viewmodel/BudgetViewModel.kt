@@ -68,7 +68,7 @@ class BudgetViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository
 ) : ViewModel() {
 
-    private val userId = TEMP_USER_ID
+    private val userId = "CentinelUser"
     private val _state = MutableStateFlow(BudgetState())
     val state: StateFlow<BudgetState> = _state.asStateFlow()
     private var hasLoadedBudget = false

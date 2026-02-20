@@ -32,7 +32,7 @@ import com.example.centinel.model.view.*
         TemplateDetailsView::class,
         NotificationDetailsView::class
     ],
-    version = 3,
+    version = 5,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

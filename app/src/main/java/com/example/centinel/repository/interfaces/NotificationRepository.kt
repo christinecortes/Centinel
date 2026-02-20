@@ -9,7 +9,7 @@ interface NotificationRepository {
 
     suspend fun upsertNotification(notification: Notification)
 
-    fun getNotifications(userId: Long): Flow<List<NotificationDetailsView>>
+    fun getNotifications(userId: String): Flow<List<NotificationDetailsView>>
 
     suspend fun insertNotificationType(type: NotificationType)
 

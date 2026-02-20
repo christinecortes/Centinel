@@ -4,7 +4,7 @@ import com.example.centinel.model.entity.Streak
 
 interface StreakRepository {
 
-    suspend fun getStreakByUser(userId: Long): Streak?
+    suspend fun getStreakByUser(userId: String): Streak?
 
     suspend fun upsertStreak(streak: Streak)
 }

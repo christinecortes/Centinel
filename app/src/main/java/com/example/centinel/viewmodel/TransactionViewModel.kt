@@ -72,7 +72,7 @@ class TransactionViewModel @Inject constructor(
     private val templateRepository: TemplateRepository
 ) : ViewModel() {
 
-    private val userId = TEMP_USER_ID
+    private val userId = "CentinelUser"
 
     private val _state = MutableStateFlow(TransactionState())
     val state: StateFlow<TransactionState> = _state.asStateFlow()

@@ -13,17 +13,17 @@ interface WalletRepository {
 
     suspend fun getWalletById(
         walletId: Long,
-        userId: Long
+        userId: String
     ): Wallet?
 
-    fun getWalletsByUser(userId: Long): Flow<List<Wallet>>
+    fun getWalletsByUser(userId: String): Flow<List<Wallet>>
 
-    fun getWalletDetails(userId: Long): Flow<List<WalletDetailsView>>
+    fun getWalletDetails(userId: String): Flow<List<WalletDetailsView>>
 
-    fun getTotalNetBalance(userId: Long): Flow<BigDecimal>
+    fun getTotalNetBalance(userId: String): Flow<BigDecimal>
 
     fun searchByWalletName(
-        userId: Long,
+        userId: String,
         query: String
     ): Flow<List<WalletDetailsView>>
 }

@@ -32,7 +32,7 @@ import java.math.BigDecimal
 )
 data class TemplateDetailsView(
     val templateId: Long,
-    val userId: Long,
+    val userId: String,
     val templateName: String,
     val transactionName: String,
     val amount: BigDecimal,

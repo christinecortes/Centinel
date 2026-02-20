@@ -29,7 +29,7 @@ import java.time.LocalDate
 )
 data class BudgetDetailsView(
     val budgetId: Long,
-    val userId: Long,
+    val userId: String,
     val categoryId: Long?,
     val budgetName: String,
     val amountLimit: BigDecimal,

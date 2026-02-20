@@ -9,7 +9,7 @@ import com.example.centinel.model.entity.Streak
 interface StreakDao {
 
     @Query("SELECT * FROM streaks WHERE userId = :userId")
-    suspend fun getByUser(userId: Long): Streak?
+    suspend fun getByUser(userId: String): Streak?
 
     @Upsert
     suspend fun upsert(streak: Streak)

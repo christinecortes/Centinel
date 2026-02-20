@@ -30,7 +30,7 @@ interface TransactionDao {
     """)
     suspend fun getById(
         id: Long,
-        userId: Long
+        userId: String
     ): Transaction?
 
     @Query("""
@@ -38,7 +38,7 @@ interface TransactionDao {
         WHERE userId = :userId
         ORDER BY dateTime DESC
     """)
-    fun getAllTransactionDetails(userId: Long): Flow<List<TransactionDetailsView>>
+    fun getAllTransactionDetails(userId: String): Flow<List<TransactionDetailsView>>
 
     @Query("""
         SELECT * FROM transaction_details_view
@@ -47,7 +47,7 @@ interface TransactionDao {
     """)
     suspend fun getTransactionDetails(
         transactionId: Long,
-        userId: Long
+        userId: String
     ): TransactionDetailsView?
 
     @Query("""
@@ -58,7 +58,7 @@ interface TransactionDao {
     """)
     fun getByWallet(
         walletId: Long,
-        userId: Long
+        userId: String
     ): Flow<List<Transaction>>
 
     @Query("""
@@ -70,7 +70,7 @@ interface TransactionDao {
         AND date(dateTime) BETWEEN :startDate AND :endDate
     """)
     suspend fun getBudgetSpent(
-        userId: Long,
+        userId: String,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate
@@ -86,7 +86,7 @@ interface TransactionDao {
         ORDER BY dateTime DESC
     """)
     fun getBudgetTransactions(
-        userId: Long,
+        userId: String,
         categoryId: Long,
         startDate: LocalDate,
         endDate: LocalDate
@@ -98,7 +98,7 @@ interface TransactionDao {
         WHERE userId = :userId
         AND transactionType = 'INCOME'
     """)
-    fun getTotalIncome(userId: Long): Flow<BigDecimal>
+    fun getTotalIncome(userId: String): Flow<BigDecimal>
 
     @Query("""
         SELECT COALESCE(
@@ -115,7 +115,7 @@ interface TransactionDao {
         FROM transactions
         WHERE userId = :userId
     """)
-    fun getTotalExpenses(userId: Long): Flow<BigDecimal>
+    fun getTotalExpenses(userId: String): Flow<BigDecimal>
 
     @Query("""
         SELECT * FROM transaction_details_view
@@ -124,7 +124,7 @@ interface TransactionDao {
         ORDER BY dateTime DESC
     """)
     fun searchByTransactionName(
-        userId: Long,
+        userId: String,
         query: String
     ): Flow<List<TransactionDetailsView>>
 

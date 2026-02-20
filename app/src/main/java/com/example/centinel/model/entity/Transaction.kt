@@ -54,7 +54,7 @@ data class Transaction(
     @PrimaryKey(autoGenerate = true)
     val transactionId: Long = 0,
 
-    val userId: Long,
+    val userId: String,
     val walletId: Long,
     val targetWalletId: Long?,              // TRANSFER only
     val dateTime: LocalDateTime,

@@ -26,7 +26,7 @@ class UserRepositoryImpl @Inject constructor(
         userAccountDao.delete(user)
     }
 
-    override fun getUserById(userId: Long): Flow<UserAccount?> {
+    override fun getUserById(userId: String): Flow<UserAccount?> {
         return userAccountDao.getUserById(userId)
     }
 
@@ -40,11 +40,11 @@ class UserRepositoryImpl @Inject constructor(
         userPreferenceDao.upsert(prefs)
     }
 
-    override fun getPreferences(userId: Long): Flow<UserPreference?> {
+    override fun getPreferences(userId: String): Flow<UserPreference?> {
         return userPreferenceDao.getPreferences(userId)
     }
 
-    override fun getNickname(userId: Long): Flow<String?> {
+    override fun getNickname(userId: String): Flow<String?> {
         return userPreferenceDao.getNickname(userId)
     }
 
@@ -54,7 +54,7 @@ class UserRepositoryImpl @Inject constructor(
         securitySettingsDao.upsert(settings)
     }
 
-    override fun getSecuritySettings(userId: Long): Flow<SecuritySettings?> {
+    override fun getSecuritySettings(userId: String): Flow<SecuritySettings?> {
         return securitySettingsDao.getSecuritySettings(userId)
 
     }

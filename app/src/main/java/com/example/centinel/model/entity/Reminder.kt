@@ -23,7 +23,7 @@ data class Reminder(
     @PrimaryKey(autoGenerate = true)
     val reminderId: Long = 0,
 
-    val userId: Long,
+    val userId: String,
     val isActive: Boolean,
     val time: LocalTime,
     val daysOfWeek: List<DayOfWeek>

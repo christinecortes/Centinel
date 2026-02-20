@@ -15,16 +15,16 @@ class CategoryRepositoryImpl @Inject constructor(
     override suspend fun deleteCategory(category: Category) =
         categoryDao.delete(category)
 
-    override fun getCategoriesByUser(userId: Long) =
+    override fun getCategoriesByUser(userId: String) =
         categoryDao.getByUser(userId)
 
     override suspend fun getCategoryById(
         categoryId: Long,
-        userId: Long
+        userId: String
     ) = categoryDao.getById(categoryId, userId)
 
     override fun searchByCategoryName(
-        userId: Long,
+        userId: String,
         query: String
     ) = categoryDao.searchByCategoryName(userId, query)
 

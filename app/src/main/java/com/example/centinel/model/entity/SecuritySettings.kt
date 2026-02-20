@@ -21,7 +21,7 @@ data class SecuritySettings(
     @PrimaryKey(autoGenerate = true)
     val settingsId: Long = 0,
 
-    val userId: Long,
+    val userId: String,
     val pinEnabled: Boolean,
     val pinCode: String?,       // nullable if pinEnabled = false
     val biometricEnabled: Boolean

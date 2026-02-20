@@ -62,7 +62,7 @@ class TemplateViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository
 ) : ViewModel() {
 
-    private val userId = TEMP_USER_ID
+    private val userId = "CentinelUser"
 
     private val _state = MutableStateFlow(TemplateState())
     val state: StateFlow<TemplateState> = _state.asStateFlow()

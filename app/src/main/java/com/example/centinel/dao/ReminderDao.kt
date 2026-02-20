@@ -14,5 +14,5 @@ interface ReminderDao {
     suspend fun upsert(reminder: Reminder)
 
     @Query("SELECT * FROM reminders WHERE userId = :userId")
-    suspend fun getByUser(userId: Long): Reminder?
+    suspend fun getByUser(userId: String): Reminder?
 }

@@ -11,15 +11,15 @@ interface BudgetRepository {
 
     suspend fun deleteBudget(budget: Budget)
 
-    fun getBudgetDetails(userId: Long): Flow<List<BudgetDetailsView>>
+    fun getBudgetDetails(userId: String): Flow<List<BudgetDetailsView>>
 
     suspend fun getBudgetById(
         budgetId: Long,
-        userId: Long
+        userId: String
     ): Budget?
 
     fun searchByBudgetName(
-        userId: Long,
+        userId: String,
         query: String
     ): Flow<List<BudgetDetailsView>>
 

@@ -9,7 +9,7 @@ class StreakRepositoryImpl @Inject constructor(
     private val streakDao: StreakDao
 ) : StreakRepository {
 
-    override suspend fun getStreakByUser(userId: Long) =
+    override suspend fun getStreakByUser(userId: String) =
         streakDao.getByUser(userId)
 
     override suspend fun upsertStreak(streak: Streak) =

@@ -46,7 +46,7 @@ data class Template(
     @PrimaryKey(autoGenerate = true)
     val templateId: Long = 0,
 
-    val userId: Long,
+    val userId: String,
     val templateName: String,
     val transactionName: String,
     val amount: BigDecimal,

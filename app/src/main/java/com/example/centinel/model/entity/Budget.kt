@@ -33,7 +33,7 @@ data class Budget(
     @PrimaryKey(autoGenerate = true)
     val budgetId: Long = 0,
 
-    val userId: Long,
+    val userId: String,
     val categoryId: Long?,          // nullable if category is deleted
     val name: String,
     val amountLimit: BigDecimal,

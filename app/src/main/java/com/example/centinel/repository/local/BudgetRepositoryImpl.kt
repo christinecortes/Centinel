@@ -15,16 +15,16 @@ class BudgetRepositoryImpl @Inject constructor(
     override suspend fun deleteBudget(budget: Budget) =
         budgetDao.delete(budget)
 
-    override fun getBudgetDetails(userId: Long) =
+    override fun getBudgetDetails(userId: String) =
         budgetDao.getBudgetDetails(userId)
 
     override suspend fun getBudgetById(
         budgetId: Long,
-        userId: Long
+        userId: String
     ) = budgetDao.getBudgetById(budgetId, userId)
 
     override fun searchByBudgetName(
-        userId: Long,
+        userId: String,
         query: String
     ) = budgetDao.searchByBudgetName(userId, query)
 

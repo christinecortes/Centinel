@@ -23,7 +23,7 @@ interface NotificationDao {
         WHERE userId = :userId
         ORDER BY triggeredAt DESC
     """)
-    fun getNotifications(userId: Long): Flow<List<NotificationDetailsView>>
+    fun getNotifications(userId: String): Flow<List<NotificationDetailsView>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertType(type: NotificationType)

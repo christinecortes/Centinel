@@ -24,7 +24,7 @@ import java.time.LocalDateTime
 )
 data class NotificationDetailsView(
     val notificationId: Long,
-    val userId: Long,
+    val userId: String,
     val title: String,
     val message: String,
     val triggeredAt: LocalDateTime,

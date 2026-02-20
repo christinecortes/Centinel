@@ -52,7 +52,7 @@ import java.math.BigDecimal
 )
 data class WalletDetailsView(
     val walletId: Long,
-    val userId: Long,
+    val userId: String,
     val name: String,
     val currency: String,
     val balance: BigDecimal,

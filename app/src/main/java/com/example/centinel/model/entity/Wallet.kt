@@ -23,7 +23,7 @@ data class Wallet(
     @PrimaryKey(autoGenerate = true)
     val walletId: Long = 0,
 
-    val userId: Long,
+    val userId: String,
     val name: String,
     val initialBalance: BigDecimal,
     val currency: String,

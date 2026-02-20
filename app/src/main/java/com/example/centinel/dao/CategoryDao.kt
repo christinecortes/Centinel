@@ -17,7 +17,7 @@ interface CategoryDao {
     suspend fun delete(category: Category)
 
     @Query("SELECT * FROM categories WHERE userId = :userId")
-    fun getByUser(userId: Long): Flow<List<Category>>
+    fun getByUser(userId: String): Flow<List<Category>>
 
     @Query("""
         SELECT * FROM categories
@@ -27,7 +27,7 @@ interface CategoryDao {
     """)
     suspend fun getById(
         categoryId: Long,
-        userId: Long
+        userId: String
     ): Category?
 
     @Query("""
@@ -37,7 +37,7 @@ interface CategoryDao {
         ORDER BY name ASC
     """)
     fun searchByCategoryName(
-        userId: Long,
+        userId: String,
         query: String
     ): Flow<List<Category>>
 

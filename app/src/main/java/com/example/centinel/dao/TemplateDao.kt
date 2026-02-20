@@ -21,7 +21,7 @@ interface TemplateDao {
         SELECT * FROM template_details_view
         WHERE userId = :userId
     """)
-    fun getTemplates(userId: Long): Flow<List<TemplateDetailsView>>
+    fun getTemplates(userId: String): Flow<List<TemplateDetailsView>>
 
     @Query("""
         SELECT * FROM templates
@@ -30,7 +30,7 @@ interface TemplateDao {
     """)
     suspend fun getTemplateById(
         templateId: Long,
-        userId: Long
+        userId: String
     ): Template?
 
     @Query("""
@@ -40,7 +40,7 @@ interface TemplateDao {
         ORDER BY templateName ASC
     """)
     fun searchByTemplateName(
-        userId: Long,
+        userId: String,
         query: String
     ): Flow<List<TemplateDetailsView>>
 

@@ -13,7 +13,7 @@ interface UserRepository {
 
     suspend fun deleteUser(user: UserAccount)
 
-    fun getUserById(userId: Long): Flow<UserAccount?>
+    fun getUserById(userId: String): Flow<UserAccount?>
 
     suspend fun getUserByEmail(email: String): UserAccount?
 
@@ -22,14 +22,14 @@ interface UserRepository {
 
     suspend fun upsertPreferences(prefs: UserPreference)
 
-    fun getPreferences(userId: Long): Flow<UserPreference?>
+    fun getPreferences(userId: String): Flow<UserPreference?>
 
-    fun getNickname(userId: Long): Flow<String?>
+    fun getNickname(userId: String): Flow<String?>
 
 
     // Security Settings
 
     suspend fun upsertSecurity(settings: SecuritySettings)
 
-    fun getSecuritySettings(userId: Long): Flow<SecuritySettings?>
+    fun getSecuritySettings(userId: String): Flow<SecuritySettings?>
 }

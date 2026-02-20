@@ -32,7 +32,7 @@ data class Notification(
     @PrimaryKey(autoGenerate = true)
     val notificationId: Long = 0,
 
-    val userId: Long,
+    val userId: String,
     val notificationTypeId: Long,
     val title: String,
     val message: String,

@@ -13,7 +13,7 @@ class NotificationRepositoryImpl @Inject constructor(
     override suspend fun upsertNotification(notification: Notification) =
         notificationDao.upsert(notification)
 
-    override fun getNotifications(userId: Long) =
+    override fun getNotifications(userId: String) =
         notificationDao.getNotifications(userId)
 
     override suspend fun insertNotificationType(type: NotificationType) =

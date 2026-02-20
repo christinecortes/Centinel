@@ -14,5 +14,5 @@ interface SecuritySettingsDao {
     suspend fun upsert(settings: SecuritySettings)
 
     @Query("SELECT * FROM security_settings WHERE userId = :userId")
-    fun getSecuritySettings(userId: Long): Flow<SecuritySettings?>
+    fun getSecuritySettings(userId: String): Flow<SecuritySettings?>
 }

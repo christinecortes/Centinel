@@ -22,7 +22,7 @@ data class UserPreference(
     @PrimaryKey(autoGenerate = true)
     val preferenceId: Long = 0,
 
-    val userId: Long,
+    val userId: String,
     val theme: Theme,
     val defaultWalletId: Long?,
     val currency: String,

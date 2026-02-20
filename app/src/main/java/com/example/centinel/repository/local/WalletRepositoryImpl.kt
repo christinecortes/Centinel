@@ -21,25 +21,25 @@ class WalletRepositoryImpl @Inject constructor(
 
     override suspend fun getWalletById(
         walletId: Long,
-        userId: Long
+        userId: String
     ): Wallet? {
         return walletDao.getById(walletId, userId)
     }
 
-    override fun getWalletsByUser(userId: Long): Flow<List<Wallet>> {
+    override fun getWalletsByUser(userId: String): Flow<List<Wallet>> {
         return walletDao.getByUser(userId)
     }
 
-    override fun getWalletDetails(userId: Long): Flow<List<WalletDetailsView>> {
+    override fun getWalletDetails(userId: String): Flow<List<WalletDetailsView>> {
         return walletDao.getWalletDetails(userId)
     }
 
-    override fun getTotalNetBalance(userId: Long): Flow<BigDecimal> {
+    override fun getTotalNetBalance(userId: String): Flow<BigDecimal> {
         return walletDao.getTotalNetBalance(userId)
     }
 
     override fun searchByWalletName(
-        userId: Long,
+        userId: String,
         query: String
     ) = walletDao.searchByWalletName(userId, query)
 

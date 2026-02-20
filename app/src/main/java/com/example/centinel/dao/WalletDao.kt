@@ -25,21 +25,21 @@ interface WalletDao {
     """)
     suspend fun getById(
         walletId: Long,
-        userId: Long
+        userId: String
     ): Wallet?
 
     @Query("SELECT * FROM wallets WHERE userId = :userId")
-    fun getByUser(userId: Long): Flow<List<Wallet>>
+    fun getByUser(userId: String): Flow<List<Wallet>>
 
     @Query("SELECT * FROM wallet_details_view WHERE userId = :userId")
-    fun getWalletDetails(userId: Long): Flow<List<WalletDetailsView>>
+    fun getWalletDetails(userId: String): Flow<List<WalletDetailsView>>
 
     @Query("""
         SELECT COALESCE(SUM(balance), 0)
         FROM wallet_details_view
         WHERE userId = :userId
     """)
-    fun getTotalNetBalance(userId: Long): Flow<BigDecimal>
+    fun getTotalNetBalance(userId: String): Flow<BigDecimal>
 
     @Query("""
         SELECT * FROM wallet_details_view
@@ -48,7 +48,7 @@ interface WalletDao {
         ORDER BY balance DESC
     """)
     fun searchByWalletName(
-        userId: Long,
+        userId: String,
         query: String
     ): Flow<List<WalletDetailsView>>
 

@@ -17,7 +17,7 @@ interface UserAccountDao {
     suspend fun delete(user: UserAccount)
 
     @Query("SELECT * FROM user_accounts WHERE userId = :userId")
-    fun getUserById(userId: Long): Flow<UserAccount?>
+    fun getUserById(userId: String): Flow<UserAccount?>
 
     @Query("SELECT * FROM user_accounts WHERE email = :email")
     suspend fun getUserByEmail(email: String): UserAccount?

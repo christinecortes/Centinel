@@ -7,8 +7,8 @@ import java.time.LocalDateTime
 
 @Entity(tableName = "user_accounts")
 data class UserAccount(
-    @PrimaryKey(autoGenerate = true)
-    val userId: Long = 0,
+    @PrimaryKey
+    val userId: String,
 
     val email: String,
     val passwordHash: String,

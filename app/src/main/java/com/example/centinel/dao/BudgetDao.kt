@@ -24,7 +24,7 @@ interface BudgetDao {
         SELECT * FROM budget_details_view
         WHERE userId = :userId
     """)
-    fun getBudgetDetails(userId: Long): Flow<List<BudgetDetailsView>>
+    fun getBudgetDetails(userId: String): Flow<List<BudgetDetailsView>>
 
     @Query("""
         SELECT * FROM budgets
@@ -33,7 +33,7 @@ interface BudgetDao {
     """)
     suspend fun getBudgetById(
         budgetId: Long,
-        userId: Long
+        userId: String
     ): Budget?
 
     @Query("""
@@ -43,7 +43,7 @@ interface BudgetDao {
         ORDER BY budgetName ASC
     """)
     fun searchByBudgetName(
-        userId: Long,
+        userId: String,
         query: String
     ): Flow<List<BudgetDetailsView>>
 }
