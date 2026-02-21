@@ -3,6 +3,7 @@ package com.example.centinel.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.centinel.repository.interfaces.AuthRepository
+import com.example.centinel.util.DefaultDataSeeder
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
@@ -31,7 +32,8 @@ data class AuthState(
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val defaultDataSeeder: DefaultDataSeeder,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AuthState())
@@ -154,19 +156,27 @@ class AuthViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                authRepository.signUp(
+
+                val isNewUser = authRepository.signUp(
                     _state.value.email,
                     _state.value.password
                 )
 
-                _state.update { it.copy(isSuccess = true) }
+                if (isNewUser) {
+                    val uid = authRepository.getCurrentUserId()
+                        ?: error("UID missing after signup")
+
+
+                    defaultDataSeeder.seed(uid, _state.value.email)
+                }
+
+                _state.update { it.copy(isLoading = false, isSuccess = true) }
 
             } catch (e: Exception) {
 
                 val message = when (e) {
                     is FirebaseAuthUserCollisionException ->
                         "An account with this email already exists."
-
                     else ->
                         "Sign up failed. Please try again."
                 }
@@ -177,6 +187,7 @@ class AuthViewModel @Inject constructor(
             }
         }
     }
+
 
     // Sign In
 

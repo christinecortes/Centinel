@@ -13,19 +13,13 @@ class AuthRepositoryImpl @Inject constructor(
         return firebaseAuth.currentUser != null
     }
 
-    override suspend fun signUp(email: String, password: String) {
-        firebaseAuth
+    override suspend fun signUp(email: String, password: String): Boolean {
+        val result = firebaseAuth
             .createUserWithEmailAndPassword(email, password)
             .await()
-    }
 
-//    override suspend fun signUp(email: String, password: String): Boolean {
-//        val result = firebaseAuth
-//            .createUserWithEmailAndPassword(email, password)
-//            .await()
-//
-//        return result.additionalUserInfo?.isNewUser == true
-//    }
+        return result.additionalUserInfo?.isNewUser == true
+    }
 
     override suspend fun signIn(email: String, password: String) {
         firebaseAuth
