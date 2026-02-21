@@ -12,23 +12,42 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.centinel.ui.theme.Blue
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.viewmodel.AuthViewModel
+import com.example.centinel.R
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignInScreen(
     onSignIn: () -> Unit,
     onForgotPassword: () -> Unit,
-    onGoogle: () -> Unit,
     onGoToSignUp: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    // Google sign-in
+    val credentialManager = CredentialManager.create(context)
+
+    val googleIdOption = GetGoogleIdOption.Builder()
+        .setServerClientId(context.getString(R.string.web_client_id))
+        .setFilterByAuthorizedAccounts(false)
+        .build()
+
+    val request = GetCredentialRequest.Builder()
+        .addCredentialOption(googleIdOption)
+        .build()
 
     LaunchedEffect(state.isSuccess) {
         if (state.isSuccess) {
@@ -117,7 +136,39 @@ fun SignInScreen(
 
                 DividerWithOr()
 
-                GoogleButton(onClick = onGoogle)
+                GoogleButton(
+                    onClick = {
+                        scope.launch {
+                            try {
+                                val result = credentialManager.getCredential(
+                                    request = request,
+                                    context = context
+                                )
+
+                                val credential = result.credential
+
+                                if (
+                                    credential is CustomCredential &&
+                                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                                ) {
+                                    val googleIdTokenCredential =
+                                        GoogleIdTokenCredential.createFrom(credential.data)
+
+                                    val idToken = googleIdTokenCredential.idToken
+
+                                    viewModel.signInWithGoogle(idToken)
+                                }
+
+                            } catch (e: Exception) {
+                                Toast.makeText(
+                                    context,
+                                    "Sign-in unsuccessful.",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    }
+                )
 
                 InlineActionButton(
                     prompt = "Don't have an account yet?",

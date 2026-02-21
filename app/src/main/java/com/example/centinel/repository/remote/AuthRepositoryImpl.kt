@@ -2,6 +2,7 @@ package com.example.centinel.repository.remote
 
 import com.example.centinel.repository.interfaces.AuthRepository
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
@@ -43,5 +44,13 @@ class AuthRepositoryImpl @Inject constructor(
 
     override fun getCurrentUserId(): String? {
         return firebaseAuth.currentUser?.uid
+    }
+
+    override suspend fun signInWithGoogle(idToken: String): Boolean {
+        val credential = GoogleAuthProvider.getCredential(idToken, null)
+        val result = firebaseAuth
+            .signInWithCredential(credential)
+            .await()
+        return result.additionalUserInfo?.isNewUser == true
     }
 }

@@ -15,4 +15,6 @@ interface AuthRepository {
     suspend fun deleteAccount()
 
     fun getCurrentUserId(): String?
+
+    suspend fun signInWithGoogle(idToken: String): Boolean
 }

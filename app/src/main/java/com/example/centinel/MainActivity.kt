@@ -490,7 +490,6 @@ fun AuthScaffold(
                     onForgotPassword = {
                         authNavController.navigate(Screen.ForgotPassword)
                     },
-                    onGoogle = { /* TODO */ },
                     onGoToSignUp = {
                         authNavController.navigate(Screen.SignUp)
                     }
@@ -504,7 +503,6 @@ fun AuthScaffold(
                             popUpTo(Graph.AUTH) { inclusive = true }
                         }
                     },
-                    onGoogle = { /* TODO */ },
                     onGoToSignIn = {
                         authNavController.navigate(Screen.SignIn)
                     }

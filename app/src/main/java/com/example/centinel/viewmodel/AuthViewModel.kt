@@ -336,4 +336,43 @@ class AuthViewModel @Inject constructor(
     fun clearError() {
         _state.update { it.copy(errorMessage = null) }
     }
+
+    // Google sign-in
+
+    fun signInWithGoogle(idToken: String) {
+
+        _state.update { it.copy(isLoading = true, errorMessage = null) }
+
+        viewModelScope.launch {
+            try {
+
+                val isNewUser = authRepository.signInWithGoogle(idToken)
+
+                val uid = authRepository.getCurrentUserId()
+                    ?: error("UID missing after Google sign in")
+
+                if (isNewUser) {
+                    defaultDataSeeder.seed(uid, _state.value.email)
+                }
+
+                delay(500)
+
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        successMessage = "Signed in with Google successfully!",
+                        isSuccess = true
+                    )
+                }
+
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = "Google sign in failed."
+                    )
+                }
+            }
+        }
+    }
 }
