@@ -73,6 +73,9 @@ class AuthViewModel @Inject constructor(
         if (!password.any { it.isLowerCase() })
             return "Password must have at least 1 lowercase letter"
 
+        if (!password.any { it.isDigit() })
+            return "Password must have at least 1 number"
+
         if (!password.any { !it.isLetterOrDigit() })
             return "Password must have at least 1 special character"
 
