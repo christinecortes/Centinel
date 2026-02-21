@@ -26,6 +26,10 @@ class UserRepositoryImpl @Inject constructor(
         userAccountDao.delete(user)
     }
 
+    override suspend fun deleteUserById(userId: String) {
+        userAccountDao.deleteByUserId(userId)
+    }
+
     override fun getUserById(userId: String): Flow<UserAccount?> {
         return userAccountDao.getUserById(userId)
     }

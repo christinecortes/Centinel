@@ -13,6 +13,8 @@ interface UserRepository {
 
     suspend fun deleteUser(user: UserAccount)
 
+    suspend fun deleteUserById(userId: String)
+
     fun getUserById(userId: String): Flow<UserAccount?>
 
     suspend fun getUserByEmail(email: String): UserAccount?
