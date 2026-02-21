@@ -358,8 +358,6 @@ class AuthViewModel @Inject constructor(
                     defaultDataSeeder.seed(uid, _state.value.email)
                 }
 
-                delay(500)
-
                 _state.update {
                     it.copy(
                         isLoading = false,
