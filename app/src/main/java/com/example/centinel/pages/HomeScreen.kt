@@ -82,6 +82,7 @@ import com.example.centinel.viewmodel.HomeViewModel
 import com.example.centinel.viewmodel.UserViewModel
 import com.example.centinel.viewmodel.WalletViewModel
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 @Composable
 fun HomeScreen(
@@ -422,7 +423,12 @@ fun DonutChart(
                 style = arcStroke
             )
 
-            val pctInt = (slice.percent * 100).toInt()
+            val pctInt = if (idx == slices.lastIndex) {
+                100 - slices.dropLast(1).sumOf { (it.percent * 100).roundToInt() }
+            } else {
+                (slice.percent * 100).roundToInt()
+            }
+
             if (pctInt >= minLabelPercent && sweep >= minSweepDegrees) {
                 val mid = currentAngle + sweep / 2f
                 drawPercentLabelOnRing(
