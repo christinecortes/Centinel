@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "722080774868-knufuc743kst44c521m62kna4do25q4q.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.centinel",
+            "certificate_hash": "039cc698331d8aa46e87caac33f7ce05963670aa"
+          }
+        },
+        {
           "client_id": "722080774868-fhhoo1o7m1p00tjg2qbfeseececvg48u.apps.googleusercontent.com",
           "client_type": 3
         }
