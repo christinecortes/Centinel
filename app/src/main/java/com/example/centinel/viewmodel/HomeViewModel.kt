@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.centinel.model.TrendPeriod
 import com.example.centinel.model.view.TransactionDetailsView
 import com.example.centinel.pages.BalancePoint
+import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.TransactionRepository
 import com.example.centinel.repository.interfaces.WalletRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,10 +35,14 @@ data class HomeState(
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
-    private val walletRepository: WalletRepository
+    private val walletRepository: WalletRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    private val userId = "CentinelUser"
+    //private val userId = "CentinelUser"
+    private val userId: String
+        get() = authRepository.getCurrentUserId()
+            ?: error("User not logged in")
 
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()

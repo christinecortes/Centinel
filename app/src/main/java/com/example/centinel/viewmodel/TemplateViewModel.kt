@@ -7,6 +7,7 @@ import com.example.centinel.model.TransactionType
 import com.example.centinel.model.WalletSelectUi
 import com.example.centinel.model.entity.Template
 import com.example.centinel.model.view.TemplateDetailsView
+import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.CategoryRepository
 import com.example.centinel.repository.interfaces.TemplateRepository
 import com.example.centinel.repository.interfaces.WalletRepository
@@ -59,15 +60,17 @@ val TemplateState.isTransfer: Boolean
 class TemplateViewModel @Inject constructor(
     private val templateRepository: TemplateRepository,
     private val walletRepository: WalletRepository,
-    private val categoryRepository: CategoryRepository
+    private val categoryRepository: CategoryRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    private val userId = "CentinelUser"
+    //private val userId = "CentinelUser"
+    private val userId: String
+        get() = authRepository.getCurrentUserId()
+            ?: error("User not logged in")
 
     private val _state = MutableStateFlow(TemplateState())
     val state: StateFlow<TemplateState> = _state.asStateFlow()
-
-    private var hasLoadedTemplate = false
 
     private val searchFlow = MutableStateFlow("")
 
@@ -77,6 +80,8 @@ class TemplateViewModel @Inject constructor(
 
     init {
         observeTemplates()
+        observeWallets()
+        observeCategories()
     }
 
     // Search
@@ -143,10 +148,9 @@ class TemplateViewModel @Inject constructor(
     // Load
 
     fun loadTemplate(templateId: Long) {
-        if (hasLoadedTemplate) return
-
         viewModelScope.launch {
-            val template = templateRepository.getTemplateById(templateId, userId)
+            val template = templateRepository
+                .getTemplateById(templateId, userId)
                 ?: return@launch
 
             update {
@@ -160,12 +164,9 @@ class TemplateViewModel @Inject constructor(
                     categoryId = template.categoryId,
                     amountInput = template.amount.toPlainString(),
                     transferFeeInput = template.transferFee?.toPlainString() ?: "",
-                    note = template.note.orEmpty(),
-                    //isLoaded = true
+                    note = template.note.orEmpty()
                 )
             }
-
-            hasLoadedTemplate = true
         }
     }
 

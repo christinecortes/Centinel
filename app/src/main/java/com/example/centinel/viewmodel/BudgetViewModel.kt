@@ -10,6 +10,7 @@ import com.example.centinel.model.RecurrenceSelectUi
 import com.example.centinel.model.entity.Budget
 import com.example.centinel.model.view.BudgetDetailsView
 import com.example.centinel.model.view.TransactionDetailsView
+import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.BudgetRepository
 import com.example.centinel.repository.interfaces.CategoryRepository
 import com.example.centinel.repository.interfaces.TransactionRepository
@@ -65,10 +66,14 @@ data class BudgetState(
 class BudgetViewModel @Inject constructor(
     private val budgetRepository: BudgetRepository,
     private val categoryRepository: CategoryRepository,
-    private val transactionRepository: TransactionRepository
+    private val transactionRepository: TransactionRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    private val userId = "CentinelUser"
+    //private val userId = "CentinelUser"
+    private val userId: String
+        get() = authRepository.getCurrentUserId()
+            ?: error("User not logged in")
     private val _state = MutableStateFlow(BudgetState())
     val state: StateFlow<BudgetState> = _state.asStateFlow()
     private var hasLoadedBudget = false

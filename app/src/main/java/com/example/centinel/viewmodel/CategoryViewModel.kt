@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.centinel.model.TransactionType
 import com.example.centinel.model.entity.Category
+import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,10 +38,14 @@ data class CategoryState(
 
 @HiltViewModel
 class CategoryViewModel @Inject constructor(
-    private val categoryRepository: CategoryRepository
+    private val categoryRepository: CategoryRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    private val userId = "CentinelUser"
+    //private val userId = "CentinelUser"
+    private val userId: String
+        get() = authRepository.getCurrentUserId()
+            ?: error("User not logged in")
     private val _state = MutableStateFlow(CategoryState())
     val state: StateFlow<CategoryState> = _state.asStateFlow()
 

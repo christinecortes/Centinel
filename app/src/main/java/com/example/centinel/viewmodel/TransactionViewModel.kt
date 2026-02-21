@@ -8,6 +8,7 @@ import com.example.centinel.model.WalletSelectUi
 import com.example.centinel.model.entity.Transaction
 import com.example.centinel.model.view.TemplateDetailsView
 import com.example.centinel.model.view.TransactionDetailsView
+import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.CategoryRepository
 import com.example.centinel.repository.interfaces.TemplateRepository
 import com.example.centinel.repository.interfaces.TransactionRepository
@@ -69,10 +70,14 @@ class TransactionViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val walletRepository: WalletRepository,
-    private val templateRepository: TemplateRepository
+    private val templateRepository: TemplateRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    private val userId = "CentinelUser"
+    //private val userId = "CentinelUser"
+    private val userId: String
+        get() = authRepository.getCurrentUserId()
+            ?: error("User not logged in")
 
     private val _state = MutableStateFlow(TransactionState())
     val state: StateFlow<TransactionState> = _state.asStateFlow()
@@ -88,6 +93,8 @@ class TransactionViewModel @Inject constructor(
 
     init {
         observeAllTransactions()
+        observeWallets()
+        observeCategories()
     }
 
     // Search

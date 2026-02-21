@@ -15,6 +15,7 @@ import javax.inject.Inject
 import com.example.centinel.model.entity.Wallet
 import com.example.centinel.model.view.WalletDetailsView
 import com.example.centinel.pages.formatMoney
+import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.TransactionRepository
 import com.example.centinel.repository.interfaces.WalletRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -45,10 +46,14 @@ data class WalletState(
 @HiltViewModel
 class WalletViewModel @Inject constructor(
     private val walletRepository: WalletRepository,
-    private val transactionRepository: TransactionRepository
+    private val transactionRepository: TransactionRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    private val userId = "CentinelUser"
+    //private val userId = "CentinelUser"
+    private val userId: String
+        get() = authRepository.getCurrentUserId()
+            ?: error("User not logged in")
     private var hasLoadedWallet = false
     private val _state = MutableStateFlow(WalletState())
     val state: StateFlow<WalletState> = _state.asStateFlow()
