@@ -65,12 +65,6 @@ fun UpdateTemplateScreen(
         }
     }
 
-    // Observe wallets & categories like Transaction screen
-    LaunchedEffect(templateId) {
-        viewModel.observeWallets()
-        viewModel.observeCategories()
-    }
-
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
         containerColor = chromeColor,

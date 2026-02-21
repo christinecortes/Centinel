@@ -46,11 +46,6 @@ fun CreateBudgetScreen(
 
     var showCategorySheet by rememberSaveable { mutableStateOf(false) }
 
-    // Load dropdown data
-    LaunchedEffect(Unit) {
-        viewModel.observeCategories()
-    }
-
     // Navigate back after save
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) {

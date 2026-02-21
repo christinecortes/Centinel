@@ -43,12 +43,6 @@ fun CreateTemplateScreen(
 
     var showCategorySheet by rememberSaveable { mutableStateOf(false) }
 
-    // Observe wallets & categories
-    LaunchedEffect(Unit) {
-        viewModel.observeWallets()
-        viewModel.observeCategories()
-    }
-
     // Navigate back once saved
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) {

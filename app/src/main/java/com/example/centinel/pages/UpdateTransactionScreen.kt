@@ -67,11 +67,6 @@ fun UpdateTransactionScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        viewModel.observeWallets()
-        viewModel.observeCategories()
-    }
-
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
         containerColor = chromeColor,
