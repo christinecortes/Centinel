@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.window.Dialog
 import androidx.credentials.CredentialManager
@@ -86,7 +87,7 @@ fun SignUpScreen(
     val credentialManager = CredentialManager.create(context)
 
     val googleIdOption = GetGoogleIdOption.Builder()
-        .setServerClientId(context.getString(R.string.web_client_id))
+        .setServerClientId(stringResource(R.string.web_client_id))
         .setFilterByAuthorizedAccounts(false)
         .build()
 
@@ -506,7 +507,7 @@ fun DeleteAccountDialog(
     isLoading: Boolean,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    requiredText: String = "delete my account",
+    requiredText: String = "delete",
     title: String = "Do you want to delete your account?",
     message: String = "This action will permanently delete all your data and cannot be undone.",
     cancelText: String = "Cancel",
