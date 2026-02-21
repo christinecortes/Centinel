@@ -3,11 +3,13 @@ package com.example.centinel.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.centinel.repository.interfaces.AuthRepository
+import com.example.centinel.repository.interfaces.UserRepository
 import com.example.centinel.util.DefaultDataSeeder
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,13 +29,17 @@ data class AuthState(
 
     // Process State
     val isLoading: Boolean = false,
-    val isSuccess: Boolean = false
+    val isSigningOut: Boolean = false,
+    val isDeleting: Boolean = false,
+    val isSuccess: Boolean = false,
+    val successMessage: String? = null
 )
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository,
-    private val defaultDataSeeder: DefaultDataSeeder,
+    private val userRepository: UserRepository,
+    private val defaultDataSeeder: DefaultDataSeeder
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AuthState())
@@ -156,7 +162,6 @@ class AuthViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-
                 val isNewUser = authRepository.signUp(
                     _state.value.email,
                     _state.value.password
@@ -170,7 +175,15 @@ class AuthViewModel @Inject constructor(
                     defaultDataSeeder.seed(uid, _state.value.email)
                 }
 
-                _state.update { it.copy(isLoading = false, isSuccess = true) }
+                delay(500)
+
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        successMessage = "You have successfully signed up!",
+                        isSuccess = true
+                    )
+                }
 
             } catch (e: Exception) {
 
@@ -204,7 +217,15 @@ class AuthViewModel @Inject constructor(
                     _state.value.password
                 )
 
-                _state.update { it.copy(isSuccess = true) }
+                delay(500)
+
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        successMessage = "You have successfully signed in!",
+                        isSuccess = true
+                    )
+                }
 
             } catch (e: Exception) {
 
@@ -251,8 +272,19 @@ class AuthViewModel @Inject constructor(
 
     fun signOut() {
         viewModelScope.launch {
+            _state.update { it.copy(isSigningOut = true) }
+
             authRepository.signOut()
-            _state.update { it.copy(isSuccess = true) }
+
+            delay(500)
+
+            _state.update {
+                it.copy(
+                    isSigningOut = false,
+                    successMessage = "You have successfully signed out!",
+                    isSuccess = true
+                )
+            }
         }
     }
 
@@ -261,16 +293,44 @@ class AuthViewModel @Inject constructor(
     fun deleteAccount() {
         viewModelScope.launch {
             try {
+
+                _state.update { it.copy(isDeleting = true, errorMessage = null) }
+
+                val uid = authRepository.getCurrentUserId()
+                    ?: error("User not logged in")
+
+                // Delete local DB data
+                userRepository.deleteUserById(uid)
+
+                // Delete Firebase account
                 authRepository.deleteAccount()
-                _state.update { it.copy(isSuccess = true) }
+
+                _state.update {
+                    it.copy(
+                        isDeleting = false,
+                        successMessage = "Account successfully deleted.",
+                        isSuccess = true
+                    )
+                }
+
             } catch (e: Exception) {
-                _state.update { it.copy(errorMessage = e.message) }
+                _state.update {
+                    it.copy(
+                        isDeleting = false,
+                        errorMessage = e.message
+                    )
+                }
             }
         }
     }
 
     fun clearSuccessFlag() {
-        _state.update { it.copy(isSuccess = false) }
+        _state.update {
+            it.copy(
+                isSuccess = false,
+                successMessage = null
+            )
+        }
     }
 
     fun clearError() {

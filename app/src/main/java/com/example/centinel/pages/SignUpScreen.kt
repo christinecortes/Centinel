@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.centinel.ui.theme.RedDelete
@@ -75,8 +76,11 @@ fun SignUpScreen(
 
     LaunchedEffect(state.isSuccess) {
         if (state.isSuccess) {
-            onSignUp()
+            state.successMessage?.let {
+                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            }
             viewModel.clearSuccessFlag()
+            onSignUp()
         }
     }
 
@@ -439,6 +443,204 @@ fun DeleteAccountButton(
                 fontWeight = FontWeight.ExtraBold
             )
         )
+    }
+}
+
+@Composable
+fun DeleteAccountDialog(
+    visible: Boolean,
+    isLoading: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    requiredText: String = "delete my account",
+    title: String = "Do you want to delete your account?",
+    message: String = "This action will permanently delete all your data and cannot be undone.",
+    cancelText: String = "Cancel",
+    confirmText: String = "Confirm",
+    cancelContainer: Color = MaterialTheme.colorScheme.surfaceVariant,
+    cancelContent: Color = MaterialTheme.colorScheme.onSurface,
+    confirmContainer: Color = MaterialTheme.colorScheme.onSurface,
+    confirmContent: Color = MaterialTheme.colorScheme.surface
+) {
+    if (!visible) return
+
+    var input by rememberSaveable { mutableStateOf("") }
+
+    val isValid = input.trim().lowercase() == requiredText
+
+    Dialog(onDismissRequest = { if (!isLoading) onDismiss() }) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            tonalElevation = 2.dp,
+            shadowElevation = 8.dp,
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
+                    .widthIn(min = 280.dp, max = 360.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = PlusJakartaSans
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                InputCard(
+                    label = "Type \"$requiredText\" to confirm",
+                    value = input,
+                    onValueChange = { input = it },
+                    placeholder = requiredText
+                )
+
+                Spacer(Modifier.height(6.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = onDismiss,
+                        enabled = !isLoading,
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = cancelContainer,
+                            contentColor = cancelContent
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                    ) {
+                        Text(
+                            cancelText,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+
+                    Button(
+                        onClick = onConfirm,
+                        enabled = isValid && !isLoading,
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = confirmContainer,
+                            contentColor = confirmContent
+                        )
+                    ) {
+                        Text(
+                            if (isLoading) "Processing..." else confirmText,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SignOutDialog(
+    visible: Boolean,
+    isLoading: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    if (!visible) return
+
+    Dialog(onDismissRequest = { if (!isLoading) onDismiss() }) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            tonalElevation = 2.dp,
+            shadowElevation = 8.dp,
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
+                    .widthIn(min = 280.dp, max = 360.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(
+                    text = "Do you want to sign-out?",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+
+                Text(
+                    text = "You will need to have internet connection and sign-in again to access your account.",
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = PlusJakartaSans
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(Modifier.height(6.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Button(
+                        onClick = onDismiss,
+                        enabled = !isLoading,
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(0.dp)
+                    ) {
+                        Text(
+                            "Cancel",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+
+                    Button(
+                        onClick = onConfirm,
+                        enabled = !isLoading,
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.onSurface,
+                            contentColor = MaterialTheme.colorScheme.surface
+                        )
+                    ) {
+                        Text(
+                            if (isLoading) "Signing Out..." else "Confirm",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

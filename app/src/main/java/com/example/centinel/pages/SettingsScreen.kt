@@ -1,5 +1,6 @@
 package com.example.centinel.pages
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -64,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
@@ -91,8 +93,13 @@ fun SettingsScreen(
     val userState by userViewModel.state.collectAsStateWithLifecycle()
     val authState by authViewModel.state.collectAsStateWithLifecycle()
 
+    val context = LocalContext.current
+
     LaunchedEffect(authState.isSuccess) {
         if (authState.isSuccess) {
+            authState.successMessage?.let {
+                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            }
             authViewModel.clearSuccessFlag()
             onSignOut()
         }
@@ -107,8 +114,8 @@ fun SettingsScreen(
 
     //var nickname by rememberSaveable { mutableStateOf("John") }
     var showNickDialog by rememberSaveable { mutableStateOf(false) }
-
-    var showConfirm by remember { mutableStateOf(false) }
+    var showDeleteAccountConfirm by remember { mutableStateOf(false) }
+    var showSignOutConfirm by remember { mutableStateOf(false) }
 
     // Export dialog state
     var showExport by remember { mutableStateOf(false) }
@@ -296,15 +303,24 @@ fun SettingsScreen(
 //                        onDismiss = { showExport = false }
 //                    )
 
-                    ConfirmDeleteDialog(
-                        visible = showConfirm,
-                        title = "Do you want to delete your account?",
-                        message = "This action will delete all your data and cannot be undone.",
+                    DeleteAccountDialog(
+                        visible = showDeleteAccountConfirm,
+                        isLoading = authState.isDeleting,
                         onConfirm = {
-                            showConfirm = false
+                            showDeleteAccountConfirm = false
                             authViewModel.deleteAccount()
                         },
-                        onDismiss = { showConfirm = false }
+                        onDismiss = { showDeleteAccountConfirm = false }
+                    )
+
+                    SignOutDialog(
+                        visible = showSignOutConfirm,
+                        isLoading = authState.isSigningOut,
+                        onConfirm = {
+                            showSignOutConfirm = false
+                            authViewModel.signOut()
+                        },
+                        onDismiss = { showSignOutConfirm = false }
                     )
 
                     TopBoxLabel(label = "Manage Account")
@@ -314,16 +330,24 @@ fun SettingsScreen(
                     ) {
                         Box(Modifier.weight(1f)) {
                             DeleteAccountButton(
-                                text = if (authState.isLoading) "Processing..." else "Delete Account",
-                                onClick = { showConfirm = true },
-                                enabled = !authState.isLoading
+                                text = if (authState.isDeleting) "Processing..." else "Delete Account",
+                                onClick = {
+                                    if (!authState.isSigningOut && !authState.isDeleting) {
+                                        showDeleteAccountConfirm = true
+                                    }
+                                },
+                                enabled = true
                             )
                         }
                         Box(Modifier.weight(1f)) {
                             SignOutButton(
-                                text = if (authState.isLoading) "Signing Out..." else "Sign Out",
-                                onClick = authViewModel::signOut,
-                                enabled = !authState.isLoading
+                                text = if (authState.isSigningOut) "Signing Out..." else "Sign Out",
+                                onClick = {
+                                    if (!authState.isSigningOut && !authState.isDeleting) {
+                                        showSignOutConfirm = true
+                                    }
+                                },
+                                enabled = true
                             )
                         }
                     }

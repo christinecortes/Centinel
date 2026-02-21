@@ -32,6 +32,9 @@ fun SignInScreen(
 
     LaunchedEffect(state.isSuccess) {
         if (state.isSuccess) {
+            state.successMessage?.let {
+                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            }
             viewModel.clearSuccessFlag()
             onSignIn()
         }
