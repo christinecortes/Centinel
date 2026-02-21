@@ -32,7 +32,6 @@ object CategoryIconMapper {
             "games" -> Icons.Outlined.SportsEsports
             "subscriptions" -> Icons.Outlined.Subscriptions
             "salary" -> Icons.Outlined.Payments
-            "freelance" -> Icons.Outlined.Work
             "business" -> Icons.Outlined.Store
             "savings" -> Icons.Outlined.Savings
             "investment" -> Icons.Outlined.TrendingUp
@@ -43,6 +42,7 @@ object CategoryIconMapper {
             "gift" -> Icons.Outlined.CardGiftcard
             "education" -> Icons.Outlined.School
             "donation" -> Icons.Outlined.VolunteerActivism
+            "balanceadjustment" -> Icons.Outlined.AccountBalanceWallet
             "other" -> Icons.Outlined.LocalOffer
             else -> Icons.Outlined.Category
         }
