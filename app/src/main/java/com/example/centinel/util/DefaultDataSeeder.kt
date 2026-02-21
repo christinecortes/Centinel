@@ -1,0 +1,281 @@
+package com.example.centinel.util
+
+import com.example.centinel.model.*
+import com.example.centinel.model.entity.*
+import com.example.centinel.repository.interfaces.*
+import kotlinx.coroutines.flow.first
+import java.math.BigDecimal
+import java.time.*
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class DefaultDataSeeder @Inject constructor(
+    private val userRepository: UserRepository,
+    private val walletRepository: WalletRepository,
+    private val categoryRepository: CategoryRepository,
+    private val transactionRepository: TransactionRepository,
+    private val budgetRepository: BudgetRepository,
+    private val templateRepository: TemplateRepository,
+    private val reminderRepository: ReminderRepository,
+    private val notificationRepository: NotificationRepository,
+    private val streakRepository: StreakRepository
+) {
+
+    suspend fun seed(uid: String, email: String) {
+
+        // Core User
+
+        userRepository.upsertUser(
+            UserAccount(
+                userId = uid,
+                email = email,
+                passwordHash = "firebase_managed",
+                status = Status.ACTIVE,
+                createdAt = LocalDateTime.now()
+            )
+        )
+
+        userRepository.upsertPreferences(
+            UserPreference(
+                preferenceId = 0,
+                userId = uid,
+                theme = Theme.SYSTEM,
+                defaultWalletId = null,
+                currency = "PHP",
+                nickname = "Anon"
+            )
+        )
+
+        userRepository.upsertSecurity(
+            SecuritySettings(
+                settingsId = 0,
+                userId = uid,
+                pinEnabled = false,
+                pinCode = null,
+                biometricEnabled = false
+            )
+        )
+
+        // Sample Wallets
+
+        val defaultWallets = listOf(
+            "Cash" to "1000.00",
+            "GCash" to "8500.50",
+            "Savings" to "35000.00",
+            "Payroll" to "0.00"
+        )
+
+        defaultWallets.forEach { (name, balance) ->
+            walletRepository.upsertWallet(
+                Wallet(
+                    walletId = 0,
+                    userId = uid,
+                    name = name,
+                    initialBalance = BigDecimal(balance),
+                    currency = "PHP",
+                    createdAt = LocalDateTime.now()
+                )
+            )
+        }
+
+        // Default Categories
+
+        data class CategorySeed(
+            val name: String,
+            val icon: String,
+            val type: TransactionType
+        )
+
+        val defaultCategories = listOf(
+            CategorySeed("Coffee", "coffee", TransactionType.EXPENSE),
+            CategorySeed("Groceries", "groceries", TransactionType.EXPENSE),
+            CategorySeed("Dining Out", "dining", TransactionType.EXPENSE),
+            CategorySeed("Rent", "rent", TransactionType.EXPENSE),
+            CategorySeed("Utilities", "utilities", TransactionType.EXPENSE),
+            CategorySeed("Transport", "transport", TransactionType.EXPENSE),
+            CategorySeed("Fitness", "fitness", TransactionType.EXPENSE),
+            CategorySeed("Subscriptions", "subscriptions", TransactionType.EXPENSE),
+            CategorySeed("Adjustment", "balanceadjustment", TransactionType.EXPENSE),
+
+            CategorySeed("Salary", "salary", TransactionType.INCOME),
+            CategorySeed("Business", "business", TransactionType.INCOME),
+            CategorySeed("Adjustment", "balanceadjustment", TransactionType.INCOME),
+
+            CategorySeed("Transfer", "transfer", TransactionType.TRANSFER),
+            CategorySeed("Donations", "donation", TransactionType.EXPENSE),
+            CategorySeed("Other", "other", TransactionType.EXPENSE)
+        )
+
+        defaultCategories.forEach { seed ->
+            categoryRepository.upsertCategory(
+                Category(
+                    categoryId = 0,
+                    userId = uid,
+                    name = seed.name,
+                    transactionType = seed.type,
+                    icon = seed.icon,
+                    isDefault = true
+                )
+            )
+        }
+
+        // Fetch IDs
+
+        val wallets = walletRepository.getWalletsByUser(uid).first()
+        val categories = categoryRepository.getCategoriesByUser(uid).first()
+
+        val walletMap = wallets.associateBy { it.name }
+        val categoryMap = categories.associateBy { it.name }
+
+        // Sample Template
+
+        templateRepository.upsertTemplate(
+            Template(
+                templateId = 0,
+                userId = uid,
+                templateName = "Daily Coffee",
+                transactionName = "Coffee",
+                amount = BigDecimal("120.00"),
+                walletId = walletMap["Cash"]!!.walletId,
+                targetWalletId = null,
+                transactionType = TransactionType.EXPENSE,
+                categoryId = categoryMap["Coffee"]!!.categoryId,
+                note = "Example template transaction",
+                transferFee = null
+            )
+        )
+
+        // Sample Transactions
+
+        transactionRepository.upsertTransaction(
+            Transaction(
+                transactionId = 0,
+                userId = uid,
+                walletId = walletMap["Cash"]!!.walletId,
+                targetWalletId = null,
+                dateTime = LocalDateTime.now().minusHours(3),
+                name = "Lunch at Stuff'd",
+                amount = BigDecimal("275.00"),
+                transactionType = TransactionType.EXPENSE,
+                note = "Example expense transaction",
+                categoryId = categoryMap["Dining Out"]!!.categoryId,
+                transferFee = null,
+                priceImage = null
+            )
+        )
+
+        transactionRepository.upsertTransaction(
+            Transaction(
+                transactionId = 0,
+                userId = uid,
+                walletId = walletMap["Savings"]!!.walletId,
+                targetWalletId = null,
+                dateTime = LocalDateTime.now().minusHours(1),
+                name = "Rent Payment",
+                amount = BigDecimal("11000.00"),
+                transactionType = TransactionType.EXPENSE,
+                note = "Example expense transaction",
+                categoryId = categoryMap["Rent"]!!.categoryId,
+                transferFee = null,
+                priceImage = null
+            )
+        )
+
+        transactionRepository.upsertTransaction(
+            Transaction(
+                transactionId = 0,
+                userId = uid,
+                walletId = walletMap["Payroll"]!!.walletId,
+                targetWalletId = null,
+                dateTime = LocalDateTime.now().minusDays(1),
+                name = "Salary",
+                amount = BigDecimal("25000.00"),
+                transactionType = TransactionType.INCOME,
+                note = "Example income transaction",
+                categoryId = categoryMap["Salary"]!!.categoryId,
+                transferFee = null,
+                priceImage = null
+            )
+        )
+
+        transactionRepository.upsertTransaction(
+            Transaction(
+                transactionId = 0,
+                userId = uid,
+                walletId = walletMap["GCash"]!!.walletId,
+                targetWalletId = walletMap["Savings"]!!.walletId,
+                dateTime = LocalDateTime.now().minusDays(2),
+                name = "Transfer to Savings",
+                amount = BigDecimal("3000.00"),
+                transactionType = TransactionType.TRANSFER,
+                note = "Example transfer transaction",
+                categoryId = null,
+                transferFee = BigDecimal("15"),
+                priceImage = null
+            )
+        )
+
+        // Sample Budget
+
+        budgetRepository.upsertBudget(
+            Budget(
+                budgetId = 0,
+                userId = uid,
+                categoryId = categoryMap["Dining Out"]!!.categoryId,
+                name = "Monthly Dine Out",
+                amountLimit = BigDecimal("2000.00"),
+                note = "Example budget entry",
+                startDate = LocalDate.now().withDayOfMonth(1),
+                endDate = null,
+                recurrence = Recurrence.MONTHLY
+            )
+        )
+
+        // Sample data for entities that are not implemented yet (pending features)
+
+        reminderRepository.upsertReminder(
+            Reminder(
+                reminderId = 0,
+                userId = uid,
+                isActive = true,
+                time = LocalTime.of(20, 0),
+                daysOfWeek = listOf(
+                    DayOfWeek.MONDAY,
+                    DayOfWeek.WEDNESDAY,
+                    DayOfWeek.FRIDAY
+                )
+            )
+        )
+
+        notificationRepository.insertNotificationType(
+            NotificationType(
+                notificationTypeId = 1,
+                name = "Budget Alert",
+                description = "Triggered when budget exceeds limit"
+            )
+        )
+
+        notificationRepository.upsertNotification(
+            Notification(
+                notificationId = 0,
+                userId = uid,
+                notificationTypeId = 1,
+                title = "Welcome to Centinel",
+                message = "Your financial journey starts now.",
+                triggeredAt = LocalDateTime.now(),
+                status = NotificationStatus.UNREAD
+            )
+        )
+
+        streakRepository.upsertStreak(
+            Streak(
+                streakId = 0,
+                userId = uid,
+                currentStreak = 0,
+                longestStreak = 0,
+                lastLoggedDate = LocalDate.now()
+            )
+        )
+    }
+}

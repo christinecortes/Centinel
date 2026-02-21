@@ -40,11 +40,7 @@ object DatabaseSeeder {
                 categoryRepository.upsertCategory(it)
             }
 
-            MockDataFactory.mockTransactions(
-                walletId = 1L,
-                targetWalletId = 2L,
-                categoryId = 1L
-            ).forEach {
+            MockDataFactory.mockTransactions().forEach {
                 transactionRepository.upsertTransaction(it)
             }
 

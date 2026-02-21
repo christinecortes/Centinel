@@ -29,20 +29,20 @@ object MockDataFactory {
         theme = Theme.SYSTEM,
         defaultWalletId = null,
         currency = "PHP",
-        nickname = "CJ"
+        nickname = "Anon"
     )
 
     fun mockSecuritySettings() = SecuritySettings(
         settingsId = 0,
         userId = USER_ID,
-        pinEnabled = true,
-        pinCode = "1234",
+        pinEnabled = false,
+        pinCode = null,
         biometricEnabled = false
     )
 
     fun mockWallet(
         name: String = "Cash",
-        balance: BigDecimal = BigDecimal("2500.00"),
+        balance: BigDecimal = BigDecimal("10000.00"),
         currency: String = "PHP"
     ) = Wallet(
         walletId = 0,
@@ -54,9 +54,10 @@ object MockDataFactory {
     )
 
     fun mockWallets() = listOf(
-        mockWallet("Cash", BigDecimal("1500.00")),
-        mockWallet("GCash", BigDecimal("3200.50")),
-        mockWallet("Savings", BigDecimal("10000.00"))
+        mockWallet("Cash", BigDecimal("1000.00")),
+        mockWallet("GCash", BigDecimal("8500.50")),
+        mockWallet("Savings", BigDecimal("35000.00")),
+        mockWallet("Payroll", BigDecimal("0.00"))
     )
 
     fun mockCategory(
@@ -91,19 +92,20 @@ object MockDataFactory {
     val DEFAULT_CATEGORIES = listOf(
 
         // Shopping and Food
-        DefaultCategorySeed("Shopping", "cart", TransactionType.EXPENSE),
         DefaultCategorySeed("Coffee", "coffee", TransactionType.EXPENSE),
         DefaultCategorySeed("Groceries", "groceries", TransactionType.EXPENSE),
+        DefaultCategorySeed("Dining Out", "dining", TransactionType.EXPENSE),
         DefaultCategorySeed("Rent", "rent", TransactionType.EXPENSE),
         DefaultCategorySeed("Utilities", "utilities", TransactionType.EXPENSE),
         DefaultCategorySeed("Transport", "transport", TransactionType.EXPENSE),
-        DefaultCategorySeed("Travel", "travel", TransactionType.EXPENSE),
         DefaultCategorySeed("Fitness", "fitness", TransactionType.EXPENSE),
         DefaultCategorySeed("Subscriptions", "subscriptions", TransactionType.EXPENSE),
+        DefaultCategorySeed("Adjustment", "balanceadjustment", TransactionType.EXPENSE),
 
         // Income
         DefaultCategorySeed("Salary", "salary", TransactionType.INCOME),
         DefaultCategorySeed("Business", "business", TransactionType.INCOME),
+        DefaultCategorySeed("Adjustment", "balanceadjustment", TransactionType.INCOME),
 
         // Misc
         DefaultCategorySeed("Transfer", "transfer", TransactionType.TRANSFER),
@@ -111,24 +113,36 @@ object MockDataFactory {
         DefaultCategorySeed("Other", "other", TransactionType.EXPENSE)
     )
 
-    fun mockTransactions(
-        walletId: Long = 1L,
-        targetWalletId: Long = 2L,
-        categoryId: Long = 1L
-    ): List<Transaction> = listOf(
+    fun mockTransactions(): List<Transaction> = listOf(
 
         // EXPENSE
         Transaction(
             transactionId = 0,
             userId = USER_ID,
-            walletId = walletId,
+            walletId = 1L,
             targetWalletId = null,
             dateTime = LocalDateTime.now().minusHours(3),
-            name = "Lunch",
-            amount = BigDecimal("150.00"),
+            name = "Lunch at Stuff'd",
+            amount = BigDecimal("275.00"),
             transactionType = TransactionType.EXPENSE,
-            note = "Fast food",
-            categoryId = categoryId,
+            note = "This is an example expense transaction",
+            categoryId = 3L,
+            transferFee = null,
+            priceImage = null
+        ),
+
+        // EXPENSE
+        Transaction(
+            transactionId = 0,
+            userId = USER_ID,
+            walletId = 3L,
+            targetWalletId = null,
+            dateTime = LocalDateTime.now().minusHours(1),
+            name = "Rent Payment",
+            amount = BigDecimal("11000.00"),
+            transactionType = TransactionType.EXPENSE,
+            note = "This is an example expense transaction",
+            categoryId = 4L,
             transferFee = null,
             priceImage = null
         ),
@@ -137,14 +151,14 @@ object MockDataFactory {
         Transaction(
             transactionId = 0,
             userId = USER_ID,
-            walletId = walletId,
+            walletId = 4L,
             targetWalletId = null,
             dateTime = LocalDateTime.now().minusDays(1),
             name = "Salary",
             amount = BigDecimal("25000.00"),
             transactionType = TransactionType.INCOME,
-            note = "Monthly salary",
-            categoryId = categoryId,
+            note = "This is an example income transaction",
+            categoryId = 9L,
             transferFee = null,
             priceImage = null
         ),
@@ -153,42 +167,42 @@ object MockDataFactory {
         Transaction(
             transactionId = 0,
             userId = USER_ID,
-            walletId = walletId,
-            targetWalletId = targetWalletId,
+            walletId = 2L,
+            targetWalletId = 3L,
             dateTime = LocalDateTime.now().minusDays(2),
             name = "Transfer to Savings",
-            amount = BigDecimal("5000.00"),
+            amount = BigDecimal("3000.00"),
             transactionType = TransactionType.TRANSFER,
-            note = "Monthly savings",
+            note = "This is an example transfer transaction",
             categoryId = null,
             transferFee = BigDecimal("15"),
             priceImage = null
         )
     )
 
-    fun mockBudget(categoryId: Long = 1L) = Budget(
+    fun mockBudget() = Budget(
         budgetId = 0,
         userId = USER_ID,
-        categoryId = categoryId,
-        name = "Monthly Food Budget",
-        amountLimit = BigDecimal("5000.00"),
-        note = null,
+        categoryId = 3L,
+        name = "Monthly Dine Out",
+        amountLimit = BigDecimal("2000.00"),
+        note = "This is an example budget entry",
         startDate = LocalDate.now().withDayOfMonth(1),
         endDate = null,
         recurrence = Recurrence.MONTHLY
     )
 
-    fun mockTemplate(walletId: Long = 1L) = Template(
+    fun mockTemplate() = Template(
         templateId = 0,
         userId = USER_ID,
         templateName = "Daily Coffee",
         transactionName = "Coffee",
         amount = BigDecimal("120.00"),
-        walletId = walletId,
+        walletId = 1L,
         targetWalletId = null,
         transactionType = TransactionType.EXPENSE,
         categoryId = 1L,
-        note = "Morning coffee",
+        note = "This is an example template for transaction",
         transferFee = null
     )
 
@@ -223,7 +237,7 @@ object MockDataFactory {
     fun mockStreak() = Streak(
         streakId = 0,
         userId = USER_ID,
-        currentStreak = 5,
+        currentStreak = 0,
         longestStreak = 12,
         lastLoggedDate = LocalDate.now().minusDays(1)
     )
