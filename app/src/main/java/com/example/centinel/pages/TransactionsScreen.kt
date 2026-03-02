@@ -43,7 +43,6 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -52,7 +51,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.centinel.model.TransactionType
-import com.example.centinel.model.view.TransactionDetailsView
+import com.example.centinel.model.local.view.TransactionDetailsView
 import com.example.centinel.ui.theme.GreenIncomeAmount
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedExpenseAmount

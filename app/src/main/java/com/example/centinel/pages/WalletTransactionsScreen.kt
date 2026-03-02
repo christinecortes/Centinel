@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.centinel.model.entity.Transaction
+import com.example.centinel.model.local.entity.Transaction
 import com.example.centinel.ui.theme.GreenIncomeAmount
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedExpenseAmount

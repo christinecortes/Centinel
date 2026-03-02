@@ -7,9 +7,9 @@ import com.example.centinel.model.BudgetProgressUi
 import com.example.centinel.model.CategorySelectUi
 import com.example.centinel.model.Recurrence
 import com.example.centinel.model.RecurrenceSelectUi
-import com.example.centinel.model.entity.Budget
-import com.example.centinel.model.view.BudgetDetailsView
-import com.example.centinel.model.view.TransactionDetailsView
+import com.example.centinel.model.local.entity.Budget
+import com.example.centinel.model.local.view.BudgetDetailsView
+import com.example.centinel.model.local.view.TransactionDetailsView
 import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.BudgetRepository
 import com.example.centinel.repository.interfaces.CategoryRepository

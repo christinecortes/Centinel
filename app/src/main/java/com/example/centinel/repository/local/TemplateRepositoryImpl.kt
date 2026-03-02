@@ -1,7 +1,7 @@
 package com.example.centinel.repository.local
 
 import com.example.centinel.dao.TemplateDao
-import com.example.centinel.model.entity.Template
+import com.example.centinel.model.local.entity.Template
 import com.example.centinel.repository.interfaces.TemplateRepository
 import javax.inject.Inject
 

@@ -2,7 +2,7 @@ package com.example.centinel.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.centinel.model.entity.Transaction
+import com.example.centinel.model.local.entity.Transaction
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,8 +12,8 @@ import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import javax.inject.Inject
-import com.example.centinel.model.entity.Wallet
-import com.example.centinel.model.view.WalletDetailsView
+import com.example.centinel.model.local.entity.Wallet
+import com.example.centinel.model.local.view.WalletDetailsView
 import com.example.centinel.pages.formatMoney
 import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.TransactionRepository

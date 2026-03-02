@@ -1,14 +1,13 @@
-package com.example.centinel.model.entity
+package com.example.centinel.model.local.entity
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import java.math.BigDecimal
-import java.time.LocalDateTime
+import com.example.centinel.model.TransactionType
 
 @Entity(
-    tableName = "wallets",
+    tableName = "categories",
     foreignKeys = [
         ForeignKey(
             entity = UserAccount::class,
@@ -19,13 +18,13 @@ import java.time.LocalDateTime
     ],
     indices = [Index("userId")]
 )
-data class Wallet(
+data class Category(
     @PrimaryKey(autoGenerate = true)
-    val walletId: Long = 0,
+    val categoryId: Long = 0,
 
     val userId: String,
     val name: String,
-    val initialBalance: BigDecimal,
-    val currency: String,
-    val createdAt: LocalDateTime
+    val transactionType: TransactionType,
+    val icon: String?,
+    val isDefault: Boolean
 )

@@ -3,7 +3,7 @@ package com.example.centinel.dao
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
-import com.example.centinel.model.entity.Streak
+import com.example.centinel.model.local.entity.Streak
 
 @Dao
 interface StreakDao {

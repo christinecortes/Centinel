@@ -1,8 +1,8 @@
 package com.example.centinel.repository.local
 
 import com.example.centinel.dao.NotificationDao
-import com.example.centinel.model.entity.Notification
-import com.example.centinel.model.entity.NotificationType
+import com.example.centinel.model.local.entity.Notification
+import com.example.centinel.model.local.entity.NotificationType
 import com.example.centinel.repository.interfaces.NotificationRepository
 import javax.inject.Inject
 

@@ -3,19 +3,15 @@ package com.example.centinel.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.centinel.model.TrendPeriod
-import com.example.centinel.model.view.TransactionDetailsView
+import com.example.centinel.model.local.view.TransactionDetailsView
 import com.example.centinel.pages.BalancePoint
 import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.TransactionRepository
 import com.example.centinel.repository.interfaces.WalletRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.YearMonth
 import javax.inject.Inject
 
 data class HomeState(

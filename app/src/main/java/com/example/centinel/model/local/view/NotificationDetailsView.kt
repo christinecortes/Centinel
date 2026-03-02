@@ -1,4 +1,4 @@
-package com.example.centinel.model.view
+package com.example.centinel.model.local.view
 
 import androidx.room.DatabaseView
 import com.example.centinel.model.NotificationStatus

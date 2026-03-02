@@ -5,9 +5,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
-import com.example.centinel.model.entity.Notification
-import com.example.centinel.model.entity.NotificationType
-import com.example.centinel.model.view.NotificationDetailsView
+import com.example.centinel.model.local.entity.Notification
+import com.example.centinel.model.local.entity.NotificationType
+import com.example.centinel.model.local.view.NotificationDetailsView
 import kotlinx.coroutines.flow.Flow
 
 @Dao

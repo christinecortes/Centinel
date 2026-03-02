@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.centinel.model.CategorySelectUi
 import com.example.centinel.model.TransactionType
 import com.example.centinel.model.WalletSelectUi
-import com.example.centinel.model.entity.Transaction
-import com.example.centinel.model.view.TemplateDetailsView
-import com.example.centinel.model.view.TransactionDetailsView
+import com.example.centinel.model.local.entity.Transaction
+import com.example.centinel.model.local.view.TemplateDetailsView
+import com.example.centinel.model.local.view.TransactionDetailsView
 import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.CategoryRepository
 import com.example.centinel.repository.interfaces.TemplateRepository

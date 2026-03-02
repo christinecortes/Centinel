@@ -5,8 +5,8 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Upsert
-import com.example.centinel.model.entity.Transaction
-import com.example.centinel.model.view.TransactionDetailsView
+import com.example.centinel.model.local.entity.Transaction
+import com.example.centinel.model.local.view.TransactionDetailsView
 import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
 import java.time.LocalDate

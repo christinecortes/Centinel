@@ -1,13 +1,13 @@
-package com.example.centinel.model.entity
+package com.example.centinel.model.local.entity
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.example.centinel.model.TransactionType
+import com.example.centinel.model.Theme
 
 @Entity(
-    tableName = "categories",
+    tableName = "user_preferences",
     foreignKeys = [
         ForeignKey(
             entity = UserAccount::class,
@@ -16,15 +16,15 @@ import com.example.centinel.model.TransactionType
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("userId")]
+    indices = [Index(value = ["userId"], unique = true)]
 )
-data class Category(
+data class UserPreference(
     @PrimaryKey(autoGenerate = true)
-    val categoryId: Long = 0,
+    val preferenceId: Long = 0,
 
     val userId: String,
-    val name: String,
-    val transactionType: TransactionType,
-    val icon: String?,
-    val isDefault: Boolean
+    val theme: Theme,
+    val defaultWalletId: Long?,
+    val currency: String,
+    val nickname: String?
 )

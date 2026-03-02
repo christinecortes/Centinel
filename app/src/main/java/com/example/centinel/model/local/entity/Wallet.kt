@@ -1,12 +1,14 @@
-package com.example.centinel.model.entity
+package com.example.centinel.model.local.entity
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.math.BigDecimal
+import java.time.LocalDateTime
 
 @Entity(
-    tableName = "security_settings",
+    tableName = "wallets",
     foreignKeys = [
         ForeignKey(
             entity = UserAccount::class,
@@ -15,14 +17,15 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index(value = ["userId"], unique = true)]
+    indices = [Index("userId")]
 )
-data class SecuritySettings(
+data class Wallet(
     @PrimaryKey(autoGenerate = true)
-    val settingsId: Long = 0,
+    val walletId: Long = 0,
 
     val userId: String,
-    val pinEnabled: Boolean,
-    val pinCode: String?,       // nullable if pinEnabled = false
-    val biometricEnabled: Boolean
+    val name: String,
+    val initialBalance: BigDecimal,
+    val currency: String,
+    val createdAt: LocalDateTime
 )

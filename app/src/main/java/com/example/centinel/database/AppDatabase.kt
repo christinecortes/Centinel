@@ -7,8 +7,23 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.example.centinel.model.Converters
 import com.example.centinel.dao.*
-import com.example.centinel.model.entity.*
-import com.example.centinel.model.view.*
+import com.example.centinel.model.local.entity.Budget
+import com.example.centinel.model.local.entity.Category
+import com.example.centinel.model.local.entity.Notification
+import com.example.centinel.model.local.entity.NotificationType
+import com.example.centinel.model.local.entity.Reminder
+import com.example.centinel.model.local.entity.SecuritySettings
+import com.example.centinel.model.local.entity.Streak
+import com.example.centinel.model.local.entity.Template
+import com.example.centinel.model.local.entity.Transaction
+import com.example.centinel.model.local.entity.UserAccount
+import com.example.centinel.model.local.entity.UserPreference
+import com.example.centinel.model.local.entity.Wallet
+import com.example.centinel.model.local.view.BudgetDetailsView
+import com.example.centinel.model.local.view.NotificationDetailsView
+import com.example.centinel.model.local.view.TemplateDetailsView
+import com.example.centinel.model.local.view.TransactionDetailsView
+import com.example.centinel.model.local.view.WalletDetailsView
 
 @Database(
     entities = [

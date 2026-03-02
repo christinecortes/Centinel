@@ -10,7 +10,18 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import com.example.centinel.model.entity.*
+import com.example.centinel.model.local.entity.Budget
+import com.example.centinel.model.local.entity.Category
+import com.example.centinel.model.local.entity.Notification
+import com.example.centinel.model.local.entity.NotificationType
+import com.example.centinel.model.local.entity.Reminder
+import com.example.centinel.model.local.entity.SecuritySettings
+import com.example.centinel.model.local.entity.Streak
+import com.example.centinel.model.local.entity.Template
+import com.example.centinel.model.local.entity.Transaction
+import com.example.centinel.model.local.entity.UserAccount
+import com.example.centinel.model.local.entity.UserPreference
+import com.example.centinel.model.local.entity.Wallet
 
 object MockDataFactory {
     private const val USER_ID = "CentinelUser"

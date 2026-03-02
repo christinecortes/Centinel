@@ -1,11 +1,9 @@
 package com.example.centinel.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Query
 import androidx.room.Upsert
-import com.example.centinel.model.entity.Reminder
-import kotlinx.coroutines.flow.Flow
+import com.example.centinel.model.local.entity.Reminder
 
 @Dao
 interface ReminderDao {

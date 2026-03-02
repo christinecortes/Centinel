@@ -2,8 +2,8 @@ package com.example.centinel.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.centinel.model.entity.UserAccount
-import com.example.centinel.model.entity.UserPreference
+import com.example.centinel.model.Theme
+import com.example.centinel.model.local.entity.UserPreference
 import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -79,7 +79,7 @@ class UserViewModel @Inject constructor(
                 UserPreference(
                     userId = userId,
                     nickname = newName,
-                    theme = com.example.centinel.model.Theme.SYSTEM,
+                    theme = Theme.SYSTEM,
                     defaultWalletId = null,
                     currency = "PHP"
                 )

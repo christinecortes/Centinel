@@ -1,7 +1,6 @@
 package com.example.centinel.repository.interfaces
 
-import com.example.centinel.model.entity.Reminder
-import kotlinx.coroutines.flow.Flow
+import com.example.centinel.model.local.entity.Reminder
 
 interface ReminderRepository {
 

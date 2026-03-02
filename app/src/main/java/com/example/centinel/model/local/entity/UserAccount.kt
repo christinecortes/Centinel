@@ -1,4 +1,4 @@
-package com.example.centinel.model.entity
+package com.example.centinel.model.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

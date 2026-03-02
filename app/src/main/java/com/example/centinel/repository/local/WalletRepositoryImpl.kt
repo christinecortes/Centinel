@@ -1,8 +1,8 @@
 package com.example.centinel.repository.local
 
 import com.example.centinel.dao.WalletDao
-import com.example.centinel.model.entity.Wallet
-import com.example.centinel.model.view.WalletDetailsView
+import com.example.centinel.model.local.entity.Wallet
+import com.example.centinel.model.local.view.WalletDetailsView
 import com.example.centinel.repository.interfaces.WalletRepository
 import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal

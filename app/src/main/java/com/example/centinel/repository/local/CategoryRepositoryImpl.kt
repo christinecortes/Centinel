@@ -1,7 +1,7 @@
 package com.example.centinel.repository.local
 
 import com.example.centinel.dao.CategoryDao
-import com.example.centinel.model.entity.Category
+import com.example.centinel.model.local.entity.Category
 import com.example.centinel.repository.interfaces.CategoryRepository
 import javax.inject.Inject
 

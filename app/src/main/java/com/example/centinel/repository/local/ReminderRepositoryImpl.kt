@@ -1,7 +1,7 @@
 package com.example.centinel.repository.local
 
 import com.example.centinel.dao.ReminderDao
-import com.example.centinel.model.entity.Reminder
+import com.example.centinel.model.local.entity.Reminder
 import com.example.centinel.repository.interfaces.ReminderRepository
 import javax.inject.Inject
 

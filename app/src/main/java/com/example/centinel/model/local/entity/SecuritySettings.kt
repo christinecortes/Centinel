@@ -1,13 +1,12 @@
-package com.example.centinel.model.entity
+package com.example.centinel.model.local.entity
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.example.centinel.model.Theme
 
 @Entity(
-    tableName = "user_preferences",
+    tableName = "security_settings",
     foreignKeys = [
         ForeignKey(
             entity = UserAccount::class,
@@ -18,13 +17,12 @@ import com.example.centinel.model.Theme
     ],
     indices = [Index(value = ["userId"], unique = true)]
 )
-data class UserPreference(
+data class SecuritySettings(
     @PrimaryKey(autoGenerate = true)
-    val preferenceId: Long = 0,
+    val settingsId: Long = 0,
 
     val userId: String,
-    val theme: Theme,
-    val defaultWalletId: Long?,
-    val currency: String,
-    val nickname: String?
+    val pinEnabled: Boolean,
+    val pinCode: String?,       // nullable if pinEnabled = false
+    val biometricEnabled: Boolean
 )

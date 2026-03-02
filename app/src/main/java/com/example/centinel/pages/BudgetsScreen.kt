@@ -54,7 +54,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.max
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.centinel.model.view.BudgetDetailsView
+import com.example.centinel.model.local.view.BudgetDetailsView
 import com.example.centinel.ui.theme.GrayBarBg
 import com.example.centinel.ui.theme.PastelPurpleBar
 import com.example.centinel.util.CategoryIconMapper

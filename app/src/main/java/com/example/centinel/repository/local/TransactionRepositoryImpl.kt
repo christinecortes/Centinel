@@ -1,7 +1,7 @@
 package com.example.centinel.repository.local
 
 import com.example.centinel.dao.TransactionDao
-import com.example.centinel.model.entity.Transaction
+import com.example.centinel.model.local.entity.Transaction
 import com.example.centinel.repository.interfaces.TransactionRepository
 import java.time.LocalDate
 import javax.inject.Inject

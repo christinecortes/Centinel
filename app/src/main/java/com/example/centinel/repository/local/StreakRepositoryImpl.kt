@@ -1,7 +1,7 @@
 package com.example.centinel.repository.local
 
 import com.example.centinel.dao.StreakDao
-import com.example.centinel.model.entity.Streak
+import com.example.centinel.model.local.entity.Streak
 import com.example.centinel.repository.interfaces.StreakRepository
 import javax.inject.Inject
 
