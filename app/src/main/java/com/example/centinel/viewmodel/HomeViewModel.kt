@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.centinel.data.TrendPeriod
 import com.example.centinel.data.local.view.TransactionDetailsView
 import com.example.centinel.ui.pages.BalancePoint
-import com.example.centinel.repository.interfaces.AuthRepository
-import com.example.centinel.repository.interfaces.TransactionRepository
-import com.example.centinel.repository.interfaces.WalletRepository
+import com.example.centinel.data.repository.interfaces.AuthRepository
+import com.example.centinel.data.repository.interfaces.TransactionRepository
+import com.example.centinel.data.repository.interfaces.WalletRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch

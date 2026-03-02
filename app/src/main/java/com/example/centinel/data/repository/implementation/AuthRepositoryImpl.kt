@@ -1,6 +1,6 @@
-package com.example.centinel.repository.implementation
+package com.example.centinel.data.repository.implementation
 
-import com.example.centinel.repository.interfaces.AuthRepository
+import com.example.centinel.data.repository.interfaces.AuthRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.tasks.await

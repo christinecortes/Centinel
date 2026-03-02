@@ -2,8 +2,8 @@ package com.example.centinel.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.centinel.repository.interfaces.AuthRepository
-import com.example.centinel.repository.interfaces.UserRepository
+import com.example.centinel.data.repository.interfaces.AuthRepository
+import com.example.centinel.data.repository.interfaces.UserRepository
 import com.example.centinel.util.DefaultDataSeeder
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException

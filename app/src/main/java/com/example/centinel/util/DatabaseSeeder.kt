@@ -1,9 +1,17 @@
 package com.example.centinel.util
 
+import com.example.centinel.data.repository.interfaces.BudgetRepository
+import com.example.centinel.data.repository.interfaces.CategoryRepository
+import com.example.centinel.data.repository.interfaces.NotificationRepository
+import com.example.centinel.data.repository.interfaces.ReminderRepository
+import com.example.centinel.data.repository.interfaces.StreakRepository
+import com.example.centinel.data.repository.interfaces.TemplateRepository
+import com.example.centinel.data.repository.interfaces.TransactionRepository
+import com.example.centinel.data.repository.interfaces.UserRepository
+import com.example.centinel.data.repository.interfaces.WalletRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import com.example.centinel.repository.interfaces.*
 
 object DatabaseSeeder {
 

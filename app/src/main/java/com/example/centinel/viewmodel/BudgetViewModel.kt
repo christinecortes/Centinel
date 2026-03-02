@@ -10,10 +10,10 @@ import com.example.centinel.ui.model.RecurrenceSelectUi
 import com.example.centinel.data.local.entity.Budget
 import com.example.centinel.data.local.view.BudgetDetailsView
 import com.example.centinel.data.local.view.TransactionDetailsView
-import com.example.centinel.repository.interfaces.AuthRepository
-import com.example.centinel.repository.interfaces.BudgetRepository
-import com.example.centinel.repository.interfaces.CategoryRepository
-import com.example.centinel.repository.interfaces.TransactionRepository
+import com.example.centinel.data.repository.interfaces.AuthRepository
+import com.example.centinel.data.repository.interfaces.BudgetRepository
+import com.example.centinel.data.repository.interfaces.CategoryRepository
+import com.example.centinel.data.repository.interfaces.TransactionRepository
 import com.example.centinel.util.CategoryIconMapper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers

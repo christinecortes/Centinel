@@ -1,4 +1,4 @@
-package com.example.centinel.repository.interfaces
+package com.example.centinel.data.repository.interfaces
 
 interface AuthRepository {
 

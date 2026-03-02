@@ -8,11 +8,11 @@ import com.example.centinel.ui.model.WalletSelectUi
 import com.example.centinel.data.local.entity.Transaction
 import com.example.centinel.data.local.view.TemplateDetailsView
 import com.example.centinel.data.local.view.TransactionDetailsView
-import com.example.centinel.repository.interfaces.AuthRepository
-import com.example.centinel.repository.interfaces.CategoryRepository
-import com.example.centinel.repository.interfaces.TemplateRepository
-import com.example.centinel.repository.interfaces.TransactionRepository
-import com.example.centinel.repository.interfaces.WalletRepository
+import com.example.centinel.data.repository.interfaces.AuthRepository
+import com.example.centinel.data.repository.interfaces.CategoryRepository
+import com.example.centinel.data.repository.interfaces.TemplateRepository
+import com.example.centinel.data.repository.interfaces.TransactionRepository
+import com.example.centinel.data.repository.interfaces.WalletRepository
 import com.example.centinel.util.CategoryIconMapper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi

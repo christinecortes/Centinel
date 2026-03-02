@@ -1,7 +1,7 @@
 package com.example.centinel.di
 
-import com.example.centinel.repository.interfaces.AuthRepository
-import com.example.centinel.repository.implementation.AuthRepositoryImpl
+import com.example.centinel.data.repository.interfaces.AuthRepository
+import com.example.centinel.data.repository.implementation.AuthRepositoryImpl
 import com.google.firebase.auth.FirebaseAuth
 import dagger.Module
 import dagger.Provides

@@ -1,4 +1,4 @@
-package com.example.centinel.repository.implementation
+package com.example.centinel.data.repository.implementation
 
 import com.example.centinel.data.local.dao.SecuritySettingsDao
 import com.example.centinel.data.local.dao.UserAccountDao
@@ -6,7 +6,7 @@ import com.example.centinel.data.local.dao.UserPreferenceDao
 import com.example.centinel.data.local.entity.SecuritySettings
 import com.example.centinel.data.local.entity.UserAccount
 import com.example.centinel.data.local.entity.UserPreference
-import com.example.centinel.repository.interfaces.UserRepository
+import com.example.centinel.data.repository.interfaces.UserRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 

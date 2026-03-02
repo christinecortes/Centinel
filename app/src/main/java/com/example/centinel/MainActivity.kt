@@ -30,7 +30,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.centinel.ui.components.NavigationItem
 import com.example.centinel.data.WalletEditOrigin
-import com.example.centinel.repository.interfaces.*
+import com.example.centinel.data.repository.interfaces.BudgetRepository
+import com.example.centinel.data.repository.interfaces.CategoryRepository
+import com.example.centinel.data.repository.interfaces.NotificationRepository
+import com.example.centinel.data.repository.interfaces.ReminderRepository
+import com.example.centinel.data.repository.interfaces.StreakRepository
+import com.example.centinel.data.repository.interfaces.TemplateRepository
+import com.example.centinel.data.repository.interfaces.TransactionRepository
+import com.example.centinel.data.repository.interfaces.UserRepository
+import com.example.centinel.data.repository.interfaces.WalletRepository
 import com.example.centinel.ui.pages.BudgetTransactionsScreen
 import com.example.centinel.ui.pages.BudgetsScreen
 import com.example.centinel.ui.pages.CategoriesScreen

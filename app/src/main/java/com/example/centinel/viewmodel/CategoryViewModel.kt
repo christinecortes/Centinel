@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.centinel.data.TransactionType
 import com.example.centinel.data.local.entity.Category
-import com.example.centinel.repository.interfaces.AuthRepository
-import com.example.centinel.repository.interfaces.CategoryRepository
+import com.example.centinel.data.repository.interfaces.AuthRepository
+import com.example.centinel.data.repository.interfaces.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow

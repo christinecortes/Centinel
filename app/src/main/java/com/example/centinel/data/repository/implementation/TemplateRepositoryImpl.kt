@@ -1,8 +1,8 @@
-package com.example.centinel.repository.implementation
+package com.example.centinel.data.repository.implementation
 
 import com.example.centinel.data.local.dao.TemplateDao
 import com.example.centinel.data.local.entity.Template
-import com.example.centinel.repository.interfaces.TemplateRepository
+import com.example.centinel.data.repository.interfaces.TemplateRepository
 import javax.inject.Inject
 
 class TemplateRepositoryImpl @Inject constructor(
