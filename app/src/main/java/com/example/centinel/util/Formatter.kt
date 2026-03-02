@@ -2,7 +2,7 @@ package com.example.centinel.util
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import com.example.centinel.model.TransactionType
+import com.example.centinel.data.TransactionType
 import com.example.centinel.ui.theme.GreenIncome
 import com.example.centinel.ui.theme.RedExpense
 import com.example.centinel.ui.theme.YellowTransfer

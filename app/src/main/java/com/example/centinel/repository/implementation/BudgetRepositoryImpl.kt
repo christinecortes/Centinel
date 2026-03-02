@@ -1,7 +1,7 @@
-package com.example.centinel.repository.local
+package com.example.centinel.repository.implementation
 
-import com.example.centinel.dao.BudgetDao
-import com.example.centinel.model.local.entity.Budget
+import com.example.centinel.data.local.dao.BudgetDao
+import com.example.centinel.data.local.entity.Budget
 import com.example.centinel.repository.interfaces.BudgetRepository
 import javax.inject.Inject
 

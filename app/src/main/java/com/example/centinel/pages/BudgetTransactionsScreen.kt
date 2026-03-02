@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.centinel.model.local.view.TransactionDetailsView
+import com.example.centinel.data.local.view.TransactionDetailsView
 import com.example.centinel.util.Formatter
 import com.example.centinel.viewmodel.BudgetViewModel
 

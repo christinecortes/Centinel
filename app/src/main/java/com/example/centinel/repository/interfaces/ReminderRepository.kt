@@ -1,6 +1,6 @@
 package com.example.centinel.repository.interfaces
 
-import com.example.centinel.model.local.entity.Reminder
+import com.example.centinel.data.local.entity.Reminder
 
 interface ReminderRepository {
 

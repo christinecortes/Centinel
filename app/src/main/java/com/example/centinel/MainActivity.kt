@@ -29,11 +29,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.centinel.components.NavigationItem
-import com.example.centinel.model.WalletEditOrigin
+import com.example.centinel.data.WalletEditOrigin
 import com.example.centinel.pages.*
 import com.example.centinel.repository.interfaces.*
 import com.example.centinel.ui.theme.*
-import com.example.centinel.util.DatabaseSeeder
 import com.example.centinel.viewmodel.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject

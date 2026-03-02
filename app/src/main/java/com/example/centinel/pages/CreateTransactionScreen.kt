@@ -37,7 +37,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.example.centinel.model.TransactionType
+import com.example.centinel.data.TransactionType
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -74,8 +74,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.centinel.model.CategorySelectUi
-import com.example.centinel.model.DropdownOption
+import com.example.centinel.data.CategorySelectUi
+import com.example.centinel.data.DropdownOption
 import com.example.centinel.ui.theme.Blue
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.viewmodel.TransactionViewModel

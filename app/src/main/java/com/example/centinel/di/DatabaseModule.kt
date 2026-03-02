@@ -1,7 +1,7 @@
 package com.example.centinel.di
 
 import android.content.Context
-import com.example.centinel.database.AppDatabase
+import com.example.centinel.data.local.database.AppDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

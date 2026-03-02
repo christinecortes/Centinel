@@ -1,27 +1,27 @@
 package com.example.centinel.util
 
-import com.example.centinel.model.NotificationStatus
-import com.example.centinel.model.Recurrence
-import com.example.centinel.model.Status
-import com.example.centinel.model.Theme
-import com.example.centinel.model.TransactionType
+import com.example.centinel.data.NotificationStatus
+import com.example.centinel.data.Recurrence
+import com.example.centinel.data.Status
+import com.example.centinel.data.Theme
+import com.example.centinel.data.TransactionType
 import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import com.example.centinel.model.local.entity.Budget
-import com.example.centinel.model.local.entity.Category
-import com.example.centinel.model.local.entity.Notification
-import com.example.centinel.model.local.entity.NotificationType
-import com.example.centinel.model.local.entity.Reminder
-import com.example.centinel.model.local.entity.SecuritySettings
-import com.example.centinel.model.local.entity.Streak
-import com.example.centinel.model.local.entity.Template
-import com.example.centinel.model.local.entity.Transaction
-import com.example.centinel.model.local.entity.UserAccount
-import com.example.centinel.model.local.entity.UserPreference
-import com.example.centinel.model.local.entity.Wallet
+import com.example.centinel.data.local.entity.Budget
+import com.example.centinel.data.local.entity.Category
+import com.example.centinel.data.local.entity.Notification
+import com.example.centinel.data.local.entity.NotificationType
+import com.example.centinel.data.local.entity.Reminder
+import com.example.centinel.data.local.entity.SecuritySettings
+import com.example.centinel.data.local.entity.Streak
+import com.example.centinel.data.local.entity.Template
+import com.example.centinel.data.local.entity.Transaction
+import com.example.centinel.data.local.entity.UserAccount
+import com.example.centinel.data.local.entity.UserPreference
+import com.example.centinel.data.local.entity.Wallet
 
 object MockDataFactory {
     private const val USER_ID = "CentinelUser"

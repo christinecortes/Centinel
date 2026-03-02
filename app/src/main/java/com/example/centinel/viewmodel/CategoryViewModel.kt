@@ -2,8 +2,8 @@ package com.example.centinel.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.centinel.model.TransactionType
-import com.example.centinel.model.local.entity.Category
+import com.example.centinel.data.TransactionType
+import com.example.centinel.data.local.entity.Category
 import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.CategoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel

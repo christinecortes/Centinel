@@ -1,6 +1,6 @@
 package com.example.centinel.repository.interfaces
 
-import com.example.centinel.model.local.entity.Streak
+import com.example.centinel.data.local.entity.Streak
 
 interface StreakRepository {
 

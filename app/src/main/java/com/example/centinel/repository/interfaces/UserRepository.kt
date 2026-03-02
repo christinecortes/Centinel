@@ -1,8 +1,8 @@
 package com.example.centinel.repository.interfaces
 
-import com.example.centinel.model.local.entity.SecuritySettings
-import com.example.centinel.model.local.entity.UserAccount
-import com.example.centinel.model.local.entity.UserPreference
+import com.example.centinel.data.local.entity.SecuritySettings
+import com.example.centinel.data.local.entity.UserAccount
+import com.example.centinel.data.local.entity.UserPreference
 import kotlinx.coroutines.flow.Flow
 
 interface UserRepository {

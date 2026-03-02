@@ -1,6 +1,6 @@
 package com.example.centinel.pages
 
-import com.example.centinel.model.WalletEditOrigin
+import com.example.centinel.data.WalletEditOrigin
 import kotlinx.serialization.Serializable
 
 @Serializable

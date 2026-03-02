@@ -1,7 +1,7 @@
 package com.example.centinel.repository.interfaces
 
-import com.example.centinel.model.local.entity.Budget
-import com.example.centinel.model.local.view.BudgetDetailsView
+import com.example.centinel.data.local.entity.Budget
+import com.example.centinel.data.local.view.BudgetDetailsView
 import kotlinx.coroutines.flow.Flow
 
 interface BudgetRepository {

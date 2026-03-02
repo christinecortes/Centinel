@@ -37,8 +37,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.centinel.model.TransactionType
-import com.example.centinel.model.local.entity.Category
+import com.example.centinel.data.TransactionType
+import com.example.centinel.data.local.entity.Category
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.util.CategoryIconMapper
 import com.example.centinel.viewmodel.CategoryViewModel

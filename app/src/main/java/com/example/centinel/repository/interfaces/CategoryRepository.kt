@@ -1,6 +1,6 @@
 package com.example.centinel.repository.interfaces
 
-import com.example.centinel.model.local.entity.Category
+import com.example.centinel.data.local.entity.Category
 import kotlinx.coroutines.flow.Flow
 
 interface CategoryRepository {

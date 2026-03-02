@@ -46,9 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.centinel.model.CategoryIcon
-import com.example.centinel.model.TransactionType
-import com.example.centinel.model.categoryIcons
+import com.example.centinel.data.CategoryIcon
+import com.example.centinel.data.TransactionType
+import com.example.centinel.data.categoryIcons
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.util.CategoryIconMapper
 import com.example.centinel.viewmodel.CategoryViewModel

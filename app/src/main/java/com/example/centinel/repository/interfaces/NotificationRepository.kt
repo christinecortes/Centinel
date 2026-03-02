@@ -1,8 +1,8 @@
 package com.example.centinel.repository.interfaces
 
-import com.example.centinel.model.local.entity.Notification
-import com.example.centinel.model.local.entity.NotificationType
-import com.example.centinel.model.local.view.NotificationDetailsView
+import com.example.centinel.data.local.entity.Notification
+import com.example.centinel.data.local.entity.NotificationType
+import com.example.centinel.data.local.view.NotificationDetailsView
 import kotlinx.coroutines.flow.Flow
 
 interface NotificationRepository {

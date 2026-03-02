@@ -1,4 +1,4 @@
-package com.example.centinel.repository.remote
+package com.example.centinel.repository.implementation
 
 import com.example.centinel.repository.interfaces.AuthRepository
 import com.google.firebase.auth.FirebaseAuth

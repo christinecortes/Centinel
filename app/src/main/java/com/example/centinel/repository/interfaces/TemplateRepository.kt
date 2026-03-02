@@ -1,7 +1,7 @@
 package com.example.centinel.repository.interfaces
 
-import com.example.centinel.model.local.entity.Template
-import com.example.centinel.model.local.view.TemplateDetailsView
+import com.example.centinel.data.local.entity.Template
+import com.example.centinel.data.local.view.TemplateDetailsView
 import kotlinx.coroutines.flow.Flow
 
 interface TemplateRepository {

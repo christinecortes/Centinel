@@ -1,7 +1,7 @@
 package com.example.centinel.repository.interfaces
 
-import com.example.centinel.model.local.entity.Transaction
-import com.example.centinel.model.local.view.TransactionDetailsView
+import com.example.centinel.data.local.entity.Transaction
+import com.example.centinel.data.local.view.TransactionDetailsView
 import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
 import java.time.LocalDate

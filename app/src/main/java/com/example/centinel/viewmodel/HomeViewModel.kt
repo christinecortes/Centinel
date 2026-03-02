@@ -2,8 +2,8 @@ package com.example.centinel.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.centinel.model.TrendPeriod
-import com.example.centinel.model.local.view.TransactionDetailsView
+import com.example.centinel.data.TrendPeriod
+import com.example.centinel.data.local.view.TransactionDetailsView
 import com.example.centinel.pages.BalancePoint
 import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.TransactionRepository
