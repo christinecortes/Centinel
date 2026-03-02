@@ -1,11 +1,9 @@
-package com.example.centinel.pages
+package com.example.centinel.ui.pages
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import com.example.centinel.data.TransactionType
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -40,29 +37,27 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.centinel.data.local.view.TemplateDetailsView
-import com.example.centinel.ui.theme.Blue
-import com.example.centinel.ui.theme.GreenIncomeAmount
+import com.example.centinel.data.local.view.WalletDetailsView
+import com.example.centinel.ui.theme.BlueWallet
 import com.example.centinel.ui.theme.PlusJakartaSans
-import com.example.centinel.ui.theme.RedExpenseAmount
-import com.example.centinel.ui.theme.YellowTransferAmount
-import com.example.centinel.util.Formatter
-import com.example.centinel.viewmodel.TemplateViewModel
+import com.example.centinel.viewmodel.WalletViewModel
 import java.math.BigDecimal
+import java.text.DecimalFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TemplatesScreen(
+fun WalletsScreen(
     onBack: () -> Unit,
-    onCreateTemplate: () -> Unit,
-    onOpenTemplate: (Long) -> Unit,
-    viewModel: TemplateViewModel = hiltViewModel()
+    onCreateWallet: () -> Unit,
+    onOpenWallet: (Long) -> Unit,
+    viewModel: WalletViewModel = hiltViewModel()
 ) {
     val chromeColor = MaterialTheme.colorScheme.surfaceContainer
-
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    var templateToDelete by remember { mutableStateOf<TemplateDetailsView?>(null) }
+    val wallets = state.wallets
+
+    var walletToDelete by remember { mutableStateOf<WalletDetailsView?>(null) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -71,9 +66,8 @@ fun TemplatesScreen(
             TopAppBar(
                 title = { Text("", style = MaterialTheme.typography.headlineLarge) },
                 navigationIcon = {
-                    SafeBackButton(
-                        onBack = onBack
-                    )
+                    SafeBackButton(onBack = onBack)
+
                     SearchWithExternalFilter(
                         query = state.searchQuery,
                         onQueryChange = { viewModel.updateSearchQuery(it) },
@@ -107,35 +101,26 @@ fun TemplatesScreen(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-
                     item {
                         Spacer(Modifier.height(24.dp))
-                        SectionTitle("All Templates")
+                        SectionTitle("All Wallets")
                     }
 
                     items(
-                        items = state.templates,
-                        key = { it.templateId }
-                    ) { template ->
+                        items = wallets,
+                        key = { it.walletId }
+                    ) { wallet ->
 
                         SwipeToDeleteCard(
                             onRequestDelete = {
-                                templateToDelete = template
+                                walletToDelete = wallet
                             }
                         ) {
-                            TemplateCard(
-                                accent = Formatter.accent(template.transactionType),
-                                name = template.templateName,
-                                wallet = template.walletName,
-                                category = when (template.transactionType) {
-                                    TransactionType.TRANSFER -> "Transfer"
-                                    else -> template.categoryName ?: "Uncategorized"
-                                },
-
-                                amount = template.amount,
-                                type = template.transactionType,
+                            WalletCard(
+                                name = wallet.name,
+                                balance = formatMoney(wallet.balance),
                                 onClick = {
-                                    onOpenTemplate(template.templateId)
+                                    onOpenWallet(wallet.walletId)
                                 }
                             )
                         }
@@ -143,23 +128,23 @@ fun TemplatesScreen(
 
                     item {
                         CreateBoxCTA(
-                            label = "Create Template",
-                            onClick = onCreateTemplate
+                            label = "Create Wallet",
+                            onClick = onCreateWallet
                         )
                         Spacer(Modifier.height(72.dp))
                     }
                 }
 
-                templateToDelete?.let { template ->
+                walletToDelete?.let { wallet ->
                     SimpleConfirmDeleteDialog(
-                        title = "Do you want to delete this template?",
-                        message = "This action cannot be undone. Deleting this template will not affect past transactions.",
+                        title = "Do you want to delete this wallet?",
+                        message = "Transactions and templates associated with this wallet will also be removed. This action cannot be undone.",
                         onConfirm = {
-                            viewModel.deleteTemplate(template.templateId)
-                            templateToDelete = null
+                            viewModel.deleteWallet(wallet.walletId)
+                            walletToDelete = null
                         },
                         onDismiss = {
-                            templateToDelete = null
+                            walletToDelete = null
                         }
                     )
                 }
@@ -168,34 +153,29 @@ fun TemplatesScreen(
     }
 }
 
+fun formatMoney(amount: BigDecimal?): String {
+    val safeAmount = amount ?: BigDecimal.ZERO
+    val formatter = DecimalFormat("#,##0.00")
+    return formatter.format(safeAmount)
+}
+
 @Composable
-fun TemplateCard(
-    accent: Color,
+fun WalletCard(
     name: String,
-    wallet: String,
-    category: String,
-    amount: BigDecimal,
-    type: TransactionType,
+    balance: String,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    corner: Dp = 14.dp
+    cardHeight: Dp = 64.dp
 ) {
     val outline = Color.DarkGray
-
-    val amountColor = when (type) {
-        TransactionType.INCOME -> GreenIncomeAmount
-        TransactionType.EXPENSE -> RedExpenseAmount
-        TransactionType.TRANSFER -> YellowTransferAmount
-    }
-
-    val amountText = when (type) {
-        TransactionType.INCOME -> "+ ₱${formatMoney(amount)}"
-        TransactionType.EXPENSE -> "- ₱${formatMoney(amount)}"
-        TransactionType.TRANSFER -> "₱${formatMoney(amount)}"
-    }
+    val accentBlue = BlueWallet
+    val corner = 14.dp
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(corner),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
         border = BorderStroke(1.dp, outline),
         color = MaterialTheme.colorScheme.surface,
         onClick = onClick
@@ -203,7 +183,7 @@ fun TemplateCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(IntrinsicSize.Min),
+                .height(cardHeight),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -212,56 +192,36 @@ fun TemplateCard(
                     .width(12.dp)
                     .clip(
                         RoundedCornerShape(
-                            topStart = corner,
-                            bottomStart = corner
+                            topStart = corner, bottomStart = corner,
+                            topEnd = 0.dp, bottomEnd = 0.dp
                         )
                     )
-                    .background(accent)
+                    .background(accentBlue)
             )
 
             Spacer(Modifier.width(10.dp))
 
-            Column(
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontFamily = PlusJakartaSans,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(vertical = 12.dp)
-            ) {
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = PlusJakartaSans,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                Text(
-                    text = wallet,
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontFamily = PlusJakartaSans,
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = Blue
-                )
-
-                Text(
-                    text = category,
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontFamily = PlusJakartaSans
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+                    .padding(vertical = 16.dp)
+                    .padding(end = 12.dp)
+            )
 
             Text(
-                text = amountText,
+                text = "₱$balance",
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontFamily = PlusJakartaSans,
                     fontWeight = FontWeight.Bold
                 ),
-                color = amountColor,
-                modifier = Modifier.padding(end = 12.dp)
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(end = 12.dp, top = 12.dp, bottom = 12.dp)
             )
         }
     }

@@ -14,7 +14,7 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 import com.example.centinel.data.local.entity.Wallet
 import com.example.centinel.data.local.view.WalletDetailsView
-import com.example.centinel.pages.formatMoney
+import com.example.centinel.ui.pages.formatMoney
 import com.example.centinel.repository.interfaces.AuthRepository
 import com.example.centinel.repository.interfaces.TransactionRepository
 import com.example.centinel.repository.interfaces.WalletRepository

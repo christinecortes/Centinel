@@ -1,4 +1,4 @@
-package com.example.centinel.pages
+package com.example.centinel.ui.pages
 
 import com.example.centinel.data.WalletEditOrigin
 import kotlinx.serialization.Serializable

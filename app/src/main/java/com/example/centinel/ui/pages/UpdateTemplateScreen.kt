@@ -1,4 +1,4 @@
-package com.example.centinel.pages
+package com.example.centinel.ui.pages
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

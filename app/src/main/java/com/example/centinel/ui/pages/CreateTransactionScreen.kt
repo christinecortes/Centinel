@@ -1,4 +1,4 @@
-package com.example.centinel.pages
+package com.example.centinel.ui.pages
 
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke

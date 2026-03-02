@@ -1,4 +1,4 @@
-package com.example.centinel.pages
+package com.example.centinel.ui.pages
 
 import android.annotation.SuppressLint
 import android.graphics.Paint
@@ -78,6 +78,7 @@ import com.example.centinel.util.Formatter
 import com.example.centinel.viewmodel.HomeViewModel
 import com.example.centinel.viewmodel.UserViewModel
 import com.example.centinel.viewmodel.WalletViewModel
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -809,7 +810,7 @@ fun PeriodChip(
 
 @SuppressLint("DefaultLocale")
 fun formatMoney(value: Float, currency: String): String {
-    val abs = kotlin.math.abs(value)
+    val abs = abs(value)
     val suffix = when {
         abs >= 1_000_000f -> String.format("%.1fM", value / 1_000_000f)
         abs >= 1_000f     -> String.format("%.1fK", value / 1_000f)

@@ -1,4 +1,4 @@
-package com.example.centinel.pages
+package com.example.centinel.ui.pages
 
 import android.widget.Toast
 import androidx.compose.foundation.Image

@@ -1,7 +1,7 @@
-package com.example.centinel.components
+package com.example.centinel.ui.components
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.example.centinel.pages.Screen
+import com.example.centinel.ui.pages.Screen
 
 data class NavigationItem(
     val title: String,

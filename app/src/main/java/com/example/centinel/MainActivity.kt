@@ -28,10 +28,32 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.example.centinel.components.NavigationItem
+import com.example.centinel.ui.components.NavigationItem
 import com.example.centinel.data.WalletEditOrigin
-import com.example.centinel.pages.*
 import com.example.centinel.repository.interfaces.*
+import com.example.centinel.ui.pages.BudgetTransactionsScreen
+import com.example.centinel.ui.pages.BudgetsScreen
+import com.example.centinel.ui.pages.CategoriesScreen
+import com.example.centinel.ui.pages.CreateBudgetScreen
+import com.example.centinel.ui.pages.CreateCategoryScreen
+import com.example.centinel.ui.pages.CreateTemplateScreen
+import com.example.centinel.ui.pages.CreateTransactionScreen
+import com.example.centinel.ui.pages.CreateWalletScreen
+import com.example.centinel.ui.pages.ForgotPasswordScreen
+import com.example.centinel.ui.pages.HomeScreen
+import com.example.centinel.ui.pages.Screen
+import com.example.centinel.ui.pages.SettingsScreen
+import com.example.centinel.ui.pages.SignInScreen
+import com.example.centinel.ui.pages.SignUpScreen
+import com.example.centinel.ui.pages.TemplatesScreen
+import com.example.centinel.ui.pages.TransactionsScreen
+import com.example.centinel.ui.pages.UpdateBudgetScreen
+import com.example.centinel.ui.pages.UpdateCategoryScreen
+import com.example.centinel.ui.pages.UpdateTemplateScreen
+import com.example.centinel.ui.pages.UpdateTransactionScreen
+import com.example.centinel.ui.pages.UpdateWalletScreen
+import com.example.centinel.ui.pages.WalletTransactionsScreen
+import com.example.centinel.ui.pages.WalletsScreen
 import com.example.centinel.ui.theme.*
 import com.example.centinel.viewmodel.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -448,7 +470,7 @@ fun MainScaffold(rootNavController: NavHostController) {
                             popUpTo(Graph.MAIN) { inclusive = true }
                             launchSingleTop = true
                         }
-                       // rootNavController.navigate(Screen.SignIn)
+                        // rootNavController.navigate(Screen.SignIn)
                     },
                     onManageCategories = {
                         rootNavController.navigate(Screen.Categories)
