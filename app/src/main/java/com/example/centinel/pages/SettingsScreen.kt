@@ -74,6 +74,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.centinel.ui.theme.GreenToggle
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedDelete
+import com.example.centinel.viewmodel.AuthEvent
 import com.example.centinel.viewmodel.AuthViewModel
 import com.example.centinel.viewmodel.UserViewModel
 import java.time.DayOfWeek
@@ -95,13 +96,14 @@ fun SettingsScreen(
 
     val context = LocalContext.current
 
-    LaunchedEffect(authState.isSuccess) {
-        if (authState.isSuccess) {
-            authState.successMessage?.let {
-                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+    LaunchedEffect(Unit) {
+        authViewModel.event.collect { event ->
+            when (event) {
+                is AuthEvent.ShowToastAndNavigate -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    onSignOut()
+                }
             }
-            authViewModel.clearSuccessFlag()
-            onSignOut()
         }
     }
 
