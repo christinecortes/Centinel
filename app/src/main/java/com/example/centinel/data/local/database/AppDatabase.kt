@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.example.centinel.data.Converters
+import com.example.centinel.data.local.converter.Converters
 import com.example.centinel.data.local.dao.BudgetDao
 import com.example.centinel.data.local.dao.CategoryDao
 import com.example.centinel.data.local.dao.NotificationDao

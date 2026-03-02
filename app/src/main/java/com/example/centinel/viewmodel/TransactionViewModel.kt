@@ -2,9 +2,9 @@ package com.example.centinel.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.centinel.data.CategorySelectUi
+import com.example.centinel.ui.model.CategorySelectUi
 import com.example.centinel.data.TransactionType
-import com.example.centinel.data.WalletSelectUi
+import com.example.centinel.ui.model.WalletSelectUi
 import com.example.centinel.data.local.entity.Transaction
 import com.example.centinel.data.local.view.TemplateDetailsView
 import com.example.centinel.data.local.view.TransactionDetailsView

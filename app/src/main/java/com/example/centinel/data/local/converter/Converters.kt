@@ -1,6 +1,11 @@
-package com.example.centinel.data
+package com.example.centinel.data.local.converter
 
 import androidx.room.TypeConverter
+import com.example.centinel.data.NotificationStatus
+import com.example.centinel.data.Recurrence
+import com.example.centinel.data.Status
+import com.example.centinel.data.Theme
+import com.example.centinel.data.TransactionType
 import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.LocalDate

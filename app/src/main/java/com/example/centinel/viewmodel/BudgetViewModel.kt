@@ -3,10 +3,10 @@ package com.example.centinel.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.centinel.data.BudgetProgressUi
-import com.example.centinel.data.CategorySelectUi
+import com.example.centinel.ui.model.BudgetProgressUi
+import com.example.centinel.ui.model.CategorySelectUi
 import com.example.centinel.data.Recurrence
-import com.example.centinel.data.RecurrenceSelectUi
+import com.example.centinel.ui.model.RecurrenceSelectUi
 import com.example.centinel.data.local.entity.Budget
 import com.example.centinel.data.local.view.BudgetDetailsView
 import com.example.centinel.data.local.view.TransactionDetailsView
