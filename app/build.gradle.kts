@@ -108,4 +108,7 @@ dependencies {
     // Google sign-in
     implementation("com.google.android.gms:play-services-auth:21.2.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.0")
+
+    // Firebase Firestore
+    implementation("com.google.firebase:firebase-firestore:26.1.1")
 }
