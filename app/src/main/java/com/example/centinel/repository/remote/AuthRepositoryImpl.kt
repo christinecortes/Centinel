@@ -46,6 +46,10 @@ class AuthRepositoryImpl @Inject constructor(
         return firebaseAuth.currentUser?.uid
     }
 
+    override fun getCurrentUserEmail(): String? {
+        return firebaseAuth.currentUser?.email
+    }
+
     override suspend fun signInWithGoogle(idToken: String): Boolean {
         val credential = GoogleAuthProvider.getCredential(idToken, null)
         val result = firebaseAuth

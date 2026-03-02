@@ -16,5 +16,7 @@ interface AuthRepository {
 
     fun getCurrentUserId(): String?
 
+    fun getCurrentUserEmail(): String?
+
     suspend fun signInWithGoogle(idToken: String): Boolean
 }

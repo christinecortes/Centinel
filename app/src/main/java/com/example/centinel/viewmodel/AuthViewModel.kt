@@ -10,8 +10,10 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -35,12 +37,19 @@ data class AuthState(
     val successMessage: String? = null
 )
 
+sealed class AuthEvent {
+    data class ShowToastAndNavigate(val message: String) : AuthEvent()
+}
+
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
     private val defaultDataSeeder: DefaultDataSeeder
 ) : ViewModel() {
+
+    private val _event = MutableSharedFlow<AuthEvent>()
+    val event = _event.asSharedFlow()
 
     private val _state = MutableStateFlow(AuthState())
     val state: StateFlow<AuthState> = _state.asStateFlow()
@@ -281,13 +290,12 @@ class AuthViewModel @Inject constructor(
 
             delay(500)
 
-            _state.update {
-                it.copy(
-                    isSigningOut = false,
-                    successMessage = "You have successfully signed out!",
-                    isSuccess = true
+            _state.update { it.copy(isSigningOut = false) }
+            _event.emit(
+                AuthEvent.ShowToastAndNavigate(
+                    "You have successfully signed out!"
                 )
-            }
+            )
         }
     }
 
@@ -308,13 +316,12 @@ class AuthViewModel @Inject constructor(
                 // Delete Firebase account
                 authRepository.deleteAccount()
 
-                _state.update {
-                    it.copy(
-                        isDeleting = false,
-                        successMessage = "Account successfully deleted.",
-                        isSuccess = true
+                _state.update { it.copy(isDeleting = false) }
+                _event.emit(
+                    AuthEvent.ShowToastAndNavigate(
+                        "Account successfully deleted."
                     )
-                }
+                )
 
             } catch (e: Exception) {
                 _state.update {
@@ -354,8 +361,11 @@ class AuthViewModel @Inject constructor(
                 val uid = authRepository.getCurrentUserId()
                     ?: error("UID missing after Google sign in")
 
+                val email = authRepository.getCurrentUserEmail()
+                    ?: error("Email missing after Google sign in")
+
                 if (isNewUser) {
-                    defaultDataSeeder.seed(uid, _state.value.email)
+                    defaultDataSeeder.seed(uid, email)
                 }
 
                 _state.update {
