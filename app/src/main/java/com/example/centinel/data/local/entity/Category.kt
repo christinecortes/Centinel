@@ -19,8 +19,8 @@ import com.example.centinel.data.TransactionType
     indices = [Index("userId")]
 )
 data class Category(
-    @PrimaryKey(autoGenerate = true)
-    val categoryId: Long = 0,
+    @PrimaryKey
+    val categoryId: Long,
 
     val userId: String,
     val name: String,

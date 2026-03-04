@@ -51,8 +51,8 @@ import java.time.LocalDateTime
     ]
 )
 data class Transaction(
-    @PrimaryKey(autoGenerate = true)
-    val transactionId: Long = 0,
+    @PrimaryKey
+    val transactionId: Long,
 
     val userId: String,
     val walletId: Long,

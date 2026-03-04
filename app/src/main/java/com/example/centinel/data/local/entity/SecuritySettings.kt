@@ -18,10 +18,9 @@ import androidx.room.PrimaryKey
     indices = [Index(value = ["userId"], unique = true)]
 )
 data class SecuritySettings(
-    @PrimaryKey(autoGenerate = true)
-    val settingsId: Long = 0,
-
+    @PrimaryKey
     val userId: String,
+
     val pinEnabled: Boolean,
     val pinCode: String?,       // nullable if pinEnabled = false
     val biometricEnabled: Boolean

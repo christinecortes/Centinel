@@ -15,14 +15,12 @@ import com.example.centinel.data.Theme
             childColumns = ["userId"],
             onDelete = ForeignKey.CASCADE
         )
-    ],
-    indices = [Index(value = ["userId"], unique = true)]
+    ]
 )
 data class UserPreference(
-    @PrimaryKey(autoGenerate = true)
-    val preferenceId: Long = 0,
-
+    @PrimaryKey
     val userId: String,
+
     val theme: Theme,
     val defaultWalletId: Long?,
     val currency: String,

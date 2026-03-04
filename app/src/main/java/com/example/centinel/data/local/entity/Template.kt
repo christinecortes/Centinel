@@ -43,8 +43,8 @@ import java.math.BigDecimal
     ]
 )
 data class Template(
-    @PrimaryKey(autoGenerate = true)
-    val templateId: Long = 0,
+    @PrimaryKey
+    val templateId: Long,
 
     val userId: String,
     val templateName: String,

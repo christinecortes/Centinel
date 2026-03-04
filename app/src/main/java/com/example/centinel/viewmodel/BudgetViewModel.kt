@@ -15,6 +15,7 @@ import com.example.centinel.data.repository.interfaces.BudgetRepository
 import com.example.centinel.data.repository.interfaces.CategoryRepository
 import com.example.centinel.data.repository.interfaces.TransactionRepository
 import com.example.centinel.util.CategoryIconMapper
+import com.example.centinel.util.IdGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -400,7 +401,7 @@ class BudgetViewModel @Inject constructor(
     // Create and Update
     fun saveBudget() {
         if (!validate()) return
-        persistBudget(0)
+        persistBudget(budgetId = null)
     }
 
     fun updateBudget(budgetId: Long) {
@@ -408,17 +409,17 @@ class BudgetViewModel @Inject constructor(
         persistBudget(budgetId)
     }
 
-    private fun persistBudget(budgetId: Long) {
+    private fun persistBudget(budgetId: Long?) {
         val s = _state.value
 
         _state.update { it.copy(isSaving = true) }
 
         viewModelScope.launch {
 
-            Log.d("BudgetDebug", "Saving budget with userId = $userId")
+            val id = budgetId ?: IdGenerator.generateLongId()
 
             budgetRepository.upsertBudget(
-                s.toEntity(budgetId)
+                s.toEntity(id)
             )
 
             hasLoadedBudget = false

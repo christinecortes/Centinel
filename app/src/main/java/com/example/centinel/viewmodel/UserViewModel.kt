@@ -6,6 +6,7 @@ import com.example.centinel.data.Theme
 import com.example.centinel.data.local.entity.UserPreference
 import com.example.centinel.data.repository.interfaces.AuthRepository
 import com.example.centinel.data.repository.interfaces.UserRepository
+import com.example.centinel.util.IdGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -72,18 +73,15 @@ class UserViewModel @Inject constructor(
 
             val currentPrefs = state.value.preferences
 
-            val updatedPrefs = if (currentPrefs != null) {
-                currentPrefs.copy(nickname = newName)
-            } else {
-
-                UserPreference(
-                    userId = userId,
-                    nickname = newName,
-                    theme = Theme.SYSTEM,
-                    defaultWalletId = null,
-                    currency = "PHP"
-                )
-            }
+            val updatedPrefs =
+                currentPrefs?.copy(nickname = newName)
+                    ?: UserPreference(
+                        userId = userId,
+                        nickname = newName,
+                        theme = Theme.SYSTEM,
+                        defaultWalletId = null,
+                        currency = "PHP"
+                    )
 
             userRepository.upsertPreferences(updatedPrefs)
 

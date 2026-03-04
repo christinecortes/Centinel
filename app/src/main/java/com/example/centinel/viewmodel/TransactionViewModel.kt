@@ -14,6 +14,7 @@ import com.example.centinel.data.repository.interfaces.TemplateRepository
 import com.example.centinel.data.repository.interfaces.TransactionRepository
 import com.example.centinel.data.repository.interfaces.WalletRepository
 import com.example.centinel.util.CategoryIconMapper
+import com.example.centinel.util.IdGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -311,7 +312,7 @@ class TransactionViewModel @Inject constructor(
     // Create and Update
     fun saveTransaction() {
         if (!validate()) return
-        persistTransaction(transactionId = 0)
+        persistTransaction(transactionId = null)
     }
 
     fun updateTransaction(transactionId: Long) {
@@ -319,14 +320,17 @@ class TransactionViewModel @Inject constructor(
         persistTransaction(transactionId)
     }
 
-    private fun persistTransaction(transactionId: Long) {
+    private fun persistTransaction(transactionId: Long?) {
         val s = _state.value
 
         _state.update { it.copy(isSaving = true) }
 
         viewModelScope.launch {
+
+            val id = transactionId ?: IdGenerator.generateLongId()
+
             transactionRepository.upsertTransaction(
-                s.toEntity(transactionId)
+                s.toEntity(id)
             )
 
             hasLoadedTransaction = false

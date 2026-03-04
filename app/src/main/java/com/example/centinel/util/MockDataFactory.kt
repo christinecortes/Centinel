@@ -35,7 +35,6 @@ object MockDataFactory {
     )
 
     fun mockUserPreference() = UserPreference(
-        preferenceId = 0,
         userId = USER_ID,
         theme = Theme.SYSTEM,
         defaultWalletId = null,
@@ -44,7 +43,6 @@ object MockDataFactory {
     )
 
     fun mockSecuritySettings() = SecuritySettings(
-        settingsId = 0,
         userId = USER_ID,
         pinEnabled = false,
         pinCode = null,
@@ -56,7 +54,7 @@ object MockDataFactory {
         balance: BigDecimal = BigDecimal("10000.00"),
         currency: String = "PHP"
     ) = Wallet(
-        walletId = 0,
+        walletId = IdGenerator.generateLongId(),
         userId = USER_ID,
         name = name,
         initialBalance = balance,
@@ -77,7 +75,7 @@ object MockDataFactory {
         type: TransactionType,
         isDefault: Boolean = true
     ) = Category(
-        categoryId = 0,
+        categoryId = IdGenerator.generateLongId(),
         userId = USER_ID,
         name = name,
         transactionType = type,
@@ -128,7 +126,7 @@ object MockDataFactory {
 
         // EXPENSE
         Transaction(
-            transactionId = 0,
+            transactionId = IdGenerator.generateLongId(),
             userId = USER_ID,
             walletId = 1L,
             targetWalletId = null,
@@ -144,7 +142,7 @@ object MockDataFactory {
 
         // EXPENSE
         Transaction(
-            transactionId = 0,
+            transactionId = IdGenerator.generateLongId(),
             userId = USER_ID,
             walletId = 3L,
             targetWalletId = null,
@@ -160,7 +158,7 @@ object MockDataFactory {
 
         // INCOME
         Transaction(
-            transactionId = 0,
+            transactionId = IdGenerator.generateLongId(),
             userId = USER_ID,
             walletId = 4L,
             targetWalletId = null,
@@ -176,7 +174,7 @@ object MockDataFactory {
 
         // TRANSFER
         Transaction(
-            transactionId = 0,
+            transactionId = IdGenerator.generateLongId(),
             userId = USER_ID,
             walletId = 2L,
             targetWalletId = 3L,
@@ -192,7 +190,7 @@ object MockDataFactory {
     )
 
     fun mockBudget() = Budget(
-        budgetId = 0,
+        budgetId = IdGenerator.generateLongId(),
         userId = USER_ID,
         categoryId = 3L,
         name = "Monthly Dine Out",
@@ -204,7 +202,7 @@ object MockDataFactory {
     )
 
     fun mockTemplate() = Template(
-        templateId = 0,
+        templateId = IdGenerator.generateLongId(),
         userId = USER_ID,
         templateName = "Daily Coffee",
         transactionName = "Coffee",
@@ -218,7 +216,6 @@ object MockDataFactory {
     )
 
     fun mockReminder() = Reminder(
-        reminderId = 0,
         userId = USER_ID,
         isActive = true,
         time = LocalTime.of(20, 0),
@@ -236,7 +233,7 @@ object MockDataFactory {
     )
 
     fun mockNotification() = Notification(
-        notificationId = 0,
+        notificationId = IdGenerator.generateLongId(),
         userId = USER_ID,
         notificationTypeId = 1,
         title = "Budget Warning",
@@ -246,7 +243,6 @@ object MockDataFactory {
     )
 
     fun mockStreak() = Streak(
-        streakId = 0,
         userId = USER_ID,
         currentStreak = 0,
         longestStreak = 12,

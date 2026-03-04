@@ -29,8 +29,8 @@ import java.time.LocalDateTime
     ]
 )
 data class Notification(
-    @PrimaryKey(autoGenerate = true)
-    val notificationId: Long = 0,
+    @PrimaryKey
+    val notificationId: Long,
 
     val userId: String,
     val notificationTypeId: Long,

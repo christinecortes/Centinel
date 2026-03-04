@@ -16,14 +16,12 @@ import java.time.LocalTime
             childColumns = ["userId"],
             onDelete = ForeignKey.CASCADE
         )
-    ],
-    indices = [ Index(value = ["userId"], unique = true) ]
+    ]
 )
 data class Reminder(
-    @PrimaryKey(autoGenerate = true)
-    val reminderId: Long = 0,
-
+    @PrimaryKey
     val userId: String,
+
     val isActive: Boolean,
     val time: LocalTime,
     val daysOfWeek: List<DayOfWeek>

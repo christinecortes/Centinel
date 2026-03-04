@@ -57,7 +57,6 @@ class DefaultDataSeeder @Inject constructor(
 
         userRepository.upsertPreferences(
             UserPreference(
-                preferenceId = 0,
                 userId = uid,
                 theme = Theme.SYSTEM,
                 defaultWalletId = null,
@@ -68,7 +67,6 @@ class DefaultDataSeeder @Inject constructor(
 
         userRepository.upsertSecurity(
             SecuritySettings(
-                settingsId = 0,
                 userId = uid,
                 pinEnabled = false,
                 pinCode = null,
@@ -88,7 +86,7 @@ class DefaultDataSeeder @Inject constructor(
         defaultWallets.forEach { (name, balance) ->
             walletRepository.upsertWallet(
                 Wallet(
-                    walletId = 0,
+                    walletId = IdGenerator.generateLongId(),
                     userId = uid,
                     name = name,
                     initialBalance = BigDecimal(balance),
@@ -129,7 +127,7 @@ class DefaultDataSeeder @Inject constructor(
         defaultCategories.forEach { seed ->
             categoryRepository.upsertCategory(
                 Category(
-                    categoryId = 0,
+                    categoryId = IdGenerator.generateLongId(),
                     userId = uid,
                     name = seed.name,
                     transactionType = seed.type,
@@ -151,7 +149,7 @@ class DefaultDataSeeder @Inject constructor(
 
         templateRepository.upsertTemplate(
             Template(
-                templateId = 0,
+                templateId = IdGenerator.generateLongId(),
                 userId = uid,
                 templateName = "Daily Coffee",
                 transactionName = "Coffee",
@@ -169,7 +167,7 @@ class DefaultDataSeeder @Inject constructor(
 
         transactionRepository.upsertTransaction(
             Transaction(
-                transactionId = 0,
+                transactionId = IdGenerator.generateLongId(),
                 userId = uid,
                 walletId = walletMap["Cash"]!!.walletId,
                 targetWalletId = null,
@@ -186,7 +184,7 @@ class DefaultDataSeeder @Inject constructor(
 
         transactionRepository.upsertTransaction(
             Transaction(
-                transactionId = 0,
+                transactionId = IdGenerator.generateLongId(),
                 userId = uid,
                 walletId = walletMap["Savings"]!!.walletId,
                 targetWalletId = null,
@@ -203,7 +201,7 @@ class DefaultDataSeeder @Inject constructor(
 
         transactionRepository.upsertTransaction(
             Transaction(
-                transactionId = 0,
+                transactionId = IdGenerator.generateLongId(),
                 userId = uid,
                 walletId = walletMap["Payroll"]!!.walletId,
                 targetWalletId = null,
@@ -220,7 +218,7 @@ class DefaultDataSeeder @Inject constructor(
 
         transactionRepository.upsertTransaction(
             Transaction(
-                transactionId = 0,
+                transactionId = IdGenerator.generateLongId(),
                 userId = uid,
                 walletId = walletMap["GCash"]!!.walletId,
                 targetWalletId = walletMap["Savings"]!!.walletId,
@@ -239,7 +237,7 @@ class DefaultDataSeeder @Inject constructor(
 
         budgetRepository.upsertBudget(
             Budget(
-                budgetId = 0,
+                budgetId = IdGenerator.generateLongId(),
                 userId = uid,
                 categoryId = categoryMap["Dining Out"]!!.categoryId,
                 name = "Monthly Dine Out",
@@ -255,7 +253,6 @@ class DefaultDataSeeder @Inject constructor(
 
         reminderRepository.upsertReminder(
             Reminder(
-                reminderId = 0,
                 userId = uid,
                 isActive = true,
                 time = LocalTime.of(20, 0),
@@ -277,7 +274,7 @@ class DefaultDataSeeder @Inject constructor(
 
         notificationRepository.upsertNotification(
             Notification(
-                notificationId = 0,
+                notificationId = IdGenerator.generateLongId(),
                 userId = uid,
                 notificationTypeId = 1,
                 title = "Welcome to Centinel",
@@ -289,7 +286,6 @@ class DefaultDataSeeder @Inject constructor(
 
         streakRepository.upsertStreak(
             Streak(
-                streakId = 0,
                 userId = uid,
                 currentStreak = 0,
                 longestStreak = 0,

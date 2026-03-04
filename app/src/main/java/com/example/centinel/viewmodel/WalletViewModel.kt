@@ -20,6 +20,7 @@ import com.example.centinel.data.repository.interfaces.TransactionRepository
 import com.example.centinel.data.repository.interfaces.WalletRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
+import com.example.centinel.util.IdGenerator
 
 data class WalletState(
 
@@ -150,7 +151,7 @@ class WalletViewModel @Inject constructor(
 
     fun saveWallet() {
         if (!validate()) return
-        persistWallet(walletId = 0)
+        persistWallet(walletId = null)
     }
 
     fun updateWallet(walletId: Long) {
@@ -158,15 +159,18 @@ class WalletViewModel @Inject constructor(
         persistWallet(walletId)
     }
 
-    private fun persistWallet(walletId: Long) {
+    private fun persistWallet(walletId: Long?) {
         val s = _state.value
 
         _state.update { it.copy(isSaving = true) }
 
         viewModelScope.launch {
+
+            val id = walletId ?: IdGenerator.generateLongId()
+
             walletRepository.upsertWallet(
                 Wallet(
-                    walletId = walletId,
+                    walletId = id,
                     userId = userId,
                     name = s.name,
                     initialBalance = parseBalance() ?: BigDecimal.ZERO,

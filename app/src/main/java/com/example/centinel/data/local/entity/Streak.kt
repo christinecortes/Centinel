@@ -15,14 +15,12 @@ import java.time.LocalDate
             childColumns = ["userId"],
             onDelete = ForeignKey.CASCADE
         )
-    ],
-    indices = [Index(value = ["userId"], unique = true)]
+    ]
 )
 data class Streak(
-    @PrimaryKey(autoGenerate = true)
-    val streakId: Long = 0,
-
+    @PrimaryKey
     val userId: String,
+
     val currentStreak: Int,
     val longestStreak: Int,
     val lastLoggedDate: LocalDate?  // nullable if user never logged

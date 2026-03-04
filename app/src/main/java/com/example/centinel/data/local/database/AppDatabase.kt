@@ -57,7 +57,7 @@ import com.example.centinel.data.local.view.WalletDetailsView
         TemplateDetailsView::class,
         NotificationDetailsView::class
     ],
-    version = 6,
+    version = 8,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

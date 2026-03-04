@@ -12,6 +12,7 @@ import com.example.centinel.data.repository.interfaces.CategoryRepository
 import com.example.centinel.data.repository.interfaces.TemplateRepository
 import com.example.centinel.data.repository.interfaces.WalletRepository
 import com.example.centinel.util.CategoryIconMapper
+import com.example.centinel.util.IdGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -268,7 +269,7 @@ class TemplateViewModel @Inject constructor(
 
     fun saveTemplate() {
         if (!validate()) return
-        persistTemplate(0)
+        persistTemplate(templateId = null)
     }
 
     fun updateTemplate(templateId: Long) {
@@ -276,14 +277,17 @@ class TemplateViewModel @Inject constructor(
         persistTemplate(templateId)
     }
 
-    private fun persistTemplate(templateId: Long) {
+    private fun persistTemplate(templateId: Long?) {
         val s = _state.value
 
         _state.update { it.copy(isSaving = true) }
 
         viewModelScope.launch {
+
+            val id = templateId ?: IdGenerator.generateLongId()
+
             templateRepository.upsertTemplate(
-                s.toEntity(templateId)
+                s.toEntity(id)
             )
 
             _state.update { it.copy(isSaved = true) }

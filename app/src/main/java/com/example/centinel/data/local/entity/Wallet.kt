@@ -20,8 +20,8 @@ import java.time.LocalDateTime
     indices = [Index("userId")]
 )
 data class Wallet(
-    @PrimaryKey(autoGenerate = true)
-    val walletId: Long = 0,
+    @PrimaryKey
+    val walletId: Long,
 
     val userId: String,
     val name: String,

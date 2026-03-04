@@ -30,8 +30,8 @@ import java.time.LocalDate
     ]
 )
 data class Budget(
-    @PrimaryKey(autoGenerate = true)
-    val budgetId: Long = 0,
+    @PrimaryKey
+    val budgetId: Long,
 
     val userId: String,
     val categoryId: Long?,          // nullable if category is deleted

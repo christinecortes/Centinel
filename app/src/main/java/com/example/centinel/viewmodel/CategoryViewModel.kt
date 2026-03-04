@@ -6,6 +6,7 @@ import com.example.centinel.data.TransactionType
 import com.example.centinel.data.local.entity.Category
 import com.example.centinel.data.repository.interfaces.AuthRepository
 import com.example.centinel.data.repository.interfaces.CategoryRepository
+import com.example.centinel.util.IdGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -140,7 +141,7 @@ class CategoryViewModel @Inject constructor(
 
     fun saveCategory() {
         if (!validate()) return
-        persistCategory(categoryId = 0)
+        persistCategory(categoryId = null)
     }
 
     fun updateCategory(categoryId: Long) {
@@ -148,16 +149,18 @@ class CategoryViewModel @Inject constructor(
         persistCategory(categoryId)
     }
 
-    private fun persistCategory(categoryId: Long) {
+    private fun persistCategory(categoryId: Long?) {
         val s = _state.value
 
         _state.update { it.copy(isSaving = true) }
 
         viewModelScope.launch {
 
+            val id = categoryId ?: IdGenerator.generateLongId()
+
             categoryRepository.upsertCategory(
                 Category(
-                    categoryId = categoryId,
+                    categoryId = id,
                     userId = userId,
                     name = s.name.trim(),
                     transactionType = s.transactionType,
