@@ -43,6 +43,8 @@ class DefaultDataSeeder @Inject constructor(
 
     suspend fun seed(uid: String, email: String) {
 
+        val now = LocalDateTime.now()
+
         // Core User
 
         userRepository.upsertUser(
@@ -91,7 +93,8 @@ class DefaultDataSeeder @Inject constructor(
                     name = name,
                     initialBalance = BigDecimal(balance),
                     currency = "PHP",
-                    createdAt = LocalDateTime.now()
+                    createdAt = now,
+                    updatedAt = now
                 )
             )
         }
@@ -132,7 +135,8 @@ class DefaultDataSeeder @Inject constructor(
                     name = seed.name,
                     transactionType = seed.type,
                     icon = seed.icon,
-                    isDefault = true
+                    isDefault = true,
+                    updatedAt = now
                 )
             )
         }
@@ -159,7 +163,8 @@ class DefaultDataSeeder @Inject constructor(
                 transactionType = TransactionType.EXPENSE,
                 categoryId = categoryMap["Coffee"]!!.categoryId,
                 note = "Example template transaction",
-                transferFee = null
+                transferFee = null,
+                updatedAt = now
             )
         )
 
@@ -178,7 +183,8 @@ class DefaultDataSeeder @Inject constructor(
                 note = "Example expense transaction",
                 categoryId = categoryMap["Dining Out"]!!.categoryId,
                 transferFee = null,
-                priceImage = null
+                priceImage = null,
+                updatedAt = now
             )
         )
 
@@ -195,7 +201,8 @@ class DefaultDataSeeder @Inject constructor(
                 note = "Example expense transaction",
                 categoryId = categoryMap["Rent"]!!.categoryId,
                 transferFee = null,
-                priceImage = null
+                priceImage = null,
+                updatedAt = now
             )
         )
 
@@ -212,7 +219,8 @@ class DefaultDataSeeder @Inject constructor(
                 note = "Example income transaction",
                 categoryId = categoryMap["Salary"]!!.categoryId,
                 transferFee = null,
-                priceImage = null
+                priceImage = null,
+                updatedAt = now
             )
         )
 
@@ -229,7 +237,8 @@ class DefaultDataSeeder @Inject constructor(
                 note = "Example transfer transaction",
                 categoryId = null,
                 transferFee = BigDecimal("15"),
-                priceImage = null
+                priceImage = null,
+                updatedAt = now
             )
         )
 
@@ -245,7 +254,8 @@ class DefaultDataSeeder @Inject constructor(
                 note = "Example budget entry",
                 startDate = LocalDate.now().withDayOfMonth(1),
                 endDate = null,
-                recurrence = Recurrence.MONTHLY
+                recurrence = Recurrence.MONTHLY,
+                updatedAt = now
             )
         )
 
@@ -260,7 +270,8 @@ class DefaultDataSeeder @Inject constructor(
                     DayOfWeek.MONDAY,
                     DayOfWeek.WEDNESDAY,
                     DayOfWeek.FRIDAY
-                )
+                ),
+                updatedAt = now
             )
         )
 
@@ -280,7 +291,9 @@ class DefaultDataSeeder @Inject constructor(
                 title = "Welcome to Centinel",
                 message = "Your financial journey starts now.",
                 triggeredAt = LocalDateTime.now(),
-                status = NotificationStatus.UNREAD
+                status = NotificationStatus.UNREAD,
+                createdAt = now,
+                updatedAt = now
             )
         )
 

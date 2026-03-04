@@ -5,6 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.example.centinel.data.TransactionType
+import java.time.LocalDateTime
 
 @Entity(
     tableName = "categories",
@@ -26,5 +27,6 @@ data class Category(
     val name: String,
     val transactionType: TransactionType,
     val icon: String?,
-    val isDefault: Boolean
+    val isDefault: Boolean,
+    val updatedAt: LocalDateTime
 )

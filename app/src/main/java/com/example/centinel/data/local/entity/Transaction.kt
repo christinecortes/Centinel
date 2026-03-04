@@ -64,5 +64,6 @@ data class Transaction(
     val note: String?,                      // optional
     val categoryId: Long?,                  // null for TRANSFER
     val transferFee: BigDecimal?,           // TRANSFER only
-    val priceImage: String?                 // EXPENSE only
+    val priceImage: String?,                // EXPENSE only
+    val updatedAt: LocalDateTime
 )

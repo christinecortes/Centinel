@@ -27,5 +27,6 @@ data class Wallet(
     val name: String,
     val initialBalance: BigDecimal,
     val currency: String,
-    val createdAt: LocalDateTime
+    val createdAt: LocalDateTime,
+    val updatedAt: LocalDateTime
 )

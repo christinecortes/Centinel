@@ -25,6 +25,7 @@ import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
+import java.time.LocalDateTime
 import javax.inject.Inject
 
 data class BudgetState(
@@ -469,6 +470,7 @@ class BudgetViewModel @Inject constructor(
         note = note.ifBlank { null },
         startDate = startDate,
         endDate = endDate,
-        recurrence = recurrence
+        recurrence = recurrence,
+        updatedAt = LocalDateTime.now()
     )
 }

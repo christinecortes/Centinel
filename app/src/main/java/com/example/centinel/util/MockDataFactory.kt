@@ -24,6 +24,8 @@ import com.example.centinel.data.local.entity.UserPreference
 import com.example.centinel.data.local.entity.Wallet
 
 object MockDataFactory {
+
+    val now: LocalDateTime = LocalDateTime.now()
     private const val USER_ID = "CentinelUser"
 
     fun mockUserAccount() = UserAccount(
@@ -59,7 +61,8 @@ object MockDataFactory {
         name = name,
         initialBalance = balance,
         currency = currency,
-        createdAt = LocalDateTime.now()
+        createdAt = now,
+        updatedAt = now
     )
 
     fun mockWallets() = listOf(
@@ -80,7 +83,8 @@ object MockDataFactory {
         name = name,
         transactionType = type,
         icon = iconKey,
-        isDefault = isDefault
+        isDefault = isDefault,
+        updatedAt = now
     )
 
     data class DefaultCategorySeed(
@@ -137,7 +141,8 @@ object MockDataFactory {
             note = "This is an example expense transaction",
             categoryId = 3L,
             transferFee = null,
-            priceImage = null
+            priceImage = null,
+            updatedAt = now
         ),
 
         // EXPENSE
@@ -153,7 +158,8 @@ object MockDataFactory {
             note = "This is an example expense transaction",
             categoryId = 4L,
             transferFee = null,
-            priceImage = null
+            priceImage = null,
+            updatedAt = now
         ),
 
         // INCOME
@@ -169,7 +175,8 @@ object MockDataFactory {
             note = "This is an example income transaction",
             categoryId = 9L,
             transferFee = null,
-            priceImage = null
+            priceImage = null,
+            updatedAt = now
         ),
 
         // TRANSFER
@@ -185,7 +192,8 @@ object MockDataFactory {
             note = "This is an example transfer transaction",
             categoryId = null,
             transferFee = BigDecimal("15"),
-            priceImage = null
+            priceImage = null,
+            updatedAt = now
         )
     )
 
@@ -198,7 +206,8 @@ object MockDataFactory {
         note = "This is an example budget entry",
         startDate = LocalDate.now().withDayOfMonth(1),
         endDate = null,
-        recurrence = Recurrence.MONTHLY
+        recurrence = Recurrence.MONTHLY,
+        updatedAt = now
     )
 
     fun mockTemplate() = Template(
@@ -212,7 +221,8 @@ object MockDataFactory {
         transactionType = TransactionType.EXPENSE,
         categoryId = 1L,
         note = "This is an example template for transaction",
-        transferFee = null
+        transferFee = null,
+        updatedAt = now
     )
 
     fun mockReminder() = Reminder(
@@ -223,7 +233,8 @@ object MockDataFactory {
             DayOfWeek.MONDAY,
             DayOfWeek.WEDNESDAY,
             DayOfWeek.FRIDAY
-        )
+        ),
+        updatedAt = now
     )
 
     fun mockNotificationType() = NotificationType(
@@ -239,7 +250,9 @@ object MockDataFactory {
         title = "Budget Warning",
         message = "You are nearing your food budget",
         triggeredAt = LocalDateTime.now(),
-        status = NotificationStatus.UNREAD
+        status = NotificationStatus.UNREAD,
+        createdAt = now,
+        updatedAt = now
     )
 
     fun mockStreak() = Streak(

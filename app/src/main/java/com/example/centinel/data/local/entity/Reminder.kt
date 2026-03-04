@@ -5,6 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.time.DayOfWeek
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 @Entity(
@@ -24,5 +25,6 @@ data class Reminder(
 
     val isActive: Boolean,
     val time: LocalTime,
-    val daysOfWeek: List<DayOfWeek>
+    val daysOfWeek: List<DayOfWeek>,
+    val updatedAt: LocalDateTime
 )

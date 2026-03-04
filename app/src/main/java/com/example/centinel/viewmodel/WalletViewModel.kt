@@ -167,6 +167,9 @@ class WalletViewModel @Inject constructor(
         viewModelScope.launch {
 
             val id = walletId ?: IdGenerator.generateLongId()
+            val existing = walletId?.let {
+                walletRepository.getWalletById(it, userId)
+            }
 
             walletRepository.upsertWallet(
                 Wallet(
@@ -175,7 +178,8 @@ class WalletViewModel @Inject constructor(
                     name = s.name,
                     initialBalance = parseBalance() ?: BigDecimal.ZERO,
                     currency = s.currency!!,
-                    createdAt = LocalDateTime.now()
+                    createdAt = existing?.createdAt ?: LocalDateTime.now(),
+                    updatedAt = LocalDateTime.now()
                 )
             )
             _state.update { it.copy(isSaved = true) }

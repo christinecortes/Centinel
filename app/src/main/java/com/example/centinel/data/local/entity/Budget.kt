@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 import com.example.centinel.data.Recurrence
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Entity(
     tableName = "budgets",
@@ -40,5 +41,6 @@ data class Budget(
     val note: String?,              // optional
     val startDate: LocalDate,
     val endDate: LocalDate?,        // optional (open-ended)
-    val recurrence: Recurrence
+    val recurrence: Recurrence,
+    val updatedAt: LocalDateTime
 )

@@ -375,7 +375,8 @@ class TransactionViewModel @Inject constructor(
         note = note.ifBlank { null },
         categoryId = if (isTransfer) null else categoryId,
         transferFee = if (isTransfer) parseTransferFee() else null,
-        priceImage = null
+        priceImage = null,
+        updatedAt = LocalDateTime.now()
     )
 
 }

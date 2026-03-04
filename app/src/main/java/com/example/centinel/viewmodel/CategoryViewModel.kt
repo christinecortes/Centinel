@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
 import javax.inject.Inject
 
 data class CategoryState(
@@ -165,7 +166,8 @@ class CategoryViewModel @Inject constructor(
                     name = s.name.trim(),
                     transactionType = s.transactionType,
                     icon = s.icon,
-                    isDefault = false
+                    isDefault = false,
+                    updatedAt = LocalDateTime.now()
                 )
             )
 

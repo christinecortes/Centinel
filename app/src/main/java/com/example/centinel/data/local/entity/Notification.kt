@@ -37,5 +37,7 @@ data class Notification(
     val title: String,
     val message: String,
     val triggeredAt: LocalDateTime,
-    val status: NotificationStatus
+    val status: NotificationStatus,
+    val createdAt: LocalDateTime,
+    val updatedAt: LocalDateTime
 )

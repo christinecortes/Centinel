@@ -6,6 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.example.centinel.data.TransactionType
 import java.math.BigDecimal
+import java.time.LocalDateTime
 
 @Entity(
     tableName = "templates",
@@ -55,5 +56,6 @@ data class Template(
     val transactionType: TransactionType,
     val categoryId: Long?,                  // null for TRANSFER or if category is deleted
     val note: String?,                      // optional
-    val transferFee: BigDecimal?            // TRANSFER only
+    val transferFee: BigDecimal?,           // TRANSFER only
+    val updatedAt: LocalDateTime
 )

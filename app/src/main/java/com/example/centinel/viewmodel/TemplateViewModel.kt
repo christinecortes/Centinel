@@ -18,6 +18,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
+import java.time.LocalDateTime
 import javax.inject.Inject
 
 data class TemplateState(
@@ -330,6 +331,7 @@ class TemplateViewModel @Inject constructor(
         transactionType = transactionType,
         categoryId = if (isTransfer) null else categoryId,
         note = note.ifBlank { null },
-        transferFee = if (isTransfer) parseTransferFee() else null
+        transferFee = if (isTransfer) parseTransferFee() else null,
+        updatedAt = LocalDateTime.now()
     )
 }
