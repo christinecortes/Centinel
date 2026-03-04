@@ -1,9 +1,11 @@
 package com.example.centinel.data.remote.dto
 
 data class WalletRemoteDto(
-    val walletId: Long = 0,
-    val name: String = "",
-    val initialBalance: String = "0",
-    val currency: String = "",
-    val createdAt: Long = 0L // epoch millis
+    val walletId: String,
+    val userId: String,
+    val name: String,
+    val initialBalance: String,
+    val currency: String,
+    val createdAt: Long,
+    val updatedAt: Long
 )

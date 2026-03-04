@@ -1,19 +1,53 @@
 package com.example.centinel.data.repository.implementation
 
+import android.util.Log
 import com.example.centinel.data.local.dao.TemplateDao
 import com.example.centinel.data.local.entity.Template
+import com.example.centinel.data.remote.datasource.FirestoreRemoteDataSource
+import com.example.centinel.data.remote.mapper.TemplateRemoteMapper.toDto
 import com.example.centinel.data.repository.interfaces.TemplateRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class TemplateRepositoryImpl @Inject constructor(
-    private val templateDao: TemplateDao
+    private val templateDao: TemplateDao,
+    private val remoteDataSource: FirestoreRemoteDataSource
 ) : TemplateRepository {
 
-    override suspend fun upsertTemplate(template: Template) =
+    override suspend fun upsertTemplate(template: Template) {
         templateDao.upsert(template)
 
-    override suspend fun deleteTemplate(template: Template) =
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                remoteDataSource.push(
+                    userId = template.userId,
+                    collection = "templates",
+                    documentId = template.templateId.toString(),
+                    data = template.toDto()
+                )
+            } catch (e: Exception) {
+                Log.w("SYNC", "Template push failed", e)
+            }
+        }
+    }
+
+    override suspend fun deleteTemplate(template: Template) {
         templateDao.delete(template)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                remoteDataSource.delete(
+                    userId = template.userId,
+                    collection = "templates",
+                    documentId = template.templateId.toString()
+                )
+            } catch (e: Exception) {
+                Log.w("SYNC", "Template delete failed", e)
+            }
+        }
+    }
 
     override fun getTemplates(userId: String) =
         templateDao.getTemplates(userId)

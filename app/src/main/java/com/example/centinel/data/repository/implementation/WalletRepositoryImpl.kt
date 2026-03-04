@@ -1,22 +1,56 @@
 package com.example.centinel.data.repository.implementation
 
+import android.util.Log
 import com.example.centinel.data.local.dao.WalletDao
 import com.example.centinel.data.local.entity.Wallet
 import com.example.centinel.data.local.view.WalletDetailsView
+import com.example.centinel.data.remote.datasource.FirestoreRemoteDataSource
+import com.example.centinel.data.remote.mapper.WalletRemoteMapper.toDto
+import com.example.centinel.data.remote.mapper.WalletRemoteMapper.toEntity
 import com.example.centinel.data.repository.interfaces.WalletRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import javax.inject.Inject
 
 class WalletRepositoryImpl @Inject constructor(
-    private val walletDao: WalletDao
+    private val walletDao: WalletDao,
+    private val remoteDataSource: FirestoreRemoteDataSource
 ) : WalletRepository {
+
     override suspend fun upsertWallet(wallet: Wallet) {
         walletDao.upsert(wallet)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                remoteDataSource.push(
+                    userId = wallet.userId,
+                    collection = "wallets",
+                    documentId = wallet.walletId.toString(),
+                    data = wallet.toDto()
+                )
+            } catch (e: Exception) {
+                Log.w("SYNC", "Wallet push failed", e)
+            }
+        }
     }
 
     override suspend fun deleteWallet(wallet: Wallet) {
         walletDao.delete(wallet)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                remoteDataSource.delete(
+                    userId = wallet.userId,
+                    collection = "wallets",
+                    documentId = wallet.walletId.toString()
+                )
+            } catch (e: Exception) {
+                Log.w("SYNC", "Wallet delete failed", e)
+            }
+        }
     }
 
     override suspend fun getWalletById(

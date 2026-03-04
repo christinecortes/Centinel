@@ -1,20 +1,54 @@
 package com.example.centinel.data.repository.implementation
 
+import android.util.Log
 import com.example.centinel.data.local.dao.TransactionDao
 import com.example.centinel.data.local.entity.Transaction
+import com.example.centinel.data.remote.datasource.FirestoreRemoteDataSource
+import com.example.centinel.data.remote.mapper.TransactionRemoteMapper.toDto
 import com.example.centinel.data.repository.interfaces.TransactionRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
 class TransactionRepositoryImpl @Inject constructor(
-    private val transactionDao: TransactionDao
+    private val transactionDao: TransactionDao,
+    private val remoteDataSource: FirestoreRemoteDataSource
 ) : TransactionRepository {
 
-    override suspend fun upsertTransaction(transaction: Transaction) =
+    override suspend fun upsertTransaction(transaction: Transaction) {
         transactionDao.upsert(transaction)
 
-    override suspend fun deleteTransaction(transaction: Transaction) =
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                remoteDataSource.push(
+                    userId = transaction.userId,
+                    collection = "transactions",
+                    documentId = transaction.transactionId.toString(),
+                    data = transaction.toDto()
+                )
+            } catch (e: Exception) {
+                Log.w("SYNC", "Transaction push failed", e)
+            }
+        }
+    }
+
+    override suspend fun deleteTransaction(transaction: Transaction) {
         transactionDao.delete(transaction)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                remoteDataSource.delete(
+                    userId = transaction.userId,
+                    collection = "transactions",
+                    documentId = transaction.transactionId.toString()
+                )
+            } catch (e: Exception) {
+                Log.w("SYNC", "Transaction delete failed", e)
+            }
+        }
+    }
 
     override suspend fun getTransactionById(
         transactionId: Long,

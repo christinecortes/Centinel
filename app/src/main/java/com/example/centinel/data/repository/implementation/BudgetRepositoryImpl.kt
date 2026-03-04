@@ -1,19 +1,53 @@
 package com.example.centinel.data.repository.implementation
 
+import android.util.Log
 import com.example.centinel.data.local.dao.BudgetDao
 import com.example.centinel.data.local.entity.Budget
+import com.example.centinel.data.remote.datasource.FirestoreRemoteDataSource
+import com.example.centinel.data.remote.mapper.BudgetRemoteMapper.toDto
 import com.example.centinel.data.repository.interfaces.BudgetRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class BudgetRepositoryImpl @Inject constructor(
-    private val budgetDao: BudgetDao
+    private val budgetDao: BudgetDao,
+    private val remoteDataSource: FirestoreRemoteDataSource
 ) : BudgetRepository {
 
-    override suspend fun upsertBudget(budget: Budget) =
+    override suspend fun upsertBudget(budget: Budget) {
         budgetDao.upsert(budget)
 
-    override suspend fun deleteBudget(budget: Budget) =
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                remoteDataSource.push(
+                    userId = budget.userId,
+                    collection = "budgets",
+                    documentId = budget.budgetId.toString(),
+                    data = budget.toDto()
+                )
+            } catch (e: Exception) {
+                Log.w("SYNC", "Budget push failed", e)
+            }
+        }
+    }
+
+    override suspend fun deleteBudget(budget: Budget) {
         budgetDao.delete(budget)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                remoteDataSource.delete(
+                    userId = budget.userId,
+                    collection = "budgets",
+                    documentId = budget.budgetId.toString()
+                )
+            } catch (e: Exception) {
+                Log.w("SYNC", "Budget delete failed", e)
+            }
+        }
+    }
 
     override fun getBudgetDetails(userId: String) =
         budgetDao.getBudgetDetails(userId)
