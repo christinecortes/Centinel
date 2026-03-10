@@ -13,8 +13,8 @@ import java.math.BigDecimal
             w.currency,
 
             -- Initial balance + transaction impact
-            w.initialBalance +
-            COALESCE(SUM(
+            CAST(w.initialBalance AS NUMERIC) +
+            CAST(COALESCE(SUM(
                 CASE
                     -- INCOME adds
                     WHEN t.transactionType = 'INCOME'
@@ -38,7 +38,7 @@ import java.math.BigDecimal
 
                     ELSE 0
                 END
-            ), 0) AS balance,
+            ), 0) AS NUMERIC) AS balance,
 
             COUNT(t.transactionId) AS transactionCount
 
