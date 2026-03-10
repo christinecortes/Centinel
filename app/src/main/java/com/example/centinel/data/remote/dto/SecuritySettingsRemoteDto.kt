@@ -1,8 +1,8 @@
 package com.example.centinel.data.remote.dto
 
 data class SecuritySettingsRemoteDto(
-    val userId: String,
-    val pinEnabled: Boolean,
-    val pinCode: String?,
-    val biometricEnabled: Boolean
+    var userId: String = "",
+    var pinEnabled: Boolean = false,
+    var pinCode: String? = null,
+    var biometricEnabled: Boolean = false
 )

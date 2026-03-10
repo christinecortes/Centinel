@@ -1,11 +1,11 @@
 package com.example.centinel.data.remote.dto
 
 data class CategoryRemoteDto(
-    val categoryId: String,
-    val userId: String,
-    val name: String,
-    val transactionType: String,
-    val icon: String?,
-    val isDefault: Boolean,
-    val updatedAt: Long
+    var categoryId: String = "",
+    var userId: String = "",
+    var name: String = "",
+    var transactionType: String = "",
+    var icon: String? = null,
+    var isDefault: Boolean = false,
+    var updatedAt: Long = 0L
 )

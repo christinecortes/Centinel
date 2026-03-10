@@ -1,16 +1,16 @@
 package com.example.centinel.data.remote.dto
 
 data class TemplateRemoteDto(
-    val templateId: String,
-    val userId: String,
-    val templateName: String,
-    val transactionName: String,
-    val amount: String,
-    val walletId: String,
-    val targetWalletId: String?,
-    val transactionType: String,
-    val categoryId: String?,
-    val note: String?,
-    val transferFee: String?,
-    val updatedAt: Long
+    var templateId: String = "",
+    var userId: String = "",
+    var templateName: String = "",
+    var transactionName: String = "",
+    var amount: String = "0",
+    var walletId: String = "",
+    var targetWalletId: String? = null,
+    var transactionType: String = "",
+    var categoryId: String? = null,
+    var note: String? = null,
+    var transferFee: String? = null,
+    var updatedAt: Long = 0L
 )

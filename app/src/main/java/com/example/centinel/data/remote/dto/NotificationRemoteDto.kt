@@ -1,13 +1,13 @@
 package com.example.centinel.data.remote.dto
 
 data class NotificationRemoteDto(
-    val notificationId: String,
-    val userId: String,
-    val notificationTypeId: String,
-    val title: String,
-    val message: String,
-    val triggeredAt: Long,
-    val status: String,
-    val createdAt: Long,
-    val updatedAt: Long
+    var notificationId: String = "",
+    var userId: String = "",
+    var notificationTypeId: String = "",
+    var title: String = "",
+    var message: String = "",
+    var triggeredAt: Long = 0L,
+    var status: String = "",
+    var createdAt: Long = 0L,
+    var updatedAt: Long = 0L
 )

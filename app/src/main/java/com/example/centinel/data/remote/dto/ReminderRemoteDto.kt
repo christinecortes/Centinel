@@ -1,9 +1,9 @@
 package com.example.centinel.data.remote.dto
 
 data class ReminderRemoteDto(
-    val userId: String,
-    val isActive: Boolean,
-    val time: String,
-    val daysOfWeek: List<String>,
-    val updatedAt: Long
+    var userId: String = "",
+    var isActive: Boolean = false,
+    var time: String = "",
+    var daysOfWeek: List<String> = emptyList(),
+    var updatedAt: Long = 0L
 )
