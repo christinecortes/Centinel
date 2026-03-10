@@ -10,6 +10,8 @@ interface TemplateRepository {
 
     suspend fun deleteTemplate(template: Template)
 
+    suspend fun restoreTemplates(userId: String)
+
     fun getTemplates(userId: String): Flow<List<TemplateDetailsView>>
 
     suspend fun getTemplateById(

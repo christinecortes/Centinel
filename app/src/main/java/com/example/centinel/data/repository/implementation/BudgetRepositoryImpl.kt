@@ -4,22 +4,25 @@ import android.util.Log
 import com.example.centinel.data.local.dao.BudgetDao
 import com.example.centinel.data.local.entity.Budget
 import com.example.centinel.data.remote.datasource.FirestoreRemoteDataSource
+import com.example.centinel.data.remote.dto.BudgetRemoteDto
 import com.example.centinel.data.remote.mapper.BudgetRemoteMapper.toDto
+import com.example.centinel.data.remote.mapper.BudgetRemoteMapper.toEntity
 import com.example.centinel.data.repository.interfaces.BudgetRepository
+import com.example.centinel.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class BudgetRepositoryImpl @Inject constructor(
     private val budgetDao: BudgetDao,
-    private val remoteDataSource: FirestoreRemoteDataSource
+    private val remoteDataSource: FirestoreRemoteDataSource,
+    @param:ApplicationScope private val scope: CoroutineScope
 ) : BudgetRepository {
 
     override suspend fun upsertBudget(budget: Budget) {
         budgetDao.upsert(budget)
 
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch {
             try {
                 remoteDataSource.push(
                     userId = budget.userId,
@@ -36,7 +39,7 @@ class BudgetRepositoryImpl @Inject constructor(
     override suspend fun deleteBudget(budget: Budget) {
         budgetDao.delete(budget)
 
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch {
             try {
                 remoteDataSource.delete(
                     userId = budget.userId,
@@ -46,6 +49,20 @@ class BudgetRepositoryImpl @Inject constructor(
             } catch (e: Exception) {
                 Log.w("SYNC", "Budget delete failed", e)
             }
+        }
+    }
+
+    override suspend fun restoreBudgets(userId: String) {
+        try {
+            val remoteBudgets = remoteDataSource.getCollection<BudgetRemoteDto>(
+                userId,
+                "budgets"
+            )
+            val entities = remoteBudgets.map { it.toEntity() }
+            budgetDao.upsertAll(entities)
+
+        } catch (e: Exception) {
+            Log.w("SYNC", "Budget restore failed", e)
         }
     }
 

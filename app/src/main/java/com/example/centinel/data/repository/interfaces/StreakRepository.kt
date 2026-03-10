@@ -7,4 +7,6 @@ interface StreakRepository {
     suspend fun getStreakByUser(userId: String): Streak?
 
     suspend fun upsertStreak(streak: Streak)
+
+    suspend fun restoreStreak(userId: String)
 }

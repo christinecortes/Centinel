@@ -5,11 +5,12 @@ import com.example.centinel.data.local.dao.WalletDao
 import com.example.centinel.data.local.entity.Wallet
 import com.example.centinel.data.local.view.WalletDetailsView
 import com.example.centinel.data.remote.datasource.FirestoreRemoteDataSource
+import com.example.centinel.data.remote.dto.WalletRemoteDto
 import com.example.centinel.data.remote.mapper.WalletRemoteMapper.toDto
 import com.example.centinel.data.remote.mapper.WalletRemoteMapper.toEntity
 import com.example.centinel.data.repository.interfaces.WalletRepository
+import com.example.centinel.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -17,13 +18,14 @@ import javax.inject.Inject
 
 class WalletRepositoryImpl @Inject constructor(
     private val walletDao: WalletDao,
-    private val remoteDataSource: FirestoreRemoteDataSource
+    private val remoteDataSource: FirestoreRemoteDataSource,
+    @param:ApplicationScope private val scope: CoroutineScope
 ) : WalletRepository {
 
     override suspend fun upsertWallet(wallet: Wallet) {
         walletDao.upsert(wallet)
 
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch {
             try {
                 remoteDataSource.push(
                     userId = wallet.userId,
@@ -35,12 +37,13 @@ class WalletRepositoryImpl @Inject constructor(
                 Log.w("SYNC", "Wallet push failed", e)
             }
         }
+
     }
 
     override suspend fun deleteWallet(wallet: Wallet) {
         walletDao.delete(wallet)
 
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch {
             try {
                 remoteDataSource.delete(
                     userId = wallet.userId,
@@ -50,6 +53,20 @@ class WalletRepositoryImpl @Inject constructor(
             } catch (e: Exception) {
                 Log.w("SYNC", "Wallet delete failed", e)
             }
+        }
+    }
+
+    override suspend fun restoreWallets(userId: String) {
+        try {
+            val remoteWallets = remoteDataSource.getCollection<WalletRemoteDto>(
+                userId,
+                "wallets"
+            )
+            val entities = remoteWallets.map { it.toEntity() }
+            walletDao.upsertAll(entities)
+
+        } catch (e: Exception) {
+            Log.w("SYNC", "Wallet restore failed", e)
         }
     }
 

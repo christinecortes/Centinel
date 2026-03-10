@@ -4,22 +4,25 @@ import android.util.Log
 import com.example.centinel.data.local.dao.CategoryDao
 import com.example.centinel.data.local.entity.Category
 import com.example.centinel.data.remote.datasource.FirestoreRemoteDataSource
+import com.example.centinel.data.remote.dto.CategoryRemoteDto
 import com.example.centinel.data.remote.mapper.CategoryRemoteMapper.toDto
+import com.example.centinel.data.remote.mapper.CategoryRemoteMapper.toEntity
 import com.example.centinel.data.repository.interfaces.CategoryRepository
+import com.example.centinel.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class CategoryRepositoryImpl @Inject constructor(
     private val categoryDao: CategoryDao,
-    private val remoteDataSource: FirestoreRemoteDataSource
+    private val remoteDataSource: FirestoreRemoteDataSource,
+    @param:ApplicationScope private val scope: CoroutineScope
 ) : CategoryRepository {
 
     override suspend fun upsertCategory(category: Category) {
         categoryDao.upsert(category)
 
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch {
             try {
                 remoteDataSource.push(
                     userId = category.userId,
@@ -36,7 +39,7 @@ class CategoryRepositoryImpl @Inject constructor(
     override suspend fun deleteCategory(category: Category) {
         categoryDao.delete(category)
 
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch {
             try {
                 remoteDataSource.delete(
                     userId = category.userId,
@@ -46,6 +49,20 @@ class CategoryRepositoryImpl @Inject constructor(
             } catch (e: Exception) {
                 Log.w("SYNC", "Category delete failed", e)
             }
+        }
+    }
+
+    override suspend fun restoreCategories(userId: String) {
+        try {
+            val remoteCategories = remoteDataSource.getCollection<CategoryRemoteDto>(
+                userId,
+                "categories"
+            )
+            val entities = remoteCategories.map { it.toEntity() }
+            categoryDao.upsertAll(entities)
+
+        } catch (e: Exception) {
+            Log.w("SYNC", "Category restore failed", e)
         }
     }
 

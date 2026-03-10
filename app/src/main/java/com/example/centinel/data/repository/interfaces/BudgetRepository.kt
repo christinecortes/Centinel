@@ -10,6 +10,8 @@ interface BudgetRepository {
 
     suspend fun deleteBudget(budget: Budget)
 
+    suspend fun restoreBudgets(userId: String)
+
     fun getBudgetDetails(userId: String): Flow<List<BudgetDetailsView>>
 
     suspend fun getBudgetById(

@@ -19,6 +19,8 @@ interface UserRepository {
 
     suspend fun getUserByEmail(email: String): UserAccount?
 
+    suspend fun userExists(userId: String): Boolean
+
 
     // User Preferences
 
@@ -28,10 +30,14 @@ interface UserRepository {
 
     fun getNickname(userId: String): Flow<String?>
 
+    suspend fun restoreUserPreferences(userId: String)
+
 
     // Security Settings
 
     suspend fun upsertSecurity(settings: SecuritySettings)
 
     fun getSecuritySettings(userId: String): Flow<SecuritySettings?>
+
+    suspend fun restoreSecuritySettings(userId: String)
 }

@@ -12,6 +12,8 @@ interface TransactionRepository {
 
     suspend fun deleteTransaction(transaction: Transaction)
 
+    suspend fun restoreTransactions(userId: String)
+
     suspend fun getTransactionById(
         transactionId: Long,
         userId: String

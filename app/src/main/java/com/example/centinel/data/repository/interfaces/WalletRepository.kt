@@ -11,6 +11,8 @@ interface WalletRepository {
 
     suspend fun deleteWallet(wallet: Wallet)
 
+    suspend fun restoreWallets(userId: String)
+
     suspend fun getWalletById(
         walletId: Long,
         userId: String

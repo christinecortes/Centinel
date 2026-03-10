@@ -9,6 +9,8 @@ interface CategoryRepository {
 
     suspend fun deleteCategory(category: Category)
 
+    suspend fun restoreCategories(userId: String)
+
     fun getCategoriesByUser(userId: String): Flow<List<Category>>
 
     suspend fun getCategoryById(
