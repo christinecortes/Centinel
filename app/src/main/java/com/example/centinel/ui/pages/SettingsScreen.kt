@@ -66,6 +66,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.centinel.ui.theme.GreenIncome
+import com.example.centinel.ui.theme.GreenIncomeAmount
 import com.example.centinel.ui.theme.GreenToggle
 import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedDelete
@@ -90,10 +92,14 @@ fun SettingsScreen(
     val authState by authViewModel.state.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
+    var showSyncConfirm by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         authViewModel.event.collect { event ->
             when (event) {
+                is AuthEvent.ShowToast -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
                 is AuthEvent.ShowToastAndNavigate -> {
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                     onSignOut()
@@ -320,7 +326,25 @@ fun SettingsScreen(
                         onDismiss = { showSignOutConfirm = false }
                     )
 
+                    SyncDataDialog(
+                        visible = showSyncConfirm,
+                        isLoading = authState.isSyncing,
+                        onConfirm = {
+                            showSyncConfirm = false
+                            authViewModel.syncData()
+                        },
+                        onDismiss = { showSyncConfirm = false }
+                    )
+
                     TopBoxLabel(label = "Manage Account")
+                    SyncDataButton(
+                        text = if (authState.isSyncing) "Syncing..." else "Sync Data",
+                        onClick = {
+                            if (!authState.isSyncing) {
+                                showSyncConfirm = true
+                            }
+                        }
+                    )
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -1014,4 +1038,127 @@ private fun RepeatDayChip(
             selected = false
         )
     )
+}
+
+@Composable
+fun SyncDataButton(
+    text: String = "Sync Data",
+    onClick: () -> Unit,
+    enabled: Boolean = true
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(46.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.5.dp, GreenIncomeAmount),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = GreenIncomeAmount,
+            disabledContentColor = GreenIncomeAmount.copy(alpha = 0.5f)
+        )
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = PlusJakartaSans,
+                fontWeight = FontWeight.ExtraBold
+            )
+        )
+    }
+}
+
+@Composable
+fun SyncDataDialog(
+    visible: Boolean,
+    isLoading: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    if (!visible) return
+
+    Dialog(onDismissRequest = { if (!isLoading) onDismiss() }) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            tonalElevation = 2.dp,
+            shadowElevation = 8.dp,
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
+                    .widthIn(min = 280.dp, max = 360.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(
+                    text = "Do you want to sync your data?",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+
+                Text(
+                    text = "This action will synchronize your local data with the cloud. Make sure you have an internet connection.",
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = PlusJakartaSans
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(Modifier.height(6.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+
+                    Button(
+                        onClick = onDismiss,
+                        enabled = !isLoading,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(0.dp)
+                    ) {
+                        Text(
+                            "Cancel",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+
+                    Button(
+                        onClick = onConfirm,
+                        enabled = !isLoading,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(44.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.onSurface,
+                            contentColor = MaterialTheme.colorScheme.surface
+                        )
+                    ) {
+                        Text(
+                            if (isLoading) "Syncing..." else "Sync",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = PlusJakartaSans,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
 }

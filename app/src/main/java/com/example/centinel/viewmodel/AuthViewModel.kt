@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.centinel.data.repository.interfaces.AuthRepository
 import com.example.centinel.data.repository.interfaces.UserRepository
+import com.example.centinel.data.sync.CloudSyncManager
 import com.example.centinel.util.DefaultDataSeeder
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
@@ -33,11 +34,13 @@ data class AuthState(
     val isLoading: Boolean = false,
     val isSigningOut: Boolean = false,
     val isDeleting: Boolean = false,
+    val isSyncing: Boolean = false,
     val isSuccess: Boolean = false,
     val successMessage: String? = null
 )
 
 sealed class AuthEvent {
+    data class ShowToast(val message: String) : AuthEvent()
     data class ShowToastAndNavigate(val message: String) : AuthEvent()
 }
 
@@ -45,6 +48,7 @@ sealed class AuthEvent {
 class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
+    private val cloudSyncManager: CloudSyncManager,
     private val defaultDataSeeder: DefaultDataSeeder
 ) : ViewModel() {
 
@@ -229,6 +233,19 @@ class AuthViewModel @Inject constructor(
                     _state.value.password
                 )
 
+                val uid = authRepository.getCurrentUserId()
+                    ?: error("UID missing after sign in")
+
+                val email = authRepository.getCurrentUserEmail()
+                    ?: error("Email missing after Google sign in")
+
+                val exists = userRepository.userExists(uid)
+
+                if (!exists) {
+                    // Restore wallets from cloud
+                    cloudSyncManager.restoreAll(uid, email)
+                }
+
                 delay(500)
 
                 _state.update {
@@ -366,6 +383,11 @@ class AuthViewModel @Inject constructor(
 
                 if (isNewUser) {
                     defaultDataSeeder.seed(uid, email)
+                } else {
+                    val exists = userRepository.userExists(uid)
+                    if (!exists) {
+                        cloudSyncManager.restoreAll(uid, email)
+                    }
                 }
 
                 _state.update {
@@ -383,6 +405,44 @@ class AuthViewModel @Inject constructor(
                         errorMessage = "Google sign in failed."
                     )
                 }
+            }
+        }
+    }
+
+    // Manual Data Sync
+    fun syncData() {
+        viewModelScope.launch {
+            try {
+
+                _state.update { it.copy(isSyncing = true) }
+
+                val uid = authRepository.getCurrentUserId()
+                    ?: error("User not logged in")
+
+                val email = authRepository.getCurrentUserEmail()
+                    ?: error("Email missing")
+
+                cloudSyncManager.restoreAll(uid, email)
+
+                delay(500)
+
+                _state.update { it.copy(isSyncing = false) }
+
+                _event.emit(
+                    AuthEvent.ShowToast(
+                        "Data synced successfully!"
+                    )
+                )
+
+            } catch (e: Exception) {
+
+                _state.update { it.copy(isSyncing = false) }
+
+                _event.emit(
+                    AuthEvent.ShowToast(
+                        "Sync failed. Please try again."
+                    )
+                )
             }
         }
     }
