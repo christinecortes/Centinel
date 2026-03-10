@@ -24,4 +24,7 @@ interface UserAccountDao {
 
     @Query("SELECT * FROM user_accounts WHERE email = :email")
     suspend fun getUserByEmail(email: String): UserAccount?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM user_accounts WHERE userId = :userId)")
+    suspend fun userExists(userId: String): Boolean
 }

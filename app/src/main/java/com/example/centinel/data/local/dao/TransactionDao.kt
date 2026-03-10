@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Upsert
 import com.example.centinel.data.local.entity.Transaction
+import com.example.centinel.data.local.entity.Wallet
 import com.example.centinel.data.local.view.TransactionDetailsView
 import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
@@ -22,6 +23,9 @@ interface TransactionDao {
 
     @Delete
     suspend fun delete(transaction: Transaction)
+
+    @Upsert
+    suspend fun upsertAll(transactions: List<Transaction>)
 
     @Query("""
         SELECT * FROM transactions

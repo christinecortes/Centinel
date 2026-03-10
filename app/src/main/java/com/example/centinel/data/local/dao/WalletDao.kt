@@ -18,6 +18,9 @@ interface WalletDao {
     @Delete
     suspend fun delete(wallet: Wallet)
 
+    @Upsert
+    suspend fun upsertAll(wallets: List<Wallet>)
+
     @Query("""
         SELECT * FROM wallets
         WHERE walletId = :walletId

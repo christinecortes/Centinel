@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Query
 import androidx.room.Upsert
 import com.example.centinel.data.local.entity.Template
+import com.example.centinel.data.local.entity.Wallet
 import com.example.centinel.data.local.view.TemplateDetailsView
 import kotlinx.coroutines.flow.Flow
 
@@ -16,6 +17,9 @@ interface TemplateDao {
 
     @Delete
     suspend fun delete(template: Template)
+
+    @Upsert
+    suspend fun upsertAll(templates: List<Template>)
 
     @Query("""
         SELECT * FROM template_details_view

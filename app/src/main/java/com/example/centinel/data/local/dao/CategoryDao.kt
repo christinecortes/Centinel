@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Query
 import androidx.room.Upsert
 import com.example.centinel.data.local.entity.Category
+import com.example.centinel.data.local.entity.Wallet
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -15,6 +16,9 @@ interface CategoryDao {
 
     @Delete
     suspend fun delete(category: Category)
+
+    @Upsert
+    suspend fun upsertAll(categories: List<Category>)
 
     @Query("SELECT * FROM categories WHERE userId = :userId")
     fun getByUser(userId: String): Flow<List<Category>>

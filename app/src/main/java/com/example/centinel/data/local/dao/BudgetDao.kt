@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Query
 import androidx.room.Upsert
 import com.example.centinel.data.local.entity.Budget
+import com.example.centinel.data.local.entity.Wallet
 import com.example.centinel.data.local.view.BudgetDetailsView
 import kotlinx.coroutines.flow.Flow
 
@@ -16,6 +17,9 @@ interface BudgetDao {
 
     @Delete
     suspend fun delete(budget: Budget)
+
+    @Upsert
+    suspend fun upsertAll(budgets: List<Budget>)
 
     @Query("""
         SELECT * FROM budget_details_view

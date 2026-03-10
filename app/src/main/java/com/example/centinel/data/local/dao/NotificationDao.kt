@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Upsert
 import com.example.centinel.data.local.entity.Notification
 import com.example.centinel.data.local.entity.NotificationType
+import com.example.centinel.data.local.entity.Wallet
 import com.example.centinel.data.local.view.NotificationDetailsView
 import kotlinx.coroutines.flow.Flow
 
@@ -17,6 +18,9 @@ interface NotificationDao {
 
     @Upsert
     suspend fun upsert(notification: Notification)
+
+    @Upsert
+    suspend fun upsertAll(notifications: List<Notification>)
 
     @Query("""
         SELECT * FROM notification_details_view
