@@ -11,34 +11,37 @@ import java.math.BigDecimal
             w.userId,
             w.name,
             w.currency,
+            
+            printf('%.2f',
+                ROUND(
+                    -- Initial balance + transaction impact
+                    CAST(w.initialBalance AS NUMERIC) +
+                    COALESCE(SUM(
+                        CASE
+                            -- INCOME adds
+                            WHEN t.transactionType = 'INCOME'
+                                AND t.walletId = w.walletId
+                                THEN CAST(t.amount AS NUMERIC)
 
-            -- Initial balance + transaction impact
-            CAST(w.initialBalance AS NUMERIC) +
-            CAST(COALESCE(SUM(
-                CASE
-                    -- INCOME adds
-                    WHEN t.transactionType = 'INCOME'
-                        AND t.walletId = w.walletId
-                        THEN t.amount
+                            -- EXPENSE subtracts
+                            WHEN t.transactionType = 'EXPENSE'
+                                AND t.walletId = w.walletId
+                                THEN -CAST(t.amount AS NUMERIC)
 
-                    -- EXPENSE subtracts
-                    WHEN t.transactionType = 'EXPENSE'
-                        AND t.walletId = w.walletId
-                        THEN -t.amount
+                            -- TRANSFER OUT subtracts + fee
+                            WHEN t.transactionType = 'TRANSFER'
+                                AND t.walletId = w.walletId
+                                THEN -CAST(t.amount AS NUMERIC) - COALESCE(CAST(t.transferFee AS NUMERIC),0)
 
-                    -- TRANSFER OUT subtracts + fee
-                    WHEN t.transactionType = 'TRANSFER'
-                        AND t.walletId = w.walletId
-                        THEN -t.amount - COALESCE(t.transferFee, 0)
+                            WHEN t.transactionType = 'TRANSFER'
+                                AND t.targetWalletId = w.walletId
+                                THEN CAST(t.amount AS NUMERIC)
 
-                    -- TRANSFER IN adds
-                    WHEN t.transactionType = 'TRANSFER'
-                        AND t.targetWalletId = w.walletId
-                        THEN t.amount
-
-                    ELSE 0
-                END
-            ), 0) AS NUMERIC) AS balance,
+                            ELSE 0
+                        END
+                    ),0),
+                2)
+            ) AS balance,
 
             COUNT(t.transactionId) AS transactionCount
 

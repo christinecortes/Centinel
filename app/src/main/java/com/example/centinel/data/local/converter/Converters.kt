@@ -94,7 +94,7 @@ class Converters {
 
     @TypeConverter
     fun fromBigDecimal(value: BigDecimal?): String? {
-        return value?.toPlainString()
+        return value?.toString()
     }
 
     @TypeConverter

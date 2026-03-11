@@ -60,6 +60,7 @@ import com.example.centinel.ui.theme.GrayBarBg
 import com.example.centinel.ui.theme.PastelPurpleBar
 import com.example.centinel.util.CategoryIconMapper
 import com.example.centinel.viewmodel.BudgetViewModel
+import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -136,8 +137,8 @@ fun BudgetsScreen(
                                 icon = CategoryIconMapper.fromKey(budget.categoryIcon),
                                 name = budget.budgetName,
                                 recurrence = budget.recurrence.name,
-                                spent = progress?.spent?.toFloat() ?: 0f,
-                                limit = budget.amountLimit.toFloat(),
+                                spent = progress?.spent ?: BigDecimal.ZERO,
+                                limit = budget.amountLimit,
                                 onClick = {
                                     onOpenBudget(budget.budgetId)
                                 }
@@ -181,13 +182,18 @@ fun BudgetItemCard(
     icon: ImageVector,
     name: String,
     recurrence: String,
-    spent: Float,
-    limit: Float,
+    spent: BigDecimal,
+    limit: BigDecimal,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
     val outline = Color.DarkGray
-    val percent = if (limit > 0f) spent / limit else 0f
+
+    val percent =
+        if (limit > BigDecimal.ZERO)
+            spent.divide(limit, 4, java.math.RoundingMode.HALF_UP).toFloat()
+        else
+            0f
 
     Surface(
         modifier = modifier.fillMaxWidth(),

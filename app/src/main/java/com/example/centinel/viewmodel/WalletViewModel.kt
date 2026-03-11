@@ -14,10 +14,10 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 import com.example.centinel.data.local.entity.Wallet
 import com.example.centinel.data.local.view.WalletDetailsView
-import com.example.centinel.ui.pages.formatMoney
 import com.example.centinel.data.repository.interfaces.AuthRepository
 import com.example.centinel.data.repository.interfaces.TransactionRepository
 import com.example.centinel.data.repository.interfaces.WalletRepository
+import com.example.centinel.ui.pages.formatMoney
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import com.example.centinel.util.IdGenerator

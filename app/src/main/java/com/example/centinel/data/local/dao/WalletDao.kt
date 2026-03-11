@@ -38,7 +38,9 @@ interface WalletDao {
     fun getWalletDetails(userId: String): Flow<List<WalletDetailsView>>
 
     @Query("""
-        SELECT COALESCE(SUM(balance), 0)
+        SELECT printf('%.2f',
+            COALESCE(SUM(CAST(balance AS NUMERIC)), 0)
+        )
         FROM wallet_details_view
         WHERE userId = :userId
     """)

@@ -231,9 +231,6 @@ fun DayHeader(title: String, date: String) {
         Spacer(Modifier.height(4.dp))
     }
 }
-fun formatMoney(value: Float): String {
-    return "%,.0f".format(value)
-}
 
 @Composable
 fun TransactionCard(

@@ -97,7 +97,9 @@ interface TransactionDao {
     ): Flow<List<TransactionDetailsView>>
 
     @Query("""
-        SELECT COALESCE(SUM(amount), 0)
+        SELECT printf('%.2f',
+            COALESCE(SUM(CAST(amount AS NUMERIC)), 0)
+        )
         FROM transactions
         WHERE userId = :userId
         AND transactionType = 'INCOME'
@@ -105,16 +107,18 @@ interface TransactionDao {
     fun getTotalIncome(userId: String): Flow<BigDecimal>
 
     @Query("""
-        SELECT COALESCE(
-            SUM(
-                CASE
-                    WHEN transactionType = 'EXPENSE'
-                        THEN amount
-                    WHEN transactionType = 'TRANSFER'
-                        THEN COALESCE(transferFee, 0)
-                    ELSE 0
-                END
-            ), 0
+        SELECT printf('%.2f',
+            COALESCE(
+                SUM(
+                    CASE
+                        WHEN transactionType = 'EXPENSE'
+                            THEN CAST(amount AS NUMERIC)
+                        WHEN transactionType = 'TRANSFER'
+                            THEN CAST(COALESCE(transferFee, 0) AS NUMERIC)
+                        ELSE 0
+                    END
+                ), 0
+            )
         )
         FROM transactions
         WHERE userId = :userId

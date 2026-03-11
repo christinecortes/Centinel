@@ -78,6 +78,8 @@ import com.example.centinel.util.Formatter
 import com.example.centinel.viewmodel.HomeViewModel
 import com.example.centinel.viewmodel.UserViewModel
 import com.example.centinel.viewmodel.WalletViewModel
+import java.math.BigDecimal
+import java.math.RoundingMode
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -182,8 +184,8 @@ fun HomeScreen(
                     title = "Summary"
                 )
                 OverviewDonutSection(
-                    incomeAmount = homeState.totalIncome.toFloat(),
-                    expenseAmount = homeState.totalExpenses.toFloat(),
+                    incomeAmount = homeState.totalIncome,
+                    expenseAmount = homeState.totalExpenses,
                   //  streakDays = 81 // implement later
                 )
             }
@@ -251,16 +253,27 @@ fun HomeScreen(
 
 @Composable
 fun OverviewDonutSection(
-    incomeAmount: Float,
-    expenseAmount: Float,
+    incomeAmount: BigDecimal,
+    expenseAmount: BigDecimal,
     //streakDays: Int,
     modifier: Modifier = Modifier,
     chartSize: Dp = 220.dp,
     stroke: Dp = 36.dp
 ) {
-    val total = (incomeAmount + expenseAmount).coerceAtLeast(1f)
-    val incomePercent = (incomeAmount / total).coerceIn(0f, 1f)
-    val expensesPercent = (expenseAmount / total).coerceIn(0f, 1f)
+    val total = (incomeAmount + expenseAmount)
+        .max(BigDecimal.ONE)
+
+    val incomePercent =
+        incomeAmount
+            .divide(total, 4, RoundingMode.HALF_UP)
+            .toFloat()
+            .coerceIn(0f, 1f)
+
+    val expensesPercent =
+        expenseAmount
+            .divide(total, 4, RoundingMode.HALF_UP)
+            .toFloat()
+            .coerceIn(0f, 1f)
 
     DonutCard(
         incomePercent = incomePercent,
@@ -680,15 +693,15 @@ fun BalanceTrendCard(
         .axisLineColor(axisStrokeColor)
         .build()
 
-    val yAxis = AxisData.Builder()
-        .steps(stepsY)
-        .labelData { step ->
-            val stepVal = yMin + (yRange / stepsY) * step
-            formatMoney(stepVal, currency)
-        }
-        .axisLabelColor(axisLabelColor)
-        .axisLineColor(axisStrokeColor)
-        .build()
+//    val yAxis = AxisData.Builder()
+//        .steps(stepsY)
+//        .labelData { step ->
+//            val stepVal = yMin + (yRange / stepsY) * step
+//            formatMoney(stepVal, currency)
+//        }
+//        .axisLabelColor(axisLabelColor)
+//        .axisLineColor(axisStrokeColor)
+//        .build()
 
     val areaBrush = Brush.verticalGradient(
         listOf(dataColor.copy(alpha = .35f), Color.Transparent)
@@ -717,7 +730,7 @@ fun BalanceTrendCard(
     val chartData = LineChartData(
         linePlotData = LinePlotData(lines = listOf(line)),
         xAxisData = xAxis,
-        yAxisData = yAxis,
+        //yAxisData = yAxis,
         backgroundColor = Color.Transparent,
         gridLines = GridLines(
             color = gridColor,
@@ -808,16 +821,16 @@ fun PeriodChip(
     )
 }
 
-@SuppressLint("DefaultLocale")
-fun formatMoney(value: Float, currency: String): String {
-    val abs = abs(value)
-    val suffix = when {
-        abs >= 1_000_000f -> String.format("%.1fM", value / 1_000_000f)
-        abs >= 1_000f     -> String.format("%.1fK", value / 1_000f)
-        else              -> String.format("%.0f", value)
-    }
-    return "$currency $suffix"
-}
+//@SuppressLint("DefaultLocale")
+//fun formatMoney(value: Float, currency: String): String {
+//    val abs = abs(value)
+//    val suffix = when {
+//        abs >= 1_000_000f -> String.format("%.1fM", value / 1_000_000f)
+//        abs >= 1_000f     -> String.format("%.1fK", value / 1_000f)
+//        else              -> String.format("%.0f", value)
+//    }
+//    return "$currency $suffix"
+//}
 
 @Composable
 private fun SectionContainer(
