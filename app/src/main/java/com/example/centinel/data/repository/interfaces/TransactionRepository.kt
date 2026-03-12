@@ -53,4 +53,10 @@ interface TransactionRepository {
         userId: String,
         query: String
     ): Flow<List<TransactionDetailsView>>
+
+    suspend fun getTransactionsForExport(
+        userId: String,
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): List<TransactionDetailsView>
 }

@@ -136,4 +136,16 @@ interface TransactionDao {
         query: String
     ): Flow<List<TransactionDetailsView>>
 
+    @Query("""
+        SELECT *
+        FROM transaction_details_view
+        WHERE userId = :userId
+        AND date(dateTime) BETWEEN :startDate AND :endDate
+        ORDER BY dateTime ASC
+    """)
+    suspend fun getTransactionsForExport(
+        userId: String,
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): List<TransactionDetailsView>
 }

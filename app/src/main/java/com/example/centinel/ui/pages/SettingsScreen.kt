@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -73,6 +74,7 @@ import com.example.centinel.ui.theme.PlusJakartaSans
 import com.example.centinel.ui.theme.RedDelete
 import com.example.centinel.viewmodel.AuthEvent
 import com.example.centinel.viewmodel.AuthViewModel
+import com.example.centinel.viewmodel.SettingsViewModel
 import com.example.centinel.viewmodel.UserViewModel
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -86,7 +88,8 @@ fun SettingsScreen(
     onManageCategories: () -> Unit = {},
     onManageTemplates: () -> Unit = {},
     userViewModel: UserViewModel = hiltViewModel(),
-    authViewModel: AuthViewModel = hiltViewModel()
+    authViewModel: AuthViewModel = hiltViewModel(),
+    settingsViewModel: SettingsViewModel = hiltViewModel()
 ) {
     val userState by userViewModel.state.collectAsStateWithLifecycle()
     val authState by authViewModel.state.collectAsStateWithLifecycle()
@@ -282,29 +285,45 @@ fun SettingsScreen(
                         onClick = onManageTemplates
                     )
 
-//                    // Export Data (pending feature)
-//                    TopBoxLabel(label = "Export Data")
-//                    SettingNavCard(
-//                        label = "Backup",
-//                        icon = Icons.Outlined.Backup,
-//                        onClick = { showExport = true }
-//                    )
+                    // Export Data
+                    TopBoxLabel(label = "Export Transactions")
+                    SettingNavCard(
+                        label = "Download",
+                        icon = Icons.Outlined.Backup,
+                        onClick = { showExport = true }
+                    )
 
-//                    // Show the dialog
-//                    ExportDataDialog(
-//                        visible = showExport,
-//                        startDate = exportStart,
-//                        endDate = exportEnd,
-//                        format = exportFormat,
-//                        onStartChange = { exportStart = it },
-//                        onEndChange = { exportEnd = it },
-//                        onFormatChange = { exportFormat = it },
-//                        onExport = { start, end, format ->
-//                            // viewModel.exportData(start, end, format)
-//                            showExport = false
-//                        },
-//                        onDismiss = { showExport = false }
-//                    )
+                    // Show the dialog
+                    ExportDataDialog(
+                        visible = showExport,
+                        startDate = exportStart,
+                        endDate = exportEnd,
+                        format = exportFormat,
+                        onStartChange = { exportStart = it },
+                        onEndChange = { exportEnd = it },
+                        onFormatChange = { exportFormat = it },
+                        onExport = { start, end, format ->
+                            when (format) {
+                                "CSV (.csv)" -> {
+                                    settingsViewModel.exportTransactionsCsv(context, start, end)
+                                }
+                                "JSON (.json)" -> {
+                                    settingsViewModel.exportTransactionsJson(context, start, end)
+                                }
+                                "PDF (.pdf)" -> {
+                                    settingsViewModel.exportTransactionsPdf(context, start, end)
+                                }
+                            }
+                            showExport = false
+                            exportStart = null
+                            exportEnd = null
+                            exportFormat = null
+                            Toast.makeText(context, "File exported to Downloads", Toast.LENGTH_LONG).show()
+                        },
+                        onDismiss = {
+                            showExport = false
+                        }
+                    )
 
                     DeleteAccountDialog(
                         visible = showDeleteAccountConfirm,
@@ -688,8 +707,8 @@ fun ExportDataDialog(
     onFormatChange: (String) -> Unit,
     onExport: (start: LocalDate, end: LocalDate, format: String) -> Unit,
     onDismiss: () -> Unit,
-    title: String = "Back-up your data",
-    subtitle: String = "Select your dates and file type to back up your data."
+    title: String = "Want a copy?",
+    subtitle: String = "Select your dates and file type to create a copy of your transaction history."
 ) {
     if (!visible) return
 
@@ -747,7 +766,7 @@ fun ExportDataDialog(
                     label = "Export Format",
                     selected = format,
                     onSelectedChange = onFormatChange,
-                    options = listOf("CSV (.csv)", "Excel (.xlsx)", "PDF (.pdf)", "JSON (.json)"),
+                    options = listOf("CSV (.csv)", "PDF (.pdf)", "JSON (.json)"),
                     placeholder = "Select a file type"
                 )
 

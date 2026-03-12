@@ -110,4 +110,9 @@ class TransactionRepositoryImpl @Inject constructor(
         query: String
     ) = transactionDao.searchByTransactionName(userId, query)
 
+    override suspend fun getTransactionsForExport(
+        userId: String,
+        startDate: LocalDate,
+        endDate: LocalDate
+    ) = transactionDao.getTransactionsForExport(userId, startDate, endDate)
 }
