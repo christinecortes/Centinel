@@ -8,6 +8,7 @@ import com.example.centinel.data.sync.CloudSyncManager
 import com.example.centinel.util.DefaultDataSeeder
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
@@ -327,16 +328,26 @@ class AuthViewModel @Inject constructor(
                 val uid = authRepository.getCurrentUserId()
                     ?: error("User not logged in")
 
-                // Delete local DB data
-                userRepository.deleteUserById(uid)
-
                 // Delete Firebase account
                 authRepository.deleteAccount()
+
+                // Delete local DB data
+                userRepository.deleteUserById(uid)
 
                 _state.update { it.copy(isDeleting = false) }
                 _event.emit(
                     AuthEvent.ShowToastAndNavigate(
                         "Account successfully deleted."
+                    )
+                )
+
+            } catch (e: FirebaseAuthRecentLoginRequiredException) {
+
+                _state.update { it.copy(isDeleting = false) }
+
+                _event.emit(
+                    AuthEvent.ShowToast(
+                        "Please sign in again before deleting your account."
                     )
                 )
 
