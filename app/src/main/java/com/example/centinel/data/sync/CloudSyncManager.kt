@@ -6,8 +6,6 @@ import com.example.centinel.data.local.database.AppDatabase
 import com.example.centinel.data.local.entity.UserAccount
 import com.example.centinel.data.repository.interfaces.*
 import androidx.room.withTransaction
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -48,7 +46,7 @@ class CloudSyncManager @Inject constructor(
 
             database.withTransaction {
 
-                // Wipe local user (cascade deletes all child tables)
+                // wipe local user (cascade deletes all child tables)
                 userRepository.deleteUserById(userId)
 
                 userRepository.upsertUser(
@@ -61,18 +59,17 @@ class CloudSyncManager @Inject constructor(
                     )
                 )
 
-                coroutineScope {
-                    launch { walletRepository.restoreWallets(userId) }
-                    launch { categoryRepository.restoreCategories(userId) }
-                    launch { templateRepository.restoreTemplates(userId) }
-                    launch { transactionRepository.restoreTransactions(userId) }
-                    launch { budgetRepository.restoreBudgets(userId) }
-                    launch { reminderRepository.restoreReminder(userId) }
-                    launch { notificationRepository.restoreNotifications(userId) }
-                    launch { userRepository.restoreUserPreferences(userId) }
-                    launch { userRepository.restoreSecuritySettings(userId) }
-                    launch { streakRepository.restoreStreak(userId) }
-                }
+                userRepository.restoreUserPreferences(userId)
+                userRepository.restoreSecuritySettings(userId)
+                walletRepository.restoreWallets(userId)
+                categoryRepository.restoreCategories(userId)
+                templateRepository.restoreTemplates(userId)
+                budgetRepository.restoreBudgets(userId)
+                transactionRepository.restoreTransactions(userId)
+                reminderRepository.restoreReminder(userId)
+                // (not implemented) notificationRepository.restoreNotifications(userId)
+                streakRepository.restoreStreak(userId)
+
             }
         } catch (e: Exception) {
             Log.w("SYNC", "Restore failed", e)
