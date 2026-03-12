@@ -5,6 +5,8 @@ import com.example.centinel.data.local.dao.WalletDao
 import com.example.centinel.data.local.entity.Wallet
 import com.example.centinel.data.local.view.WalletDetailsView
 import com.example.centinel.data.remote.datasource.FirestoreRemoteDataSource
+import com.example.centinel.data.remote.dto.TemplateRemoteDto
+import com.example.centinel.data.remote.dto.TransactionRemoteDto
 import com.example.centinel.data.remote.dto.WalletRemoteDto
 import com.example.centinel.data.remote.mapper.WalletRemoteMapper.toDto
 import com.example.centinel.data.remote.mapper.WalletRemoteMapper.toEntity
@@ -41,15 +43,42 @@ class WalletRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteWallet(wallet: Wallet) {
+        // Local delete (Room cascades templates and transactions)
         walletDao.delete(wallet)
 
+        // Remote delete (manual cascade delete in Firestore)
         scope.launch {
             try {
+                val walletId = wallet.walletId.toString()
+                val userId = wallet.userId
+
+                // Delete templates referencing this wallet
+                val templates = remoteDataSource
+                    .getCollection<TemplateRemoteDto>(userId, "templates")
+
+                templates
+                    .filter { it.walletId == walletId || it.targetWalletId == walletId }
+                    .forEach {
+                        remoteDataSource.delete(userId, "templates", it.templateId)
+                    }
+
+                // Delete transactions referencing this wallet
+                val transactions = remoteDataSource
+                    .getCollection<TransactionRemoteDto>(userId, "transactions")
+
+                transactions
+                    .filter { it.walletId == walletId || it.targetWalletId == walletId }
+                    .forEach {
+                        remoteDataSource.delete(userId, "transactions", it.transactionId)
+                    }
+
+                // Delete the wallet itself
                 remoteDataSource.delete(
-                    userId = wallet.userId,
+                    userId = userId,
                     collection = "wallets",
-                    documentId = wallet.walletId.toString()
+                    documentId = walletId
                 )
+
             } catch (e: Exception) {
                 Log.w("SYNC", "Wallet delete failed", e)
             }
