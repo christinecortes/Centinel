@@ -136,7 +136,9 @@ fun BudgetsScreen(
                             BudgetItemCard(
                                 icon = CategoryIconMapper.fromKey(budget.categoryIcon),
                                 name = budget.budgetName,
-                                recurrence = budget.recurrence.name,
+                                recurrence = budget.recurrence.name
+                                    .lowercase()
+                                    .replaceFirstChar { it.uppercase() },
                                 spent = progress?.spent ?: BigDecimal.ZERO,
                                 limit = budget.amountLimit,
                                 onClick = {
