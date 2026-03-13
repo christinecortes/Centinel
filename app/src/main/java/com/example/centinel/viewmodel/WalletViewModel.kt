@@ -27,7 +27,7 @@ data class WalletState(
     // Form state
     val name: String = "",
     val nameError: String? = null,
-    val currency: String? = null,
+    val currency: String = "PHP",
     val currencyError: String? = null,
     val balanceInput: String = "",
     val balanceError: String? = null,
@@ -117,8 +117,8 @@ class WalletViewModel @Inject constructor(
     fun onNameChange(value: String) =
         _state.update { it.copy(name = value, nameError = null) }
 
-    fun onCurrencyChange(value: String?) =
-        _state.update { it.copy(currency = value, currencyError = null) }
+//    fun onCurrencyChange(value: String?) =
+//        _state.update { it.copy(currency = value, currencyError = null) }
 
     fun onBalanceChange(value: String) =
         _state.update { it.copy(balanceInput = value, balanceError = null) }
@@ -138,8 +138,8 @@ class WalletViewModel @Inject constructor(
         else if (s.name.length < 3)
             error { copy(nameError = "Wallet name must be at least 3 characters") }
 
-        if (s.currency == null)
-            error { copy(currencyError = "Please select a currency") }
+//        if (s.currency == null)
+//            error { copy(currencyError = "Please select a currency") }
 
         if (s.balanceInput.isNotBlank() && parseBalance() == null)
             error { copy(balanceError = "Invalid amount format") }
@@ -179,7 +179,7 @@ class WalletViewModel @Inject constructor(
                     userId = userId,
                     name = trimmedName,
                     initialBalance = parseBalance() ?: BigDecimal.ZERO,
-                    currency = s.currency!!,
+                    currency = s.currency,
                     createdAt = existing?.createdAt ?: LocalDateTime.now(),
                     updatedAt = LocalDateTime.now()
                 )

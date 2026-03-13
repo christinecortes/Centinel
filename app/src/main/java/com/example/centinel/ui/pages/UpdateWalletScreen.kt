@@ -121,14 +121,14 @@ fun UpdateWalletScreen(
                         error = state.nameError
                     )
 
-                    InputDropdownCard(
-                        label = "Currency",
-                        selected = state.currency,
-                        onSelectedChange = viewModel::onCurrencyChange,
-                        options = listOf("PHP"), // Philippine Peso is only the option for now
-                        placeholder = "Select currency",
-                        error = state.currencyError
-                    )
+//                    InputDropdownCard(
+//                        label = "Currency",
+//                        selected = state.currency,
+//                        onSelectedChange = viewModel::onCurrencyChange,
+//                        options = listOf("PHP"), // Philippine Peso is only the option for now
+//                        placeholder = "Select currency",
+//                        error = state.currencyError
+//                    )
 
                     DeleteCTAButton(
                         text = "Delete Wallet",

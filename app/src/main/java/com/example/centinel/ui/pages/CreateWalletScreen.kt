@@ -101,14 +101,14 @@ fun CreateWalletScreen(
                         error = state.nameError
                     )
 
-                    InputDropdownCard(
-                        label = "Currency",
-                        selected = state.currency,
-                        onSelectedChange = viewModel::onCurrencyChange,
-                        options = listOf("PHP"),
-                        placeholder = "Choose a currency",
-                        error = state.currencyError
-                    )
+//                    InputDropdownCard(
+//                        label = "Currency",
+//                        selected = state.currency,
+//                        onSelectedChange = viewModel::onCurrencyChange,
+//                        options = listOf("PHP"),
+//                        placeholder = "Choose a currency",
+//                        error = state.currencyError
+//                    )
 
                     InputNumberCard(
                         label = "Amount",
