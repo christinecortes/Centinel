@@ -392,7 +392,7 @@ fun SettingsScreen(
                         }
                     }
 
-                    Spacer(Modifier.height(72.dp))
+                    Spacer(Modifier.height(75.dp))
                 }
             }
         }
