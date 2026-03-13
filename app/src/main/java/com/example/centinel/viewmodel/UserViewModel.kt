@@ -71,10 +71,12 @@ class UserViewModel @Inject constructor(
 
             update { copy(isSaving = true) }
 
+            val trimmedName = newName.trim()
+
             val currentPrefs = state.value.preferences
 
             val updatedPrefs =
-                currentPrefs?.copy(nickname = newName)
+                currentPrefs?.copy(nickname = trimmedName)
                     ?: UserPreference(
                         userId = userId,
                         nickname = newName,

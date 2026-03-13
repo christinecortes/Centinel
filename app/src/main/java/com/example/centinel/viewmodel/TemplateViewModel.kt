@@ -323,14 +323,14 @@ class TemplateViewModel @Inject constructor(
     private fun TemplateState.toEntity(templateId: Long) = Template(
         templateId = templateId,
         userId = userId,
-        templateName = templateName,
-        transactionName = transactionName,
+        templateName = templateName.trim(),
+        transactionName = transactionName.trim(),
         amount = parseAmount()!!,
         walletId = walletId!!,
         targetWalletId = if (isTransfer) targetWalletId else null,
         transactionType = transactionType,
         categoryId = if (isTransfer) null else categoryId,
-        note = note.ifBlank { null },
+        note = note.trim().ifBlank { null },
         transferFee = if (isTransfer) parseTransferFee() else null,
         updatedAt = LocalDateTime.now()
     )

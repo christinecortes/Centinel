@@ -269,7 +269,7 @@ class TransactionViewModel @Inject constructor(
             update(block)
         }
 
-        if (s.name.isBlank())
+        if (s.name.trim().isBlank())
             fail { copy(nameError = "Transaction name is required") }
 
         if (s.walletId == null)
@@ -369,10 +369,10 @@ class TransactionViewModel @Inject constructor(
         walletId = walletId!!,
         targetWalletId = if (isTransfer) targetWalletId else null,
         dateTime = LocalDateTime.of(date, time),
-        name = name,
+        name = name.trim(),
         amount = parseAmount()!!,
         transactionType = transactionType,
-        note = note.ifBlank { null },
+        note = note.trim().ifBlank { null },
         categoryId = if (isTransfer) null else categoryId,
         transferFee = if (isTransfer) parseTransferFee() else null,
         priceImage = null,

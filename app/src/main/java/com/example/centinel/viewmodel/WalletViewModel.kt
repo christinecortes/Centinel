@@ -162,6 +162,8 @@ class WalletViewModel @Inject constructor(
     private fun persistWallet(walletId: Long?) {
         val s = _state.value
 
+        val trimmedName = s.name.trim()
+
         _state.update { it.copy(isSaving = true) }
 
         viewModelScope.launch {
@@ -175,7 +177,7 @@ class WalletViewModel @Inject constructor(
                 Wallet(
                     walletId = id,
                     userId = userId,
-                    name = s.name,
+                    name = trimmedName,
                     initialBalance = parseBalance() ?: BigDecimal.ZERO,
                     currency = s.currency!!,
                     createdAt = existing?.createdAt ?: LocalDateTime.now(),
