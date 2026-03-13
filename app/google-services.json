@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "722080774868-ao286mduoeumqfkdki2r8dg9djfdl3sc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.centinel",
+            "certificate_hash": "fc38bcd360a7dac6cfe7d054817a06f27cb3889a"
+          }
+        },
+        {
           "client_id": "722080774868-bgu2s1615vuqcgoucejj3gec3dbpa70e.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -22,11 +30,27 @@
           }
         },
         {
+          "client_id": "722080774868-dl2sc5hnd511lrafhtberevsl3jlqvb3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.centinel",
+            "certificate_hash": "ed3873347cb4aa984631cc33f892ed8c2bd53b8f"
+          }
+        },
+        {
           "client_id": "722080774868-knufuc743kst44c521m62kna4do25q4q.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.centinel",
             "certificate_hash": "039cc698331d8aa46e87caac33f7ce05963670aa"
+          }
+        },
+        {
+          "client_id": "722080774868-tga067k1airl91k6vu75f4035gv8bq94.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.centinel",
+            "certificate_hash": "28f7ef6e75da8ed4e43eff6069ddc35ebf015238"
           }
         },
         {
