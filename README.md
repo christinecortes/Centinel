@@ -52,7 +52,7 @@ Centinel is a modern Android personal finance tracker designed to help users mon
 Centinel follows **MVVM Architecture** with a strict separation between data and presentation layers.
 
 ```
-app/
+app/src/main/java/com/example/centinel
 ├── data/
 │   ├── local/
 │   │   ├── dao/            # Room data access objects
