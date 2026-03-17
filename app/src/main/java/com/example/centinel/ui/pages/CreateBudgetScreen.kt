@@ -32,6 +32,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.centinel.ui.model.DropdownOption
 import com.example.centinel.data.Recurrence
+import com.example.centinel.data.TransactionType
 import com.example.centinel.viewmodel.BudgetViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,6 +54,17 @@ fun CreateBudgetScreen(
             onBack()
         }
     }
+
+    var showInfoDialog by rememberSaveable { mutableStateOf(false) }
+    var infoDialogTitle by rememberSaveable { mutableStateOf("") }
+    var infoDialogMessage by rememberSaveable { mutableStateOf("") }
+
+    InfoDialog(
+        visible = showInfoDialog,
+        title = infoDialogTitle,
+        message = infoDialogMessage,
+        onDismiss = { showInfoDialog = false }
+    )
 
     Scaffold(
         contentWindowInsets = WindowInsets(0,0,0,0),
@@ -116,7 +128,23 @@ fun CreateBudgetScreen(
                     CategoryInputCard(
                         name = categoryLabel,
                         error = state.categoryError,
-                        onClick = { showCategorySheet = true }
+                        onClick = {
+                            val expenseCategories = state.categories.filter {
+                                it.transactionType == TransactionType.EXPENSE
+                            }
+
+                            if (expenseCategories.isEmpty()) {
+
+                                infoDialogTitle = "No expense categories found"
+                                infoDialogMessage =
+                                    "Budgets can only be created for expense categories. Please create an expense category first."
+
+                                showInfoDialog = true
+
+                            } else {
+                                showCategorySheet = true
+                            }
+                        }
                     )
 
                     if (showCategorySheet) {
