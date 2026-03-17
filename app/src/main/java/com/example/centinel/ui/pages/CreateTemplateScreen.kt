@@ -51,6 +51,17 @@ fun CreateTemplateScreen(
         }
     }
 
+    var showInfoDialog by rememberSaveable { mutableStateOf(false) }
+    var infoDialogTitle by rememberSaveable { mutableStateOf("") }
+    var infoDialogMessage by rememberSaveable { mutableStateOf("") }
+
+    InfoDialog(
+        visible = showInfoDialog,
+        title = infoDialogTitle,
+        message = infoDialogMessage,
+        onDismiss = { showInfoDialog = false }
+    )
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = chromeColor,
@@ -139,27 +150,69 @@ fun CreateTemplateScreen(
 
                 if (state.transactionType == TransactionType.TRANSFER) {
 
-                    InputDropdownCard(
-                        label = "From Wallet",
-                        selectedId = state.walletId,
-                        options = state.wallets.map {
-                            DropdownOption(it.id, it.name)
-                        },
-                        onSelectedChange = viewModel::onWalletChange,
-                        error = state.walletError,
-                        placeholder = "Select source wallet"
-                    )
+                    if (state.wallets.isEmpty()) {
 
-                    InputDropdownCard(
-                        label = "To Wallet",
-                        selectedId = state.targetWalletId,
-                        options = state.wallets.map {
-                            DropdownOption(it.id, it.name)
-                        },
-                        onSelectedChange = viewModel::onTargetWalletChange,
-                        error = state.targetWalletError,
-                        placeholder = "Select destination wallet"
-                    )
+                        EmptyDropdownCard(
+                            label = "From Wallet",
+                            placeholder = "Select source wallet",
+                            message = "Please create a wallet first before adding a transaction."
+                        ) { message ->
+                            infoDialogTitle = "No wallets found"
+                            infoDialogMessage = message
+                            showInfoDialog = true
+                        }
+
+                    } else {
+
+                        InputDropdownCard(
+                            label = "From Wallet",
+                            selectedId = state.walletId,
+                            options = state.wallets.map {
+                                DropdownOption(it.id, it.name)
+                            },
+                            onSelectedChange = viewModel::onWalletChange,
+                            error = state.walletError,
+                            placeholder = "Select source wallet"
+                        )
+                    }
+
+                    if (state.wallets.size < 2)  {
+
+                        val dialogTitle =
+                            if (state.wallets.isEmpty())
+                                "No wallets found"
+                            else
+                                "Not enough wallets"
+
+                        val message =
+                            if (state.wallets.isEmpty())
+                                "Please create a wallet first before adding a transaction."
+                            else
+                                "Transfers require two wallets. Please create another wallet to transfer funds."
+
+                        EmptyDropdownCard(
+                            label = "To Wallet",
+                            placeholder = "Select destination wallet",
+                            message = message
+                        ) {
+                            infoDialogTitle = dialogTitle
+                            infoDialogMessage = message
+                            showInfoDialog = true
+                        }
+
+                    } else {
+
+                        InputDropdownCard(
+                            label = "To Wallet",
+                            selectedId = state.targetWalletId,
+                            options = state.wallets.map {
+                                DropdownOption(it.id, it.name)
+                            },
+                            onSelectedChange = viewModel::onTargetWalletChange,
+                            error = state.targetWalletError,
+                            placeholder = "Select destination wallet"
+                        )
+                    }
 
                     InputNumberCard(
                         label = "Amount",
@@ -188,16 +241,31 @@ fun CreateTemplateScreen(
 
                 } else {
 
-                    InputDropdownCard(
-                        label = "Wallet",
-                        selectedId = state.walletId,
-                        options = state.wallets.map {
-                            DropdownOption(it.id, it.name)
-                        },
-                        onSelectedChange = viewModel::onWalletChange,
-                        error = state.walletError,
-                        placeholder = "Select wallet"
-                    )
+                    if (state.wallets.isEmpty()) {
+
+                        EmptyDropdownCard(
+                            label = "Wallet",
+                            placeholder = "Select a wallet",
+                            message = "Please create a wallet first before adding a transaction."
+                        ) { message ->
+                            infoDialogTitle = "No wallets found"
+                            infoDialogMessage = message
+                            showInfoDialog = true
+                        }
+
+                    } else {
+
+                        InputDropdownCard(
+                            label = "Wallet",
+                            selectedId = state.walletId,
+                            options = state.wallets.map {
+                                DropdownOption(it.id, it.name)
+                            },
+                            onSelectedChange = viewModel::onWalletChange,
+                            error = state.walletError,
+                            placeholder = "Select a wallet"
+                        )
+                    }
 
                     InputNumberCard(
                         label = "Amount",
