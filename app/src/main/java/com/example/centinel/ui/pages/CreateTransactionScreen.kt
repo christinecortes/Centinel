@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -72,6 +73,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.centinel.ui.model.CategorySelectUi
@@ -115,6 +117,17 @@ fun CreateTransactionScreen(
 
     var selectedTemplateId by rememberSaveable { mutableStateOf<Long?>(null) }
 
+    var showInfoDialog by rememberSaveable { mutableStateOf(false) }
+    var infoDialogTitle by rememberSaveable { mutableStateOf("") }
+    var infoDialogMessage by rememberSaveable { mutableStateOf("") }
+
+    InfoDialog(
+        visible = showInfoDialog,
+        title = infoDialogTitle,
+        message = infoDialogMessage,
+        onDismiss = { showInfoDialog = false }
+    )
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = chromeColor,
@@ -155,18 +168,33 @@ fun CreateTransactionScreen(
 
                 TopBoxLabel(label = "Apply template")
 
-                InputDropdownCard(
-                    label = "Template",
-                    selectedId = selectedTemplateId,
-                    options = state.templates.map {
-                        DropdownOption(it.templateId, it.templateName)
-                    },
-                    onSelectedChange = { id ->
-                        selectedTemplateId = id
-                        viewModel.applyTemplate(id)
-                    },
-                    placeholder = "Choose a template"
-                )
+                if (state.templates.isEmpty()) {
+
+                    EmptyDropdownCard(
+                        label = "Template",
+                        placeholder = "Choose a template",
+                        message = "Create a template first if you'd like to quickly apply preset transaction details."
+                    ) { message ->
+                        infoDialogTitle = "No templates found"
+                        infoDialogMessage = message
+                        showInfoDialog = true
+                    }
+
+                } else {
+
+                    InputDropdownCard(
+                        label = "Template",
+                        selectedId = selectedTemplateId,
+                        options = state.templates.map {
+                            DropdownOption(it.templateId, it.templateName)
+                        },
+                        onSelectedChange = { id ->
+                            selectedTemplateId = id
+                            viewModel.applyTemplate(id)
+                        },
+                        placeholder = "Choose a template"
+                    )
+                }
 
                 TopBoxLabel(label = "Details")
 
@@ -235,27 +263,69 @@ fun CreateTransactionScreen(
 
                 if (state.transactionType == TransactionType.TRANSFER) {
 
-                    InputDropdownCard(
-                        label = "From Wallet",
-                        selectedId = state.walletId,
-                        options = state.wallets.map {
-                            DropdownOption(it.id, it.name)
-                        },
-                        onSelectedChange = viewModel::onWalletChange,
-                        placeholder = "Select source wallet",
-                        error = state.walletError
-                    )
+                    if (state.wallets.isEmpty()) {
 
-                    InputDropdownCard(
-                        label = "To Wallet",
-                        selectedId = state.targetWalletId,
-                        options = state.wallets.map {
-                            DropdownOption(it.id, it.name)
-                        },
-                        onSelectedChange = viewModel::onTargetWalletChange,
-                        placeholder = "Select destination wallet",
-                        error = state.targetWalletError
-                    )
+                        EmptyDropdownCard(
+                            label = "From Wallet",
+                            placeholder = "Select source wallet",
+                            message = "Please create a wallet first before adding a transaction."
+                        ) { message ->
+                            infoDialogTitle = "No wallets found"
+                            infoDialogMessage = message
+                            showInfoDialog = true
+                        }
+
+                    } else {
+
+                        InputDropdownCard(
+                            label = "From Wallet",
+                            selectedId = state.walletId,
+                            options = state.wallets.map {
+                                DropdownOption(it.id, it.name)
+                            },
+                            onSelectedChange = viewModel::onWalletChange,
+                            placeholder = "Select source wallet",
+                            error = state.walletError
+                        )
+                    }
+
+                    if (state.wallets.size < 2)  {
+
+                        val dialogTitle =
+                            if (state.wallets.isEmpty())
+                                "No wallets found"
+                            else
+                                "Not enough wallets"
+
+                        val message =
+                            if (state.wallets.isEmpty())
+                                "Please create a wallet first before adding a transaction."
+                            else
+                                "Transfers require two wallets. Please create another wallet to transfer funds."
+
+                        EmptyDropdownCard(
+                            label = "To Wallet",
+                            placeholder = "Select destination wallet",
+                            message = message
+                        ) {
+                            infoDialogTitle = dialogTitle
+                            infoDialogMessage = message
+                            showInfoDialog = true
+                        }
+
+                    } else {
+
+                        InputDropdownCard(
+                            label = "To Wallet",
+                            selectedId = state.targetWalletId,
+                            options = state.wallets.map {
+                                DropdownOption(it.id, it.name)
+                            },
+                            onSelectedChange = viewModel::onTargetWalletChange,
+                            placeholder = "Select destination wallet",
+                            error = state.targetWalletError
+                        )
+                    }
 
                     InputNumberCard(
                         label = "Amount",
@@ -284,16 +354,31 @@ fun CreateTransactionScreen(
 
                 } else {
 
-                    InputDropdownCard(
-                        label = "Wallet",
-                        selectedId = state.walletId,
-                        options = state.wallets.map {
-                            DropdownOption(it.id, it.name)
-                        },
-                        onSelectedChange = viewModel::onWalletChange,
-                        placeholder = "Select a wallet",
-                        error = state.walletError
-                    )
+                    if (state.wallets.isEmpty()) {
+
+                        EmptyDropdownCard(
+                            label = "Wallet",
+                            placeholder = "Select a wallet",
+                            message = "Please create a wallet first before adding a transaction."
+                        ) { message ->
+                            infoDialogTitle = "No wallets found"
+                            infoDialogMessage = message
+                            showInfoDialog = true
+                        }
+
+                    } else {
+
+                        InputDropdownCard(
+                            label = "Wallet",
+                            selectedId = state.walletId,
+                            options = state.wallets.map {
+                                DropdownOption(it.id, it.name)
+                            },
+                            onSelectedChange = viewModel::onWalletChange,
+                            placeholder = "Select a wallet",
+                            error = state.walletError
+                        )
+                    }
 
                     InputNumberCard(
                         label = "Amount",
@@ -1167,12 +1252,124 @@ fun SafeBackButton(
                 onBack()
             }
         },
-        enabled = true, // 👈 always visually enabled
+        enabled = true,
         modifier = modifier
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = "Back"
         )
+    }
+}
+
+@Composable
+fun InfoDialog(
+    visible: Boolean,
+    title: String,
+    message: String,
+    buttonText: String = "Okay",
+    onDismiss: () -> Unit
+) {
+    if (!visible) return
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            tonalElevation = 2.dp,
+            shadowElevation = 8.dp,
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
+                    .widthIn(min = 280.dp, max = 360.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = PlusJakartaSans
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(Modifier.height(6.dp))
+
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                ) {
+                    Text(
+                        buttonText,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontFamily = PlusJakartaSans,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun EmptyDropdownCard(
+    label: String,
+    placeholder: String,
+    message: String,
+    onShowDialog: (String) -> Unit
+) {
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(70.dp)
+            .clickable { onShowDialog(message) },
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, Color.DarkGray),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(18.dp, 12.dp)
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontFamily = PlusJakartaSans,
+                    fontWeight = FontWeight.SemiBold
+                )
+            )
+
+            Text(
+                text = placeholder,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = PlusJakartaSans,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+            )
+        }
     }
 }
