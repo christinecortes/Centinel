@@ -173,7 +173,7 @@ fun CreateTransactionScreen(
                     EmptyDropdownCard(
                         label = "Template",
                         placeholder = "Choose a template",
-                        message = "Create a template first if you'd like to quickly apply preset transaction details."
+                        message = "Create a template first to quickly fill in transaction details with one tap."
                     ) { message ->
                         infoDialogTitle = "No templates found"
                         infoDialogMessage = message
@@ -268,7 +268,8 @@ fun CreateTransactionScreen(
                         EmptyDropdownCard(
                             label = "From Wallet",
                             placeholder = "Select source wallet",
-                            message = "Please create a wallet first before adding a transaction."
+                            message = "Please create a wallet first before adding a transaction.",
+                            error = state.walletError
                         ) { message ->
                             infoDialogTitle = "No wallets found"
                             infoDialogMessage = message
@@ -306,7 +307,8 @@ fun CreateTransactionScreen(
                         EmptyDropdownCard(
                             label = "To Wallet",
                             placeholder = "Select destination wallet",
-                            message = message
+                            message = message,
+                            error = state.targetWalletError
                         ) {
                             infoDialogTitle = dialogTitle
                             infoDialogMessage = message
@@ -359,7 +361,8 @@ fun CreateTransactionScreen(
                         EmptyDropdownCard(
                             label = "Wallet",
                             placeholder = "Select a wallet",
-                            message = "Please create a wallet first before adding a transaction."
+                            message = "Please create a wallet first before adding a transaction.",
+                            error = state.walletError
                         ) { message ->
                             infoDialogTitle = "No wallets found"
                             infoDialogMessage = message
@@ -1335,41 +1338,48 @@ fun EmptyDropdownCard(
     label: String,
     placeholder: String,
     message: String,
+    error: String? = null,
     onShowDialog: (String) -> Unit
 ) {
-    OutlinedCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(70.dp)
-            .clickable { onShowDialog(message) },
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, Color.DarkGray),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Column(
+        OutlinedCard(
             modifier = Modifier
-                .padding(18.dp, 12.dp)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween
+                .fillMaxWidth()
+                .height(70.dp)
+                .clickable { onShowDialog(message) },
+            shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.dp, Color.DarkGray),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.SemiBold
+            Column(
+                modifier = Modifier
+                    .padding(18.dp, 12.dp)
+                    .fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 )
-            )
 
-            Text(
-                text = placeholder,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = PlusJakartaSans,
-                    fontWeight = FontWeight.Bold
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
-            )
+                Text(
+                    text = placeholder,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontFamily = PlusJakartaSans,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                )
+            }
         }
+        InputErrorText(error = error)
     }
 }

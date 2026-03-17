@@ -155,7 +155,8 @@ fun CreateTemplateScreen(
                         EmptyDropdownCard(
                             label = "From Wallet",
                             placeholder = "Select source wallet",
-                            message = "Please create a wallet first before adding a transaction."
+                            message = "Please create a wallet first before adding a transaction.",
+                            error = state.walletError
                         ) { message ->
                             infoDialogTitle = "No wallets found"
                             infoDialogMessage = message
@@ -193,7 +194,8 @@ fun CreateTemplateScreen(
                         EmptyDropdownCard(
                             label = "To Wallet",
                             placeholder = "Select destination wallet",
-                            message = message
+                            message = message,
+                            error = state.targetWalletError
                         ) {
                             infoDialogTitle = dialogTitle
                             infoDialogMessage = message
@@ -246,7 +248,8 @@ fun CreateTemplateScreen(
                         EmptyDropdownCard(
                             label = "Wallet",
                             placeholder = "Select a wallet",
-                            message = "Please create a wallet first before adding a transaction."
+                            message = "Please create a wallet first before adding a transaction.",
+                            error = state.walletError
                         ) { message ->
                             infoDialogTitle = "No wallets found"
                             infoDialogMessage = message
