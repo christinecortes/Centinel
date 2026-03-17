@@ -76,28 +76,28 @@ class DefaultDataSeeder @Inject constructor(
             )
         )
 
-        // Sample Wallets
-
-        val defaultWallets = listOf(
-            "Cash" to "1000.00",
-            "GCash" to "8500.50",
-            "Savings" to "35000.00",
-            "Payroll" to "0.00"
-        )
-
-        defaultWallets.forEach { (name, balance) ->
-            walletRepository.upsertWallet(
-                Wallet(
-                    walletId = IdGenerator.generateLongId(),
-                    userId = uid,
-                    name = name,
-                    initialBalance = BigDecimal(balance),
-                    currency = "PHP",
-                    createdAt = now,
-                    updatedAt = now
-                )
-            )
-        }
+//        // Sample Wallets
+//
+//        val defaultWallets = listOf(
+//            "Cash" to "1000.00",
+//            "GCash" to "8500.50",
+//            "Savings" to "35000.00",
+//            "Payroll" to "0.00"
+//        )
+//
+//        defaultWallets.forEach { (name, balance) ->
+//            walletRepository.upsertWallet(
+//                Wallet(
+//                    walletId = IdGenerator.generateLongId(),
+//                    userId = uid,
+//                    name = name,
+//                    initialBalance = BigDecimal(balance),
+//                    currency = "PHP",
+//                    createdAt = now,
+//                    updatedAt = now
+//                )
+//            )
+//        }
 
         // Default Categories
 
@@ -141,124 +141,124 @@ class DefaultDataSeeder @Inject constructor(
             )
         }
 
-        // Fetch IDs
-
-        val wallets = walletRepository.getWalletsByUser(uid).first()
-        val categories = categoryRepository.getCategoriesByUser(uid).first()
-
-        val walletMap = wallets.associateBy { it.name }
-        val categoryMap = categories.associateBy { it.name }
-
-        // Sample Template
-
-        templateRepository.upsertTemplate(
-            Template(
-                templateId = IdGenerator.generateLongId(),
-                userId = uid,
-                templateName = "Daily Coffee",
-                transactionName = "Coffee",
-                amount = BigDecimal("120.00"),
-                walletId = walletMap["Cash"]!!.walletId,
-                targetWalletId = null,
-                transactionType = TransactionType.EXPENSE,
-                categoryId = categoryMap["Coffee"]!!.categoryId,
-                note = "Example template transaction",
-                transferFee = null,
-                updatedAt = now
-            )
-        )
-
-        // Sample Transactions
-
-        transactionRepository.upsertTransaction(
-            Transaction(
-                transactionId = IdGenerator.generateLongId(),
-                userId = uid,
-                walletId = walletMap["Cash"]!!.walletId,
-                targetWalletId = null,
-                dateTime = LocalDateTime.now().minusHours(3),
-                name = "Lunch at Stuff'd",
-                amount = BigDecimal("275.00"),
-                transactionType = TransactionType.EXPENSE,
-                note = "Example expense transaction",
-                categoryId = categoryMap["Dining Out"]!!.categoryId,
-                transferFee = null,
-                priceImage = null,
-                updatedAt = now
-            )
-        )
-
-        transactionRepository.upsertTransaction(
-            Transaction(
-                transactionId = IdGenerator.generateLongId(),
-                userId = uid,
-                walletId = walletMap["Savings"]!!.walletId,
-                targetWalletId = null,
-                dateTime = LocalDateTime.now().minusHours(1),
-                name = "Rent Payment",
-                amount = BigDecimal("11000.00"),
-                transactionType = TransactionType.EXPENSE,
-                note = "Example expense transaction",
-                categoryId = categoryMap["Rent"]!!.categoryId,
-                transferFee = null,
-                priceImage = null,
-                updatedAt = now
-            )
-        )
-
-        transactionRepository.upsertTransaction(
-            Transaction(
-                transactionId = IdGenerator.generateLongId(),
-                userId = uid,
-                walletId = walletMap["Payroll"]!!.walletId,
-                targetWalletId = null,
-                dateTime = LocalDateTime.now().minusDays(1),
-                name = "Salary",
-                amount = BigDecimal("25000.00"),
-                transactionType = TransactionType.INCOME,
-                note = "Example income transaction",
-                categoryId = categoryMap["Salary"]!!.categoryId,
-                transferFee = null,
-                priceImage = null,
-                updatedAt = now
-            )
-        )
-
-        transactionRepository.upsertTransaction(
-            Transaction(
-                transactionId = IdGenerator.generateLongId(),
-                userId = uid,
-                walletId = walletMap["GCash"]!!.walletId,
-                targetWalletId = walletMap["Savings"]!!.walletId,
-                dateTime = LocalDateTime.now().minusDays(2),
-                name = "Transfer to Savings",
-                amount = BigDecimal("3000.00"),
-                transactionType = TransactionType.TRANSFER,
-                note = "Example transfer transaction",
-                categoryId = null,
-                transferFee = BigDecimal("15"),
-                priceImage = null,
-                updatedAt = now
-            )
-        )
-
-        // Sample Budget
-
-        budgetRepository.upsertBudget(
-            Budget(
-                budgetId = IdGenerator.generateLongId(),
-                userId = uid,
-                categoryId = categoryMap["Dining Out"]!!.categoryId,
-                name = "Monthly Dine Out",
-                amountLimit = BigDecimal("2000.00"),
-                note = "Example budget entry",
-                startDate = LocalDate.now().withDayOfMonth(1),
-                endDate = null,
-                recurrence = Recurrence.MONTHLY,
-                updatedAt = now
-            )
-        )
-
+//        // Fetch IDs
+//
+//        val wallets = walletRepository.getWalletsByUser(uid).first()
+//        val categories = categoryRepository.getCategoriesByUser(uid).first()
+//
+//        val walletMap = wallets.associateBy { it.name }
+//        val categoryMap = categories.associateBy { it.name }
+//
+//        // Sample Template
+//
+//        templateRepository.upsertTemplate(
+//            Template(
+//                templateId = IdGenerator.generateLongId(),
+//                userId = uid,
+//                templateName = "Daily Coffee",
+//                transactionName = "Coffee",
+//                amount = BigDecimal("120.00"),
+//                walletId = walletMap["Cash"]!!.walletId,
+//                targetWalletId = null,
+//                transactionType = TransactionType.EXPENSE,
+//                categoryId = categoryMap["Coffee"]!!.categoryId,
+//                note = "Example template transaction",
+//                transferFee = null,
+//                updatedAt = now
+//            )
+//        )
+//
+//        // Sample Transactions
+//
+//        transactionRepository.upsertTransaction(
+//            Transaction(
+//                transactionId = IdGenerator.generateLongId(),
+//                userId = uid,
+//                walletId = walletMap["Cash"]!!.walletId,
+//                targetWalletId = null,
+//                dateTime = LocalDateTime.now().minusHours(3),
+//                name = "Lunch at Stuff'd",
+//                amount = BigDecimal("275.00"),
+//                transactionType = TransactionType.EXPENSE,
+//                note = "Example expense transaction",
+//                categoryId = categoryMap["Dining Out"]!!.categoryId,
+//                transferFee = null,
+//                priceImage = null,
+//                updatedAt = now
+//            )
+//        )
+//
+//        transactionRepository.upsertTransaction(
+//            Transaction(
+//                transactionId = IdGenerator.generateLongId(),
+//                userId = uid,
+//                walletId = walletMap["Savings"]!!.walletId,
+//                targetWalletId = null,
+//                dateTime = LocalDateTime.now().minusHours(1),
+//                name = "Rent Payment",
+//                amount = BigDecimal("11000.00"),
+//                transactionType = TransactionType.EXPENSE,
+//                note = "Example expense transaction",
+//                categoryId = categoryMap["Rent"]!!.categoryId,
+//                transferFee = null,
+//                priceImage = null,
+//                updatedAt = now
+//            )
+//        )
+//
+//        transactionRepository.upsertTransaction(
+//            Transaction(
+//                transactionId = IdGenerator.generateLongId(),
+//                userId = uid,
+//                walletId = walletMap["Payroll"]!!.walletId,
+//                targetWalletId = null,
+//                dateTime = LocalDateTime.now().minusDays(1),
+//                name = "Salary",
+//                amount = BigDecimal("25000.00"),
+//                transactionType = TransactionType.INCOME,
+//                note = "Example income transaction",
+//                categoryId = categoryMap["Salary"]!!.categoryId,
+//                transferFee = null,
+//                priceImage = null,
+//                updatedAt = now
+//            )
+//        )
+//
+//        transactionRepository.upsertTransaction(
+//            Transaction(
+//                transactionId = IdGenerator.generateLongId(),
+//                userId = uid,
+//                walletId = walletMap["GCash"]!!.walletId,
+//                targetWalletId = walletMap["Savings"]!!.walletId,
+//                dateTime = LocalDateTime.now().minusDays(2),
+//                name = "Transfer to Savings",
+//                amount = BigDecimal("3000.00"),
+//                transactionType = TransactionType.TRANSFER,
+//                note = "Example transfer transaction",
+//                categoryId = null,
+//                transferFee = BigDecimal("15"),
+//                priceImage = null,
+//                updatedAt = now
+//            )
+//        )
+//
+//        // Sample Budget
+//
+//        budgetRepository.upsertBudget(
+//            Budget(
+//                budgetId = IdGenerator.generateLongId(),
+//                userId = uid,
+//                categoryId = categoryMap["Dining Out"]!!.categoryId,
+//                name = "Monthly Dine Out",
+//                amountLimit = BigDecimal("2000.00"),
+//                note = "Example budget entry",
+//                startDate = LocalDate.now().withDayOfMonth(1),
+//                endDate = null,
+//                recurrence = Recurrence.MONTHLY,
+//                updatedAt = now
+//            )
+//        )
+//
         // Sample data for entities that are not implemented yet (pending features)
 
         reminderRepository.upsertReminder(
