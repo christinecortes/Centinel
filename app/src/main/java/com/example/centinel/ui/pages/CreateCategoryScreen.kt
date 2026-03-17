@@ -56,6 +56,7 @@ import com.example.centinel.viewmodel.CategoryViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateCategoryScreen(
+    initialType: TransactionType,
     onBack: () -> Unit,
     viewModel: CategoryViewModel = hiltViewModel()
 ) {
@@ -63,6 +64,10 @@ fun CreateCategoryScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     var showIconPicker by remember { mutableStateOf(false) }
+
+    LaunchedEffect(initialType) {
+        viewModel.onTransactionTypeChange(initialType)
+    }
 
     // Navigate back after save
     LaunchedEffect(state.isSaved) {

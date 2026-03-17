@@ -47,7 +47,7 @@ import com.example.centinel.viewmodel.CategoryViewModel
 @Composable
 fun CategoriesScreen(
     onBack: () -> Unit,
-    onCreateCategory: () -> Unit,
+    onCreateCategory: (TransactionType) -> Unit,
     onOpenCategory: (Long) -> Unit,
     viewModel: CategoryViewModel = hiltViewModel()
 ) {
@@ -55,14 +55,13 @@ fun CategoriesScreen(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    var isExpense by remember { mutableStateOf(true) }
+    val selectedType by viewModel.selectedType.collectAsStateWithLifecycle()
+    val isExpense = selectedType == TransactionType.EXPENSE
+
     var categoryToDelete by remember { mutableStateOf<Category?>(null) }
 
     val filteredCategories = state.categories.filter {
-        if (isExpense)
-            it.transactionType == TransactionType.EXPENSE
-        else
-            it.transactionType == TransactionType.INCOME
+        it.transactionType == selectedType
     }
 
     Scaffold(
@@ -109,15 +108,19 @@ fun CategoriesScreen(
                 ) {
 
                     item {
-                        Spacer(Modifier.height(24.dp))
+                        Spacer(Modifier.height(28.dp))
                         SectionTitle("All Categories")
                     }
 
                     item {
                         CategoryType(
                             isExpense = isExpense,
-                            onSelectExpense = { isExpense = true },
-                            onSelectIncome = { isExpense = false },
+                            onSelectExpense = {
+                                viewModel.setSelectedType(TransactionType.EXPENSE)
+                            },
+                            onSelectIncome = {
+                                viewModel.setSelectedType(TransactionType.INCOME)
+                            },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -144,7 +147,11 @@ fun CategoriesScreen(
                     item {
                         CreateBoxCTA(
                             label = "Create Category",
-                            onClick = onCreateCategory
+                            onClick = {
+                                onCreateCategory(
+                                    if (isExpense) TransactionType.EXPENSE else TransactionType.INCOME
+                                )
+                            }
                         )
                         Spacer(Modifier.height(72.dp))
                     }

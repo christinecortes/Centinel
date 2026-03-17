@@ -1,5 +1,6 @@
 package com.example.centinel.ui.pages
 
+import com.example.centinel.data.TransactionType
 import com.example.centinel.data.WalletEditOrigin
 import kotlinx.serialization.Serializable
 
@@ -91,7 +92,9 @@ sealed interface Screen {
     data object Categories : Screen
 
     @Serializable
-    data object CreateCategory : Screen
+    data class CreateCategory(
+        val type: TransactionType
+    ) : Screen
 
     @Serializable
     data class UpdateCategory(

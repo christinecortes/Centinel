@@ -51,6 +51,13 @@ class CategoryViewModel @Inject constructor(
     private val _state = MutableStateFlow(CategoryState())
     val state: StateFlow<CategoryState> = _state.asStateFlow()
 
+    private val _selectedType = MutableStateFlow(TransactionType.EXPENSE)
+    val selectedType: StateFlow<TransactionType> = _selectedType.asStateFlow()
+
+    fun setSelectedType(type: TransactionType) {
+        _selectedType.value = type
+    }
+
     private var hasLoadedCategory = false
 
     private val searchFlow = MutableStateFlow("")
@@ -152,6 +159,8 @@ class CategoryViewModel @Inject constructor(
 
     private fun persistCategory(categoryId: Long?) {
         val s = _state.value
+
+        _selectedType.value = s.transactionType
 
         _state.update { it.copy(isSaving = true) }
 

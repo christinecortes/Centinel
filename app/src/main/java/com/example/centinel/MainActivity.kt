@@ -333,8 +333,8 @@ fun AppRoot(
         composable<Screen.Categories> {
             CategoriesScreen(
                 onBack = { rootNavController.popBackStack() },
-                onCreateCategory = {
-                    rootNavController.navigate(Screen.CreateCategory)
+                onCreateCategory = { type ->
+                    rootNavController.navigate(Screen.CreateCategory(type))
                 },
                 onOpenCategory = { id ->
                     rootNavController.navigate(Screen.UpdateCategory(id))
@@ -342,8 +342,11 @@ fun AppRoot(
             )
         }
 
-        composable<Screen.CreateCategory> {
+        composable<Screen.CreateCategory> { entry ->
+            val args = entry.toRoute<Screen.CreateCategory>()
+
             CreateCategoryScreen(
+                initialType = args.type,
                 onBack = { rootNavController.popBackStack() }
             )
         }
